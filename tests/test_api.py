@@ -221,6 +221,7 @@ def test_health_and_degraded_start(emb):
         assert c.post("/api/suggest", json={"trip_id": TRIP, "unit": UNIT, "text": "ac"}).status_code == 503
         assert report(c).status_code == 200
         emb.fail = False
+        c.app.state.service._clock = lambda: 1e12   # past the retry cooldown
         assert c.post("/api/suggest", json={"trip_id": TRIP, "unit": UNIT, "text": "ac"}).status_code == 200
         h = c.get("/api/health").json()
     assert h["status"] == "ok" and h["model"] == "param2-embedding" and h["revision"] == REVISION
@@ -260,3 +261,80 @@ def test_content_etag_gives_304(client):
     page = client.get("/staff")
     assert page.headers["cache-control"] == "no-cache" and page.headers.get("etag")
     assert client.get("/staff", headers={"if-none-match": page.headers["etag"]}).status_code == 304
+
+
+def test_service_worker_and_manifest_at_root(client):
+    sw = client.get("/sw.js")
+    assert sw.status_code == 200 and sw.headers["cache-control"] == "no-cache"
+    assert "javascript" in sw.headers["content-type"]
+    manifest = client.get("/manifest.webmanifest")
+    assert manifest.status_code == 200 and manifest.json()["start_url"] == "/"
+
+
+def test_static_file_gives_304(client):
+    first = client.get("/static/passenger.js")
+    assert first.status_code == 200 and first.headers["etag"]
+    assert client.get("/static/passenger.js", headers={"if-none-match": first.headers["etag"]}).status_code == 304
+
+
+@pytest.mark.parametrize("path", ["/static/../main.py", "/static/%2e%2e/main.py", "/static/..%2fmain.py",
+                                  "/static/%2e%2e%2fconfig.py", "/static/..%5cmain.py"])
+def test_static_path_traversal_is_refused(client, path):
+    r = client.get(path)
+    assert r.status_code in (400, 404) and "create_app" not in r.text
+
+
+def test_host_defaults_to_localhost(monkeypatch):
+    import app.__main__ as entry
+
+    seen = {}
+    monkeypatch.delenv("HOST", raising=False)
+    monkeypatch.delenv("PORT", raising=False)
+    monkeypatch.setattr(entry, "create_app", lambda: "app")
+    monkeypatch.setattr(entry.uvicorn, "run", lambda application, **kw: seen.update(kw))
+    entry.main()
+    assert seen["host"] == "127.0.0.1" and seen["port"] == 8000
+
+
+@pytest.mark.parametrize("header", ['W/"{t}"', '"nope", W/"{t}"', '"nope" , "{t}"', "*"])
+def test_content_weak_etag_and_lists_match(client, header):
+    tag = client.get("/api/content").headers["etag"].strip('"')
+    assert client.get("/api/content", headers={"if-none-match": header.replace("{t}", tag)}).status_code == 304
+    assert client.get("/api/content", headers={"if-none-match": 'W/"other"'}).status_code == 200
+
+
+def test_repeated_client_id_does_not_call_the_embedder(client, emb):
+    first = report(client, client_id="c-once").json()
+    seen = len(emb.log)
+    again = report(client, client_id="c-once")
+    assert again.status_code == 200 and again.json() == first
+    assert len(emb.log) == seen
+
+
+def test_why_does_not_rebuild_the_matcher(emb):
+    emb.fail = True
+    with TestClient(create_app(load_settings(), emb, Store(":memory:", load_content()))) as c:
+        made = report(c).json()
+        emb.fail = False
+        calls = emb.calls
+        assert c.get(f"/api/jobs/{made['job_id']}/why").status_code == 200
+        assert emb.calls == calls
+
+
+def test_failed_matcher_build_waits_five_seconds(emb):
+    emb.fail = True
+    clock = [100.0]
+    app = create_app(load_settings(), emb, Store(":memory:", load_content()))
+    service = app.state.service
+    service._clock = lambda: clock[0]
+    service._failed_at = 100.0   # the failed build at start-up
+    with TestClient(app) as c:
+        body = {"trip_id": TRIP, "unit": UNIT, "text": "ac"}
+        clock[0] = 200.0
+        assert c.post("/api/suggest", json=body).status_code == 503   # a build attempt that fails
+        emb.fail = False
+        clock[0] = 203.0
+        assert c.post("/api/suggest", json=body).status_code == 503   # still cooling down
+        assert emb.calls == 0
+        clock[0] = 205.5
+        assert c.post("/api/suggest", json=body).status_code == 200

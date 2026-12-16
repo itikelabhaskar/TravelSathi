@@ -115,7 +115,7 @@ export function mountRule(host, { rule, content, lang, prefill = {} }) {
           facts = { ...prefill }; answered = []; run(); } }));
       }
     }
-    host.replaceChildren(...kids);
+    host.replaceChildren(...kids.filter((k) => k != null));   // a null child would print the word "null"
     if (focus && host.dataset.started) focus.focus({ preventScroll: true });
     if (next && host.dataset.started) next.scrollIntoView({ block: "center" });
     host.dataset.started = "1";

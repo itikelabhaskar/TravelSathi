@@ -4,6 +4,7 @@ import hashlib
 import json
 import logging
 import threading
+import time
 from pathlib import Path
 from typing import Any, Literal
 
@@ -27,6 +28,7 @@ from app.store import Store
 log = logging.getLogger("travelsathi")
 STATIC = Path(__file__).parent / "static"
 CSP = "default-src 'self'; frame-ancestors 'self'"
+RETRY_AFTER = 5.0   # seconds to wait after a failed matcher build
 MODEL_DOWN = "The model is not available right now. Choose a card yourself or try again."
 
 
@@ -104,16 +106,22 @@ class Service:
         self.settings, self.embedder, self.store, self.content = settings, embedder, store, content
         self._matcher: Matcher | None = None
         self._lock = threading.Lock()
+        self._clock = time.monotonic
+        self._failed_at: float | None = None
         self.matcher()
 
     def matcher(self) -> Matcher | None:
         with self._lock:
-            if self._matcher is None:
+            if self._matcher is None and not self._cooling():
                 try:
                     self._matcher = Matcher(self.embedder, self.content)
                 except Exception as exc:  # the server must still start; log the type only
+                    self._failed_at = self._clock()
                     log.warning("matcher not built: %s", type(exc).__name__)
             return self._matcher
+
+    def _cooling(self) -> bool:
+        return self._failed_at is not None and self._clock() - self._failed_at < RETRY_AFTER
 
     def need_matcher(self) -> Matcher:
         matcher = self.matcher()
@@ -158,6 +166,8 @@ class Service:
         card = self.card(body.card_id, trip["mode"])
         urgent = body.urgent or bool(card and card["urgent"])
         text = _clean(body.text)
+        if body.client_id and (first := self.store.by_client_id(body.client_id)):
+            return {**first, "rule_ids": [] if urgent or card is None else list(card.get("rules", []))}
         vector = None if urgent else self.embed_report(text)
         try:
             saved = self.store.add_report(
@@ -176,7 +186,7 @@ class Service:
         stored = self.store.vectors(job["trip_id"], job["unit"])
         mine = {v["report_id"]: v["vector"] for v in stored if v["job_id"] == job_id}
         mode = self.content.trips[job["trip_id"]]["mode"]
-        matcher = self.matcher()
+        matcher = self._matcher   # a read must not start a model build
         reports = [{"id": r["id"], "text": r["text"], "lang": r["lang"],
                     "scores": self._scores(matcher, mine.get(r["id"]), mode)} for r in job["reports"]]
         others = [v for v in stored if v["job_id"] != job_id]
@@ -220,18 +230,27 @@ class Service:
                 "calls": getattr(self.embedder, "calls", 0), "texts": getattr(self.embedder, "texts", 0)}
 
 
-def _page(request: Request, name: str) -> Response:
+def _etag_match(header: str | None, etag: str) -> bool:
+    """If-None-Match can be a list, and a weak tag (W/"x") matches the strong one."""
+    if not header:
+        return False
+    tags = [t.strip() for t in header.split(",")]
+    return "*" in tags or any(t.removeprefix("W/") == etag for t in tags)
+
+
+def _page(request: Request, name: str, extra: dict[str, str] | None = None) -> Response:
     path = STATIC / name
     info = path.stat()
     etag = f'"{info.st_mtime_ns:x}-{info.st_size:x}"'
-    if request.headers.get("if-none-match") == etag:
-        return Response(status_code=304, headers={"ETag": etag})
-    return FileResponse(path, headers={"ETag": etag})
+    headers = {"ETag": etag, **(extra or {})}
+    if _etag_match(request.headers.get("if-none-match"), etag):
+        return Response(status_code=304, headers=headers)
+    return FileResponse(path, headers=headers)
 
 
-def _page_route(name: str):
+def _page_route(name: str, extra: dict[str, str] | None = None):
     def route(request: Request) -> Response:
-        return _page(request, name)
+        return _page(request, name, extra)
 
     return route
 
@@ -295,7 +314,7 @@ def _add_routes(app: FastAPI, service: Service) -> None:
     @app.get("/api/content")
     def content(request: Request) -> Response:
         headers = {"ETag": etag, "Cache-Control": "no-cache"}
-        if request.headers.get("if-none-match") == etag:
+        if _etag_match(request.headers.get("if-none-match"), etag):
             return Response(status_code=304, headers=headers)
         return Response(body, media_type="application/json", headers=headers)
 
@@ -339,3 +358,7 @@ def _add_routes(app: FastAPI, service: Service) -> None:
 
     for path, name in (("/", "index.html"), ("/staff", "staff.html"), ("/demo", "demo.html")):
         app.add_api_route(path, _page_route(name), methods=["GET"], include_in_schema=False)
+    # The worker must sit at the root to control "/", and must never be served from a stale cache.
+    app.add_api_route("/sw.js", _page_route("sw.js", {"Cache-Control": "no-cache"}), methods=["GET"], include_in_schema=False)
+    app.add_api_route("/manifest.webmanifest", _page_route("manifest.webmanifest", {"Content-Type": "application/manifest+json"}),
+                      methods=["GET"], include_in_schema=False)

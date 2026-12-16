@@ -1,0 +1,44 @@
+// Offline shell. Network first with a short timeout, then the cache, so a good connection never shows a stale page.
+// Only the passenger shell and /api/content are cached; every other API call, /staff and /demo go straight to the network.
+const VERSION = "ts-v1";
+const WAIT_MS = 1500;
+const SHELL = ["/", "/manifest.webmanifest", "/static/base.css", "/static/passenger.css", "/static/api.js", "/static/outbox.js",
+  "/static/rule-card.js", "/static/passenger.js", "/static/icon.svg", "/api/content"];
+
+self.addEventListener("install", (event) => {
+  event.waitUntil(caches.open(VERSION).then((cache) => cache.addAll(SHELL)).then(() => self.skipWaiting()));
+});
+
+self.addEventListener("activate", (event) => {
+  event.waitUntil(caches.keys()
+    .then((names) => Promise.all(names.filter((n) => n !== VERSION).map((n) => caches.delete(n))))
+    .then(() => self.clients.claim()));
+});
+
+self.addEventListener("fetch", (event) => {
+  const req = event.request;
+  const url = new URL(req.url);
+  if (req.method !== "GET" || url.origin !== location.origin) return;
+  const key = req.mode === "navigate" && url.pathname === "/" ? "/" : url.pathname;
+  if (!SHELL.includes(key)) return;
+  event.respondWith(networkFirst(req, key));
+});
+
+async function networkFirst(req, key) {
+  const cache = await caches.open(VERSION);
+  const net = fetch(req);
+  const slow = new Promise((_, reject) => setTimeout(() => reject(new Error("slow")), WAIT_MS));
+  try {
+    const res = await Promise.race([net, slow]);
+    if (res.ok) cache.put(key, res.clone());
+    else { const old = await cache.match(key); if (old) return old; }
+    return res;
+  } catch {
+    const old = await cache.match(key);
+    if (old) {
+      net.then((res) => res.ok && cache.put(key, res), () => {});   // refresh in the background when it does arrive
+      return old;
+    }
+    return net;
+  }
+}

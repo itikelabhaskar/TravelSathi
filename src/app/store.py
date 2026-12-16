@@ -84,6 +84,12 @@ class Store:
             self._db.execute("UPDATE jobs SET last_at = ? WHERE id = ?", (_iso(now), job_id))
             return self._result(cur.lastrowid, job_id)
 
+    def by_client_id(self, client_id: str) -> dict | None:
+        """The result of the report first saved under this client_id, or None."""
+        with self._lock:
+            seen = self._db.execute("SELECT id, job_id FROM reports WHERE client_id = ?", (client_id,)).fetchone()
+            return self._result(seen["id"], seen["job_id"]) if seen else None
+
     def _result(self, report_id: int, job_id: int) -> dict:
         job = self._db.execute("SELECT repeat FROM jobs WHERE id = ?", (job_id,)).fetchone()
         return {"report_id": report_id, "job_id": job_id, "people": self._people(job_id), "repeat": bool(job["repeat"])}

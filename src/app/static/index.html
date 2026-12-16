@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#0a2e6e">
 <title>TravelSathi</title>
-<link rel="manifest" href="/static/manifest.webmanifest">
+<link rel="manifest" href="/manifest.webmanifest">
 <link rel="icon" href="/static/icon.svg" type="image/svg+xml">
 <link rel="preload" href="/api/content" as="fetch" crossorigin>
 <link rel="stylesheet" href="/static/base.css">
@@ -23,6 +23,7 @@
   </header>
   <button id="tripbar" class="tripbar" type="button"></button>
   <main id="screen" tabindex="-1" aria-live="polite"></main>
+  <div id="outline" class="outline" role="status" hidden></div>
   <div id="actions" class="actions"></div>
   <nav id="tabs" class="tabs"></nav>
 </div>

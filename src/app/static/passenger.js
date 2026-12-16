@@ -1,6 +1,7 @@
 // Passenger app: report, choose, done, refund questions. All passenger text comes from /api/content.
 import { api, h, newId } from "./api.js";
 import { mountRule } from "./rule-card.js";
+import { createOutbox } from "./outbox.js";
 
 const params = new URLSearchParams(location.search);
 const scope = params.get("reporter");           // the demo gives each phone its own scope
@@ -22,7 +23,8 @@ const draft = { text: "", rights: "" };
 let sending = false;
 let nav = 0;                       // bumped on every screen change; late replies compare against it
 let ctl = new AbortController();   // aborts an in-flight suggest or rules search on navigation
-const inflight = new Set();        // client_ids being sent: a report is never aborted, only its screen change is dropped
+const watch = new Map();           // client_id -> what to do on this screen when the outbox settles that report
+const outbox = createOutbox(store, (type, item, extra) => outboxEvent(type, item, extra));
 const views = [];
 
 const tr = (key, vars) => {
@@ -72,36 +74,60 @@ function chrome(view) {
     h("button", { class: "tab", type: "button", text: tr("ask_rights"), "aria-current": view.name === "rights" ? "page" : false, onclick: () => view.name === "rights" || show({ name: "rights" }) }));
 }
 
-// ---- sending: one function, one client_id per intent, reused on retry ----
-export function sendReport(d) {
-  return api("/api/reports", {
-    trip_id: tripId, unit, text: d.text, lang, reporter_id: reporterId,
-    card_id: d.card_id, urgent: d.urgent, client_id: d.client_id,
-  });
+// ---- sending: the outbox owns every report; a screen only watches its own ----
+function outboxEvent(type, item, extra) {
+  if (type === "change") return updateLine();
+  const w = watch.get(item.client_id);
+  if (type !== "queued") watch.delete(item.client_id);
+  const seen = w ? w[type](extra) : false;
+  if (!seen && type === "sent") flash(extra.people > 1 ? tr("sent_joined", { n: extra.people }) : tr("sent_first"));
+  if (!seen && type === "dropped") flash(tr("failed"));
+  updateLine();
 }
 
-async function run(d, btn) {
-  if (sending || inflight.has(d.client_id)) return;
+// The line above the buttons: unsent while anything waits, then a short confirmation.
+let flashText = "";
+let flashTimer = 0;
+function flash(text) {
+  flashText = text;
+  clearTimeout(flashTimer);
+  flashTimer = setTimeout(() => { flashText = ""; updateLine(); }, 6000);
+}
+function updateLine() {
+  if (!C) return;
+  const waiting = outbox.pending() > 0;
+  const line = $("outline");
+  line.textContent = waiting ? tr("unsent") : flashText;
+  line.hidden = !line.textContent;
+  line.classList.toggle("ok", !waiting);
+}
+
+function run(d, btn) {
+  if (sending) return;
   sending = true;
-  inflight.add(d.client_id);
   const t = nav;
   setBusy(btn, true);
   screen.querySelector(".err")?.remove();
-  let res;
-  try {
-    res = await sendReport(d);
-  } catch {
-    inflight.delete(d.client_id);
-    if (t !== nav) return;            // the passenger moved on; Retry would reuse client_id
-    sending = false;
-    setBusy(btn, false);
-    actions.querySelector(".retry")?.remove();
-    screen.append(h("div", { class: "note err", role: "alert", text: tr("failed") }));
-    actions.prepend(h("button", { class: "btn retry", type: "button", text: tr("retry"), onclick: (e) => run(d, e.currentTarget) }));
-    return;
-  }
-  inflight.delete(d.client_id);
-  if (t === nav) show({ name: "done", res, urgent: false });
+  const item = outbox.submit(d);
+  const here = () => t === nav;
+  watch.set(item.client_id, {
+    sent: (res) => here() && (show({ name: "done", res, urgent: false }), true),
+    queued: () => {
+      if (!here()) return;
+      sending = false;
+      setBusy(btn, false);
+      actions.querySelector(".retry")?.remove();
+      actions.prepend(h("button", { class: "btn retry", type: "button", text: tr("retry"), onclick: (e) => run(item, e.currentTarget) }));
+    },
+    dropped: () => {
+      if (!here()) return false;
+      sending = false;
+      setBusy(btn, false);
+      actions.querySelector(".retry")?.remove();
+      screen.append(h("div", { class: "note err", role: "alert", text: tr("failed") }));
+      return true;
+    },
+  });
 }
 
 // Urgent: the helpline shows first and stays; the report goes out behind it.
@@ -116,37 +142,42 @@ function rUrgent(view) {
   screen.append(h("h1", { class: "sub", text: tr("urgent_button") }),
     h("p", { class: "urgent-block", role: "alert", text: tr(mode() === "rail" ? "urgent_rail" : "urgent_air") }),
     view.status);
-  if (view.res) paintUrgent(view); else if (view.pending) view.status.append(h("p", { class: "loading", text: "…" })); else sendUrgent(view);
+  if (view.res || view.dropped) paintUrgent(view); else if (view.pending) view.status.append(h("p", { class: "loading", text: "…" })); else sendUrgent(view);
 }
 
+const current = (view) => views[history.state ? history.state.i : 0] === view;
+
 function paintUrgent(view) {
-  if (views[history.state ? history.state.i : 0] !== view) return;
+  if (!current(view)) return;
   const st = view.status;
   if (view.res) {
     const r = view.res;
-    st.replaceChildren(h("p", { class: "note", text: r.people > 1 ? tr("sent_joined", { n: r.people }) : tr("sent_first") }));
+    const hosts = r.rule_ids.map((id) => h("section", { "aria-label": say(C.rules.find((x) => x.id === id)?.title) }));
+    st.replaceChildren(h("p", { class: "note", text: r.people > 1 ? tr("sent_joined", { n: r.people }) : tr("sent_first") }), ...hosts);
+    r.rule_ids.forEach((id, i) => mountRules(hosts[i], id));
+  } else if (view.dropped) {
+    st.replaceChildren(h("div", { class: "note err", role: "alert", text: tr("failed") }));
   } else if (view.failed) {
-    st.replaceChildren(h("div", { class: "note err", role: "alert", text: tr("failed") }),
-      h("button", { class: "btn retry", type: "button", text: tr("retry"), onclick: () => sendUrgent(view) }));
+    st.replaceChildren(h("button", { class: "btn retry", type: "button", text: tr("retry"), onclick: () => sendUrgent(view) }));
   } else {
     st.replaceChildren(h("p", { class: "loading", text: "…" }));
   }
 }
 
-async function sendUrgent(view) {
+function sendUrgent(view) {
   if (view.pending) return;
   view.pending = true; view.failed = false;
   paintUrgent(view);
-  try {
-    view.res = await sendReport(view.d);
-  } catch {
-    view.failed = true;
-  }
-  view.pending = false;
-  paintUrgent(view);
+  const item = outbox.submit(view.d);
+  watch.set(item.client_id, {
+    sent: (res) => { view.pending = false; view.res = res; paintUrgent(view); return current(view); },
+    queued: () => { view.pending = false; view.failed = true; paintUrgent(view); },
+    dropped: () => { view.pending = false; view.dropped = true; paintUrgent(view); return current(view); },
+  });
 }
 
-const intent = (text, card_id, urgent) => ({ text, card_id, urgent, client_id: newId() });
+const intent = (text, card_id, urgent) => ({
+  client_id: newId(), trip_id: tripId, unit, text, lang, reporter_id: reporterId, card_id, urgent, at: Date.now() });
 
 // ---- screens ----
 function rReport() {
@@ -179,9 +210,8 @@ async function suggest(btn, box) {
     if (t !== nav) return;
     sending = false;
     setBusy(btn, false);
-    if (e.status === 503) { show({ name: "choose", s: { text: draft.text, sure: true, ask_urgent: false, suggestions: [] }, all: true }); return; }
-    screen.append(h("div", { class: "note err", role: "alert", text: tr("failed") }));
-    btn.textContent = tr("retry");
+    // No answer (offline, slow, down): the passenger picks from the full list; the report still goes out later.
+    show({ name: "choose", s: { text: draft.text, sure: true, ask_urgent: false, suggestions: [] }, all: true, offline: e.status !== 503 });
   }
 }
 
@@ -197,6 +227,7 @@ function rUrgentQ(view) {
 function rChoose(view) {
   const { s } = view;
   screen.append(h("h1", { text: tr("which_one") }));
+  if (view.offline) screen.append(h("p", { class: "note", text: tr("offline_pick") }));
   if (!s.sure) screen.append(h("p", { class: "note", text: tr("not_sure") }));
   screen.append(h("div", { class: "quote", text: s.text }));
   const pick = (id) => (e) => run(intent(draft.text, id, false), e.currentTarget);
@@ -221,15 +252,19 @@ function rDone(view) {
     screen.append(h("p", { class: "note", text: tr("no_rule") }));
   }
   for (const id of res.rule_ids) {
-    const rule = C.rules.find((r) => r.id === id);
-    if (!rule) continue;
-    const host = h("section", { "aria-label": say(rule.title) });
+    const host = h("section", { "aria-label": say(C.rules.find((r) => r.id === id)?.title) });
     screen.append(host);
-    // For the AC rule the passenger has already told us the first two facts.
-    const prefill = id === "R-AC" ? { ac_failed_on_my_trip: true, still_on_train: true } : {};
-    mountRule(host, { rule, content: C, lang, prefill });
+    mountRules(host, id);
   }
   actions.append(h("button", { class: "btn ghost", type: "button", text: tr("back"), onclick: () => { draft.text = ""; show({ name: "report" }); } }));
+}
+
+function mountRules(host, id) {
+  const rule = C.rules.find((r) => r.id === id);
+  if (!rule) return;
+  // For the AC rule the passenger has already told us the first two facts.
+  const prefill = id === "R-AC" ? { ac_failed_on_my_trip: true, still_on_train: true } : {};
+  mountRule(host, { rule, content: C, lang, prefill });
 }
 
 function rRights(view) {
@@ -313,7 +348,7 @@ async function start() {
   const wanted = params.get("unit") || (id === store.get("trip") ? store.get("unit") : null);
   setTrip(id, units.includes(wanted) ? wanted : units[0]);
 
-  $("lang").addEventListener("change", (e) => { setLang(e.target.value); render(views[history.state.i], false); });
+  $("lang").addEventListener("change", (e) => { setLang(e.target.value); render(views[history.state.i], false); updateLine(); });
   $("urgent").addEventListener("click", () => goUrgent(intent(draft.text.trim() || tr("urgent_button"), null, true)));
   $("tripbar").addEventListener("click", () => show({ name: "trip" }));
 
@@ -321,5 +356,8 @@ async function start() {
   views.push(first);
   history.replaceState({ i: 0 }, "", location.href);
   render(first, false);
+  if (navigator.serviceWorker) navigator.serviceWorker.register("/sw.js", { scope: "/" }).catch(() => {});
+  outbox.start();
+  updateLine();
 }
 start();

@@ -229,7 +229,7 @@ def test_failed_send_keeps_text_and_retries(browser, base, content):
     p.wait_for_selector("#actions .btn.left")
     p.route("**/api/reports", lambda r: r.abort())
     p.locator("#actions .btn.left").first.click()
-    p.get_by_text(content["strings"]["failed"]["en"]).wait_for()
+    p.get_by_text(content["strings"]["unsent"]["en"]).wait_for()   # a network failure keeps the report queued
     p.unroute("**/api/reports")
     p.get_by_role("button", name=content["strings"]["retry"]["en"]).click()
     p.wait_for_selector(".rule .opts")
@@ -272,7 +272,7 @@ def test_layout(browser, base, content, size, lang):
 
 def test_sizes_and_speed(browser, base, content):
     total = 0
-    for name in ("index.html", "base.css", "passenger.css", "api.js", "passenger.js", "rule-card.js", "manifest.webmanifest", "icon.svg"):
+    for name in ("index.html", "base.css", "passenger.css", "api.js", "outbox.js", "passenger.js", "rule-card.js", "manifest.webmanifest", "icon.svg"):
         total += len(gzip.compress((STATIC / name).read_bytes()))
     assert total <= 60 * 1024, total
     for name in ("staff.html", "staff.css", "staff.js"):
@@ -404,3 +404,32 @@ def test_urgent_failure_keeps_helpline_one_retry_then_one_report(browser, base, 
     assert p.locator(".urgent-block").is_visible()
     assert len(set(ids)) == 1 and len(ids) == 3
     assert len(stored_reports(base)) == 1
+
+
+def test_no_placeholder_text_on_any_screen(browser, base, content):
+    bad = ("null", "undefined", "[object", "NaN")
+    p = phone(browser, base, "en")
+
+    def clean(where):
+        text = p.locator("body").inner_text()
+        assert not [b for b in bad if b in text], f"{where}: {text[:200]!r}"
+
+    clean("report")
+    sample(p, content, "rail-no-cooling", "en")
+    p.click("#actions .btn")
+    p.wait_for_selector("#actions .btn.left")
+    clean("choose")
+    p.locator("#actions .btn.left").first.click()
+    p.wait_for_selector(".rule .opts")
+    clean("done with the first rule question")
+    p.locator(".rule .opts .btn").nth(1).click()
+    p.wait_for_selector(".next")
+    clean("next step")
+    p.locator(".tab").nth(1).click()
+    p.fill("#rq", "refund when AC fails")
+    p.locator("#actions .btn").click()
+    p.wait_for_selector(".results .rule .opts")
+    clean("refund question")
+    p.locator(".results .rule .opts .btn").first.click()
+    p.wait_for_selector(".results .rule .answers")
+    clean("refund after one answer")
