@@ -1,0 +1,40 @@
+id,run,unit,minute,language,text,expected_action,incident,desk
+R01,RA,B3,0,ta,ஏசி ஓடுது ஆனா குளிர்ந்த காற்று வரல.,report,RA-B3-no-cooling,rail-ac
+R02,RA,B3,3,te,ఏసీ నుంచి వేడి గాలి వస్తోంది. బోగీ అంతా ఉక్కగా ఉంది.,report,RA-B3-no-cooling,rail-ac
+R03,RA,B3,6,hi,एसी चल रहा है पर डिब्बा ठंडा नहीं हो रहा।,report,RA-B3-no-cooling,rail-ac
+R04,RA,B3,7,en,The vents are blowing hot air and the whole coach is roasting.,report,RA-B3-no-cooling,rail-ac
+R05,RA,B3,8,mr,स्वच्छतागृहाच्या नळाला पाणी येत नाही.,report,RA-B3-dry-tap,rail-water
+R06,RA,B3,9,hi,शौचालय में हाथ धोने के लिए नल से पानी नहीं आ रहा है।,report,RA-B3-dry-tap,rail-water
+R07,RA,B3,10,en,The washbasin tap in the toilet is dry.,report,RA-B3-dry-tap,rail-water
+R08,RA,B3,11,te,టాయిలెట్‌లో కుళాయి తిప్పినా నీళ్లు రావడం లేదు.,report,RA-B3-dry-tap,rail-water
+R09,RA,B3,13,ta,கழிப்பறையில் தண்ணீர் இருக்கு. தரை ரொம்ப அழுக்கா இருக்கு.,report,RA-B3-dirty-floor,rail-cleaning
+R10,RA,B3,15,en,The toilet floor needs cleaning. Water is available.,report,RA-B3-dirty-floor,rail-cleaning
+R11,RA,B3,17,hi,शौचालय में पानी तो है पर फर्श बहुत गंदा है।,report,RA-B3-dirty-floor,rail-cleaning
+R12,RA,B4,18,hi,एसी चल रहा है पर डिब्बा ठंडा नहीं हो रहा।,report,RA-B4-no-cooling,rail-ac
+R13,RA,B4,20,mr,एसीमधून फक्त गरम हवा येतेय.,report,RA-B4-no-cooling,rail-ac
+R14,RA,B4,21,en,The vents are blowing hot air and the whole coach is roasting.,report,RA-B4-no-cooling,rail-ac
+R15,RA,B4,22,hi-Latn,Toilet ke nal se paani nahi aa raha hai.,report,RA-B4-dry-tap,rail-water
+R16,RA,B4,23,en,The washbasin tap in the toilet is dry.,report,RA-B4-dry-tap,rail-water
+R17,RA,B3,25,hi,अब एसी काम कर रहा है।,status-review,RA-B3-no-cooling,rail-ac
+R18,RA,B3,26,te,ఏసీ ఇంకా పని చేయడం లేదు.,status-review,RA-B3-no-cooling,rail-ac
+R19,RA,B3,29,en,Someone has collapsed and needs immediate help.,urgent-review,,rail-medical
+R20,RA,,30,hi,एसी ठंडा नहीं कर रहा है।,ask-unit,,rail-ac
+R21,RA,B3,145,hi,एसी चल रहा है पर डिब्बा ठंडा नहीं हो रहा।,report,RA-B3-later-cooling,rail-ac
+R22,RB,B3,6,hi,एसी चल रहा है पर डिब्बा ठंडा नहीं हो रहा।,report,RB-B3-no-cooling,rail-ac
+A01,FA,departure,0,mr,विमान सुटण्याची वेळ पुन्हा पुढे ढकलली आहे.,report,FA-late,air-delay
+A02,FA,departure,3,hi,फ्लाइट के रवाना होने का समय फिर से आगे बढ़ा दिया है।,report,FA-late,air-delay
+A03,FA,departure,4,en,They pushed our departure back again.,report,FA-late,air-delay
+A04,FA,departure,6,ta,விமானம் புறப்படும் நேரத்தை மறுபடியும் தள்ளி வைத்திருக்கிறார்கள்.,report,FA-late,air-delay
+A05,FA,departure,7,te,గేటు మారింది. పాత గేటు దగ్గరే అందరూ వేచి ఉన్నారు.,report,FA-gate-change,air-boarding
+A06,FA,departure,8,mr,बोर्डिंगचे गेट बदलले आहे पण प्रवासी अजून जुन्या गेटवर आहेत.,report,FA-gate-change,air-boarding
+A07,FA,departure,9,en,Boarding moved to another gate. People are still at the old one.,report,FA-gate-change,air-boarding
+A08,FA,departure,11,hi,व्हीलचेयर बुक की थी पर गेट पर कोई मदद करने नहीं आया।,individual-case,,air-access
+A09,FA,departure,12,en,The wheelchair assistance I booked has not arrived at the gate.,individual-case,,air-access
+A10,FA,departure,13,hi,क्या फ्लाइट रद्द हुई है या सिर्फ़ देर से जाएगी?,ask-status,,air-delay
+A11,FA,onboard,15,te,విమానంలో కూర్చున్నాం. ఏసీ నుంచి వేడి గాలి వస్తోంది.,report,FA-cabin,air-cabin
+A12,FA,onboard,18,en,We are on board and the cabin is roasting. The AC is blowing hot air.,report,FA-cabin,air-cabin
+A13,FB,departure,19,en,They pushed our departure back again.,report,FB-late,air-delay
+A14,FA,arrival,210,hi,बैगेज बेल्ट पर अभी तक किसी का सामान नहीं आया।,report,FA-belt,air-baggage
+A15,FA,arrival,215,en,The entire flight is waiting at an empty baggage carousel.,report,FA-belt,air-baggage
+A16,FA,arrival,216,te,అందరి బ్యాగులు వచ్చాయి. నాది ఒక్కటే రాలేదు.,individual-case,,air-baggage
+X01,,,0,en,I lost the key to my hotel room.,outside-scope,,
