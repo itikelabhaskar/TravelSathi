@@ -280,3 +280,4 @@ h2{font-size:24px}
 @media (max-width:419px){h1{font-size:30px}}
 @media (max-width:359px){.brand{font-size:0;gap:0}.lg{padding:4px 9px;font-size:17px}}
 @media (max-width:389px){.danger-btn{font-size:21px;gap:10px}.danger-btn .small{font-size:15px;padding-left:10px}.tripbar .name{display:none}}
+@media (max-width:280px){.danger-btn{font-size:16px;gap:8px;padding:6px 14px}.danger-btn .small{font-size:13px;padding-left:8px}.step{font-size:11px}.lg{padding:4px 8px;font-size:15px}}

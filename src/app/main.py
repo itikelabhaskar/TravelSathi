@@ -11,7 +11,7 @@ from typing import Any, Literal
 import numpy as np
 from fastapi import FastAPI, HTTPException, Query, Request
 from fastapi.exceptions import RequestValidationError
-from fastapi.responses import FileResponse, JSONResponse, Response
+from fastapi.responses import FileResponse, JSONResponse, RedirectResponse, Response
 from fastapi.staticfiles import StaticFiles
 from pydantic import BaseModel, ConfigDict, Field, StrictBool, field_validator
 from starlette.exceptions import HTTPException as StarletteHTTPException
@@ -456,7 +456,11 @@ def _add_routes(app: FastAPI, service: Service) -> None:
         service.store.reset()
         return {"ok": True}
 
-    for path, name in (("/", "index.html"), ("/staff", "staff.html"), ("/demo", "demo.html"), ("/welcome", "welcome.html"),
+    @app.get("/staff", include_in_schema=False)
+    def staff_redirect() -> RedirectResponse:
+        return RedirectResponse("/rail/queue", status_code=302)
+
+    for path, name in (("/", "index.html"), ("/demo", "demo.html"), ("/welcome", "welcome.html"),
                        ("/rail", "desk.html"), ("/rail/queue", "desk.html"), ("/rail/analytics", "desk.html"),
                        ("/rail/crew", "crew.html")):
         app.add_api_route(path, _page_route(name), methods=["GET"], include_in_schema=False)

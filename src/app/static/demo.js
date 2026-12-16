@@ -2,7 +2,8 @@
 import { createPlayer } from "./demo-story.js";
 
 const $ = (id) => document.getElementById(id);
-const phones = [...document.querySelectorAll("iframe.phone")];
+const phones = [...document.querySelectorAll("iframe.phone:not(.crew)")];
+const crew = document.querySelector("iframe.crew");
 const board = document.querySelector("iframe.board");
 
 // A reset also empties what the phones have queued, then reloads them, so no old report comes back.
@@ -13,7 +14,7 @@ async function resetData() {
   }
   try { await fetch("/api/demo/reset", { method: "POST", headers: { "Content-Type": "application/json" }, body: "{}" }); } catch { /* ignore */ }
   // Resolve once every frame has loaded again; until then a frame still holds the old page.
-  await Promise.all([...phones, board].map((f) => new Promise((done) => {
+  await Promise.all([...phones, crew, board].filter(Boolean).map((f) => new Promise((done) => {
     f.addEventListener("load", done, { once: true });
     f.contentWindow.location.reload();
   })));
@@ -40,7 +41,7 @@ const ui = {
   },
 };
 
-const player = createPlayer({ phones, board, ui, reset: resetData });
+const player = createPlayer({ phones, crew, board, ui, reset: resetData });
 $("play").addEventListener("click", () => player.play());
 $("pause").addEventListener("click", () => player.pause());
 $("reset").addEventListener("click", async (e) => {

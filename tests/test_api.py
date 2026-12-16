@@ -247,11 +247,13 @@ def test_error_bodies_are_detail_only(client):
 
 
 def test_pages_served_and_security_headers(client):
-    for path in ("/", "/staff", "/demo", "/api/health"):
+    for path in ("/", "/welcome", "/rail", "/rail/queue", "/rail/analytics", "/rail/crew", "/demo", "/api/health"):
         r = client.get(path)
         assert r.status_code == 200
         assert r.headers["content-security-policy"] == CSP
         assert r.headers["x-content-type-options"] == "nosniff"
+    red = client.get("/staff", follow_redirects=False)
+    assert red.status_code == 302 and red.headers["location"] == "/rail/queue"
 
 
 def test_text_responses_are_gzipped(client):
@@ -265,9 +267,9 @@ def test_content_etag_gives_304(client):
     again = client.get("/api/content", headers={"if-none-match": tag})
     assert again.status_code == 304
     assert client.get("/api/jobs").headers["cache-control"] == "no-store"
-    page = client.get("/staff")
+    page = client.get("/rail")
     assert page.headers["cache-control"] == "no-cache" and page.headers.get("etag")
-    assert client.get("/staff", headers={"if-none-match": page.headers["etag"]}).status_code == 304
+    assert client.get("/rail", headers={"if-none-match": page.headers["etag"]}).status_code == 304
 
 
 def test_service_worker_and_manifest_at_root(client):

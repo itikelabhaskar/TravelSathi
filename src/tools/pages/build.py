@@ -16,13 +16,19 @@ ROOT = Path(__file__).resolve().parents[2]
 STATIC = ROOT / "app" / "static"
 CONTENT = ROOT / "app" / "content"
 HERE = Path(__file__).parent
-PAGES = {"index.html": "index.html", "staff.html": "staff.html", "demo.html": "demo.html"}
+PAGES = {
+    "index.html": "index.html",
+    "welcome.html": "welcome.html",
+    "desk.html": "desk.html",
+    "crew.html": "crew.html",
+    "demo.html": "demo.html",
+}
 SCRIPTS = ("pages-rules.js", "pages-store.js", "backend.js")
 BANNER_TEXT = ("Demo copy: Param 2 results were computed in advance for the sample texts. "
                "The live model runs on the local server.")
-BANNER = ('<div id="pages-banner" role="note" style="margin:0;padding:3px 10px;background:#15171a;color:#fff;'
+BANNER = ('<div id="pages-banner" role="note" style="grid-column:1/-1;margin:0;padding:3px 10px;background:#15171a;color:#fff;'
           'font:12px/1.4 system-ui,sans-serif;text-align:center">' + BANNER_TEXT + "</div>")
-SKIP_STATIC = {"sw.js", "manifest.webmanifest", *PAGES}
+SKIP_STATIC = {"sw.js", "manifest.webmanifest", "staff.html", *PAGES}
 
 
 def public_content() -> dict:
@@ -48,9 +54,22 @@ def fix_url(value: str) -> str | None:
         return None
     if value.startswith("/static/"):
         return value[1:]
-    for old, new in (("/staff", "staff.html"), ("/demo", "demo.html"), ("/manifest.webmanifest", "manifest.webmanifest")):
-        if value.startswith(old):
-            return new + value[len(old):]
+    path, sep, qs = value.partition("?")
+    routes = (
+        ("/rail/analytics", "desk.html", "screen=analytics"),
+        ("/rail/queue", "desk.html", "screen=queue"),
+        ("/rail/crew", "crew.html", ""),
+        ("/rail", "desk.html", ""),
+        ("/welcome", "welcome.html", ""),
+        ("/staff", "desk.html", "screen=queue"),
+        ("/demo", "demo.html", ""),
+        ("/manifest.webmanifest", "manifest.webmanifest", ""),
+    )
+    for old, new, extra in routes:
+        if path == old or path.startswith(old + "/"):
+            tail = path[len(old):]
+            parts = [p for p in (extra, qs) if p]
+            return new + tail + ("?" + "&amp;".join(parts) if parts else "")
     return "./" + value[1:]   # "/" and "/?lang=ta"
 
 
@@ -76,7 +95,9 @@ def leftovers(out: Path) -> list[str]:
     for path in out.rglob("*"):
         if path.suffix in {".html", ".css", ".js", ".webmanifest"} and path.name not in SCRIPTS:
             text = path.read_text(encoding="utf-8")
-            for m in re.finditer(r"""(?:["'(=])/(?:static|staff|demo)\b[^"')\s]*""", text):
+            if path.suffix == ".js":
+                text = re.sub(r"//.*", "", text)
+            for m in re.finditer(r"""(?:["'(=])/(?:static|staff|demo|rail|welcome)\b[^"')\s]*""", text):
                 bad.append(f"{path.relative_to(out)}: {m[0]}")
     return bad
 
@@ -95,6 +116,11 @@ def build(out: Path) -> Path:
             path.write_text(fix_js(path.read_text(encoding="utf-8")), encoding="utf-8")
     for name in PAGES:
         (out / name).write_text(fix_html((STATIC / name).read_text(encoding="utf-8")), encoding="utf-8")
+    (out / "staff.html").write_text(
+        '<!doctype html><meta charset="utf-8"><meta http-equiv="refresh" content="0; url=desk.html?screen=queue">'
+        '<title>Redirecting</title><p><a href="desk.html?screen=queue">Railway job queue</a></p>',
+        encoding="utf-8",
+    )
     manifest = (STATIC / "manifest.webmanifest").read_text(encoding="utf-8")
     manifest = manifest.replace('"/static/', '"static/').replace('"start_url":"/"', '"start_url":"./"')
     (out / "manifest.webmanifest").write_text(manifest, encoding="utf-8")

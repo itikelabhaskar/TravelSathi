@@ -19,8 +19,10 @@ let current = null;
 let timer = 0;
 let gen = 0;
 
-// The last path segment picks the screen, so the desk also works under a sub-path.
-function screenFor(pathname) {
+// The query ?screen= or the last path segment picks the screen, so the desk also works on static Pages.
+function screenFor(pathname, search = location.search) {
+  const q = new URLSearchParams(search).get("screen");
+  if (q === "queue" || q === "analytics" || q === "control") return q;
   const last = pathname.replace(/\/+$/, "").split("/").pop().replace(/\.html$/, "");
   return last === "queue" ? "queue" : last === "analytics" ? "analytics" : "control";
 }
@@ -71,8 +73,13 @@ for (const a of document.querySelectorAll(".nv")) {
     if (e.button !== 0 || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
     e.preventDefault();
     const name = a.dataset.screen;
-    const path = railBase() + (SCREENS[name].meta.path || "");
-    if (path !== location.pathname) history.pushState({ screen: name }, "", path || "/");
+    let next = railBase() + (SCREENS[name].meta.path || "");
+    if (location.pathname.endsWith(".html")) {
+      const q = new URLSearchParams(location.search);
+      if (name === "control") q.delete("screen"); else q.set("screen", name);
+      next = location.pathname + (q.toString() ? "?" + q.toString() : "");
+    }
+    if (next !== location.pathname + location.search) history.pushState({ screen: name }, "", next || "/");
     show(name, true);
   });
 }
@@ -127,7 +134,8 @@ async function start() {
       h("p", { class: "sub", text: `${e.message}. Reload the page to try again.` }));
     return;
   }
-  desk.officer = desk.staff.find((s) => s.id === store.get("officer")) || null;
+  const wanted = new URLSearchParams(location.search).get("officer") || store.get("officer");
+  desk.officer = desk.staff.find((s) => s.id === wanted) || null;
   paintOfficer();
   show(screenFor(location.pathname), false);
   if (!desk.officer) pickOfficer();

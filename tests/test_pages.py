@@ -113,7 +113,7 @@ def test_build_has_no_absolute_paths_or_extras(site):
 
     assert build.leftovers(site["dir"]) == []
     top = {p.name for p in site["dir"].iterdir()}
-    assert {"index.html", "staff.html", "demo.html", "data.json", "static"} <= top
+    assert {"index.html", "welcome.html", "desk.html", "crew.html", "staff.html", "demo.html", "data.json", "static"} <= top
     assert not top & {"docs", "TravelSathi", "evaluation", ".env", "app"}
     assert not (site["dir"] / "static" / "sw.js").exists()
     assert "Demo copy: Param 2 results were computed in advance" in (site["dir"] / "index.html").read_text(encoding="utf-8")
@@ -131,9 +131,14 @@ def test_passenger_sample_flow_reaches_staff_board(ctx, site):
     p.wait_for_selector("#actions .btn.left")
     p.locator("#actions .btn.left").first.click()
     p.wait_for_selector(".rule .opts")
-    staff = ctx.open("staff.html")
-    staff.locator(".job").first.wait_for()
-    assert staff.locator(".job").count() == 1
+    desk = ctx.open("desk.html?screen=queue&officer=S-TTE-1")
+    desk.locator(".rows.queue > .rw").first.wait_for()
+    assert desk.locator(".rows.queue > .rw").count() == 1
+    crew = ctx.open("crew.html?staff=S-ELE-1")
+    crew.locator(".job").first.wait_for()
+    assert crew.locator(".job").count() == 1
+    welcome = ctx.open("welcome.html")
+    assert welcome.locator(".door").count() == 2
     assert not any(w.bad or w.errors for w in ctx.watches), [(w.bad, w.errors) for w in ctx.watches]
 
 
@@ -150,9 +155,9 @@ def test_three_demo_phones_make_one_job(ctx, site):
         f.wait_for_selector("#actions .btn.left")
         f.locator("#actions .btn.left").first.click()
         f.wait_for_selector(".rule .opts")
-    board = next(f for f in demo.frames if f.url.endswith("staff.html"))
+    board = next(f for f in demo.frames if "desk.html" in f.url)
     board.get_by_text("3 passengers").wait_for()
-    assert board.locator(".job").count() == 1
+    assert board.locator(".rows.queue > .rw").count() == 1
     jobs = call(demo, "/api/jobs")["body"]["jobs"]
     assert len(jobs) == 1 and jobs[0]["people"] == 3 and jobs[0]["languages"] == ["hi", "ta", "te"]
     assert not any(w.bad or w.errors for w in ctx.watches), [(w.bad, w.errors) for w in ctx.watches]

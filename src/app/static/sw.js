@@ -47,3 +47,12 @@ async function networkFirst(req, key) {
     return net;
   }
 }
+
+self.addEventListener("notificationclick", (event) => {
+  event.notification.close();
+  event.waitUntil(clients.matchAll({ type: "window", includeUncontrolled: true }).then((list) => {
+    const hit = list.find((c) => new URL(c.url).pathname.startsWith("/rail/crew"));
+    if (hit) return hit.focus();
+    return clients.openWindow("/rail/crew");
+  }));
+});

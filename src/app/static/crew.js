@@ -324,7 +324,8 @@ async function start() {
   const saved = store.get("lang");
   S.lang = ["en", "hi", "ta", "te"].includes(saved) ? saved : "en";
   S.allDesks = store.get("desks") === "all";
-  S.me = S.staff.find((p) => p.id === store.get("staff") && p.trip_id) || null;
+  const wanted = new URLSearchParams(location.search).get("staff") || store.get("staff");
+  S.me = S.staff.find((p) => p.id === wanted && p.trip_id) || null;
   render();
   document.addEventListener("visibilitychange", () => { if (!document.hidden) poll(true); });
   await poll(true);

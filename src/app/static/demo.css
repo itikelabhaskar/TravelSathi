@@ -5,9 +5,10 @@ body{display:flex;flex-direction:column;background:var(--coach-dark)}
 .top p{margin-right:auto;font-size:16px;line-height:1.4}
 .top .btn{width:auto;min-height:44px;padding:2px 16px;background:none;border:1px solid #fff;color:#fff;font-size:16px}
 .top .btn:hover{background:var(--coach-dark)}
-.stage{flex:1 1 auto;min-height:0;display:flex;align-items:stretch;gap:12px;padding:12px}
-.phone{flex:0 0 330px;width:330px;border:0;border-radius:4px;background:#fff}
-.board{flex:1 1 0;min-width:0;border:0;border-radius:4px;background:#fff}
+.stage{flex:1 1 auto;min-height:0;display:flex;align-items:stretch;gap:10px;padding:12px;overflow-x:auto}
+.phone{flex:0 0 255px;width:255px;border:0;border-radius:4px;background:#fff}
+.phone.crew{flex:0 0 270px;width:270px}
+.board{flex:1 1 325px;min-width:325px;border:0;border-radius:4px;background:#fff}
 .top .btn#play{background:#fff;border-color:#fff;color:var(--coach);font-weight:700}
 .top .btn#play:hover{background:var(--platform)}
 .top .btn#play:disabled{opacity:.6;cursor:default}
