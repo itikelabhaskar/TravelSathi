@@ -1,42 +1,48 @@
+/* Tokens, text, buttons and fields. Shared by the passenger page, the staff board and the demo page. */
+@font-face{font-family:Anek;src:url(/static/fonts/anek-latin.woff2) format("woff2");font-weight:700;font-display:swap;unicode-range:U+20-7E,U+D7,U+2013-2026,U+20B9}
+@font-face{font-family:Anek;src:url(/static/fonts/anek-deva.woff2) format("woff2");font-weight:700;font-display:swap;unicode-range:U+900-97F}
+@font-face{font-family:Anek;src:url(/static/fonts/anek-taml.woff2) format("woff2");font-weight:700;font-display:swap;unicode-range:U+B80-BFF}
+@font-face{font-family:Anek;src:url(/static/fonts/anek-telu.woff2) format("woff2");font-weight:700;font-display:swap;unicode-range:U+C00-C7F}
 :root{
-  --blue:#0a2e6e; --blue-dark:#061c45; --blue-mid:#2a4f9a; --ink:#101828; --muted:#46526a;
-  --paper:#f2f4f8; --white:#fff; --rule:#c9d2e3; --yellow:#ffc72c; --yellow-ink:#1b1400; --red:#c4161c;
-  --ok:#0b6b3a;
-  --font:system-ui,-apple-system,"Segoe UI",Roboto,"Noto Sans","Noto Sans Devanagari","Noto Sans Tamil","Noto Sans Telugu","Nirmala UI","Kohinoor Devanagari","Tamil Sangam MN","Kohinoor Telugu",sans-serif;
+  --board:#ffc61a; --ink:#15171a; --coach:#123c7c; --coach-dark:#0c2b5b; --platform:#edf0f3; --white:#fff;
+  --stop:#c8201e; --caution:#f0a30a; --clear:#0b7a3e;
+  --soft:#4a525c; --line:#c5ccd4; --edge:#727b86;
+  --body:system-ui,-apple-system,"Segoe UI",Roboto,"Noto Sans","Noto Sans Devanagari","Noto Sans Tamil","Noto Sans Telugu","Nirmala UI","Kohinoor Devanagari","Tamil Sangam MN","Kohinoor Telugu",sans-serif;
+  --sign:Anek,var(--body);
   --safe-b:env(safe-area-inset-bottom,0px);
 }
 *{box-sizing:border-box}
 html{-webkit-text-size-adjust:100%;text-size-adjust:100%}
-body{margin:0;background:var(--paper);color:var(--ink);font:400 18px/1.6 var(--font);overflow-wrap:anywhere}
+body{margin:0;background:var(--platform);color:var(--ink);font:400 17px/1.5 var(--body);overflow-wrap:anywhere}
 button,input,select,textarea{font:inherit;color:inherit;margin:0}
 button{cursor:pointer;touch-action:manipulation}
-h1,h2,h3,p{margin:0}
-h1{font-size:28px;line-height:1.35;font-weight:700}
-h2{font-size:21px;line-height:1.4;font-weight:700}
-a{color:var(--blue);text-underline-offset:3px}
-:focus-visible{outline:3px solid var(--blue-mid);outline-offset:2px}
-.on-blue :focus-visible,.bar :focus-visible{outline-color:var(--yellow)}
-.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+h1,h2,h3,p,ul{margin:0}
+h1,h2,h3{font-family:var(--sign);font-weight:700;line-height:1.25;text-wrap:balance}
+h1{font-size:30px}
+h2{font-size:26px}
+h3{font-size:22px}
+a{color:var(--coach);text-underline-offset:3px}
+:focus-visible{outline:3px solid var(--coach);outline-offset:3px}
+.on-coach :focus-visible{outline-color:#fff}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
 [hidden]{display:none!important}
 
-.btn{display:flex;align-items:center;justify-content:center;gap:10px;min-height:56px;padding:8px 20px;width:100%;
-  border:2px solid var(--blue);border-radius:6px;background:var(--blue);color:#fff;font-size:20px;font-weight:700;line-height:1.4;text-align:center;position:relative}
-.btn:hover{background:var(--blue-dark)}
-.btn:active,.btn.pressed{background:var(--blue-dark);border-color:var(--blue-dark);transform:translateY(1px)}
-.btn.ghost{background:var(--white);color:var(--blue)}
-.btn.ghost:hover{background:#e8edf7}
-.btn.ghost:active{background:#d6dff0}
-.btn.danger{background:var(--red);border-color:var(--red);color:#fff}
-.btn.danger:active{background:#8f0f14;border-color:#8f0f14}
-.btn.quiet{border-color:transparent;background:transparent;color:var(--blue);text-decoration:underline;text-underline-offset:4px;font-weight:600}
+.btn{display:flex;align-items:center;justify-content:center;gap:10px;width:100%;min-height:54px;padding:8px 18px;border:2px solid var(--coach);border-radius:4px;background:var(--coach);color:#fff;font-size:19px;font-weight:650;line-height:1.3;text-align:center}
+.btn:hover,.btn:active{background:var(--coach-dark);border-color:var(--coach-dark)}
+.btn.ghost{background:#fff;color:var(--coach)}
+.btn.ghost:hover{background:#e3e9f2}
+.btn.ghost:active,.btn.ghost[aria-pressed=true]{background:var(--coach);color:#fff}
+.btn.danger{background:var(--stop);border-color:var(--stop)}
+.btn.danger:hover,.btn.danger:active{background:#9c1614;border-color:#9c1614}
+.btn.quiet{width:auto;align-self:flex-start;min-height:48px;padding:8px 0;border-width:2px 0;border-color:transparent;background:none;color:var(--coach);font-size:17px;font-weight:600;text-decoration:underline;text-underline-offset:4px}
 .btn.left{justify-content:flex-start;text-align:left}
-.btn[aria-busy=true]{opacity:.8;cursor:progress}
-.btn[aria-busy=true]::after{content:"";width:18px;height:18px;border:3px solid currentColor;border-right-color:transparent;border-radius:50%;animation:spin .8s linear infinite;flex:none}
-.btn:disabled:not([aria-busy]){opacity:.5;cursor:not-allowed}
+.btn:disabled:not([aria-busy]){background:none;border-color:transparent;color:var(--soft);cursor:default}
+.btn[aria-busy=true]{cursor:progress}
+.btn[aria-busy=true]::after{content:"";flex:none;width:18px;height:18px;border:3px solid currentColor;border-right-color:transparent;border-radius:50%;animation:spin .8s linear infinite}
 @keyframes spin{to{transform:rotate(360deg)}}
-@media (prefers-reduced-motion:reduce){*{animation-duration:2s!important;scroll-behavior:auto!important}.btn[aria-busy=true]::after{animation:none}}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{transition:none!important;animation:none!important;scroll-behavior:auto!important}}
 
-.field{display:block;width:100%;min-height:56px;padding:12px 14px;border:2px solid var(--blue);border-radius:6px;background:#fff;font-size:18px;line-height:1.5}
-textarea.field{min-height:150px;resize:vertical}
-.note{padding:12px 14px;border-left:6px solid var(--blue);background:#e6ecf7;font-size:17px}
-.note.err{border-color:var(--red);background:#fdecec;color:#6d0a0e}
+.field{display:block;width:100%;min-height:54px;padding:12px 14px;border:2px solid var(--edge);border-radius:4px;background:#fff;font-size:18px;line-height:1.45}
+.field:focus{border-color:var(--coach);outline:2px solid var(--coach);outline-offset:0}
+.field::placeholder{color:var(--soft);opacity:1}
+.err{font-weight:650;padding:12px 14px;background:#fff;border:2px solid var(--ink);border-radius:4px}

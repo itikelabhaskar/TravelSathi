@@ -1,9 +1,13 @@
 // Offline shell. Network first with a short timeout, then the cache, so a good connection never shows a stale page.
 // Only the passenger shell and /api/content are cached; every other API call, /staff and /demo go straight to the network.
-const VERSION = "ts-v1";
+const VERSION = "ts-v2";
 const WAIT_MS = 1500;
-const SHELL = ["/", "/manifest.webmanifest", "/static/base.css", "/static/passenger.css", "/static/api.js", "/static/outbox.js",
-  "/static/rule-card.js", "/static/passenger.js", "/static/icon.svg", "/api/content"];
+const SHELL = ["/", "/manifest.webmanifest", "/api/content", "/static/icon.svg",
+  "/static/base.css", "/static/rail.css", "/static/passenger.css",
+  "/static/passenger.js", "/static/api.js", "/static/core.js", "/static/nav.js", "/static/sending.js", "/static/outbox.js",
+  "/static/updates.js", "/static/home.js", "/static/coach.js", "/static/board.js", "/static/signal.js", "/static/choose.js",
+  "/static/urgent.js", "/static/job.js", "/static/share.js", "/static/more.js", "/static/rule-card.js",
+  "/static/fonts/anek-latin.woff2", "/static/fonts/anek-deva.woff2", "/static/fonts/anek-taml.woff2", "/static/fonts/anek-telu.woff2"];
 
 self.addEventListener("install", (event) => {
   event.waitUntil(caches.open(VERSION).then((cache) => cache.addAll(SHELL)).then(() => self.skipWaiting()));

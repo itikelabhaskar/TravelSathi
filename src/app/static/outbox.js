@@ -47,6 +47,7 @@ export function createOutbox(store, on) {
     busy.add(item.client_id);
     try {
       const { at, ...body } = item;
+      body.age_s = Math.min(86400, Math.max(0, Math.round((Date.now() - at) / 1000)));   // when it was written, not when it got through
       const res = await api("/api/reports", body);
       remove(item.client_id);
       on("sent", item, res);
@@ -82,5 +83,5 @@ export function createOutbox(store, on) {
     flush();
   }
 
-  return { submit, flush, start, pending: () => load().length };
+  return { submit, flush, start, pending: () => load().length, items: load };
 }

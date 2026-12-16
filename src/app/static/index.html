@@ -3,29 +3,49 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<meta name="theme-color" content="#0a2e6e">
+<meta name="theme-color" content="#123c7c">
 <title>TravelSathi</title>
 <link rel="manifest" href="/manifest.webmanifest">
 <link rel="icon" href="/static/icon.svg" type="image/svg+xml">
-<link rel="preload" href="/api/content" as="fetch" crossorigin>
 <link rel="stylesheet" href="/static/base.css">
+<link rel="stylesheet" href="/static/rail.css">
 <link rel="stylesheet" href="/static/passenger.css">
+<link rel="preload" href="/api/content" as="fetch" crossorigin>
+<link rel="preload" href="/static/fonts/anek-latin.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="modulepreload" href="/static/api.js">
+<link rel="modulepreload" href="/static/core.js">
+<link rel="modulepreload" href="/static/nav.js">
+<link rel="modulepreload" href="/static/sending.js">
+<link rel="modulepreload" href="/static/outbox.js">
+<link rel="modulepreload" href="/static/updates.js">
+<link rel="modulepreload" href="/static/home.js">
+<link rel="modulepreload" href="/static/coach.js">
+<link rel="modulepreload" href="/static/board.js">
+<link rel="modulepreload" href="/static/signal.js">
+<link rel="modulepreload" href="/static/choose.js">
+<link rel="modulepreload" href="/static/urgent.js">
+<link rel="modulepreload" href="/static/job.js">
+<link rel="modulepreload" href="/static/share.js">
+<link rel="modulepreload" href="/static/more.js">
+<link rel="modulepreload" href="/static/rule-card.js">
 <script type="module" src="/static/passenger.js"></script>
 </head>
 <body>
 <div id="app">
-  <header class="bar on-blue">
-    <span class="brand">TravelSathi</span>
-    <select id="lang" aria-label="Language">
-      <option value="en">English</option><option value="hi">हिन्दी</option><option value="ta">தமிழ்</option><option value="te">తెలుగు</option>
-    </select>
-    <button id="urgent" class="btn danger urgent" type="button"></button>
+  <header class="bar on-coach">
+    <div class="row">
+      <span class="brand">TravelSathi</span>
+      <select id="lang" aria-label="Language">
+        <option value="en">English</option><option value="hi">हिन्दी</option><option value="ta">தமிழ்</option><option value="te">తెలుగు</option>
+      </select>
+      <button id="urgent" class="btn danger urgent" type="button"></button>
+    </div>
+    <button id="tripbar" class="tripbar" type="button"></button>
   </header>
-  <button id="tripbar" class="tripbar" type="button"></button>
-  <main id="screen" tabindex="-1" aria-live="polite"></main>
+  <main id="screen" tabindex="-1"></main>
   <div id="outline" class="outline" role="status" hidden></div>
-  <div id="actions" class="actions"></div>
   <nav id="tabs" class="tabs"></nav>
+  <div id="live" class="sr" aria-live="polite"></div>
 </div>
 </body>
 </html>

@@ -1,47 +1,101 @@
-.top{background:var(--blue);color:#fff;display:flex;flex-wrap:wrap;align-items:center;gap:8px 16px;padding:8px 16px;padding-top:max(8px,env(safe-area-inset-top))}
-.top h1{font-size:22px;line-height:1.3}
-.title{display:flex;align-items:center;gap:12px;margin-right:auto}
-.sim{border:2px solid #fff;border-radius:4px;padding:0 8px;font-size:15px;font-weight:700;line-height:1.6}
-.health{font-size:16px}
-.health.bad{color:#ffd1d1;font-weight:700}
-.langpick{display:flex;align-items:center;gap:8px;font-size:16px;font-weight:700}
-.langpick select{width:auto;min-height:48px;padding:4px 12px;font-size:17px;line-height:1.4;color:var(--ink);border-color:#fff}
-.top .btn{width:auto;min-height:48px;font-size:17px;padding:4px 16px}
-main{max-width:1240px;margin:0 auto;padding:16px;display:flex;flex-direction:column;gap:12px;min-height:60vh}
-.empty{color:var(--muted)}
-.board{display:flex;flex-direction:column;gap:12px}
-.job{background:#fff;border:2px solid var(--rule);border-left:8px solid var(--blue);border-radius:6px;padding:12px 14px;display:grid;gap:6px 16px;
-  grid-template-columns:1fr 1fr;grid-template-areas:"unit people" "issue issue" "langs desk" "stop stop" "btns btns" "why why"}
-.job[data-urgent="1"]{border-left-color:var(--red);border-color:var(--red)}
-.job[data-status="fixed"]{opacity:.62;border-left-color:var(--ok)}
-.unit{grid-area:unit;font-size:30px;font-weight:800;line-height:1.2;color:var(--blue)}
-.unit small{display:block;font-size:14px;font-weight:400;color:var(--muted);line-height:1.3}
-.issue{grid-area:issue;font-size:19px;font-weight:700;line-height:1.4}
-.issue .tag{display:inline-block;margin-right:6px;padding:0 8px;border-radius:4px;font-size:14px;line-height:1.7;font-weight:700;border:2px solid var(--blue);color:var(--blue);vertical-align:middle}
-.issue .tag.urgent{background:var(--red);border-color:var(--red);color:#fff}
-.people{grid-area:people;font-size:20px;font-weight:700;text-align:right}
-.langs{grid-area:langs;font-size:16px;color:var(--muted)}
-.desk{grid-area:desk;font-size:16px;text-align:right}
-.stop{grid-area:stop;font-size:16px;color:var(--muted)}
-.btns{grid-area:btns;display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:6px}
-.btns .btn{min-height:48px;font-size:17px;padding:4px 8px}
-.why{grid-area:why;border-top:2px solid var(--rule);padding-top:10px;display:flex;flex-direction:column;gap:14px;font-size:16px}
-.why .rep{display:flex;flex-direction:column;gap:6px}
-.why blockquote{margin:0;padding:8px 12px;background:var(--paper);border-left:4px solid var(--blue);font-size:17px}
-.scores{display:grid;grid-template-columns:minmax(0,1fr) minmax(90px,38%) 48px;gap:4px 10px;align-items:center;font-size:15px}
-.scores .n{text-align:right;font-variant-numeric:tabular-nums}
-progress{width:100%;height:14px;border:0;background:#dde4f1;border-radius:2px;appearance:none;-webkit-appearance:none}
-progress::-webkit-progress-bar{background:#dde4f1;border-radius:2px}
-progress::-webkit-progress-value{background:var(--blue);border-radius:2px}
-progress::-moz-progress-bar{background:var(--blue);border-radius:2px}
-.other{padding:10px 12px;background:#e6ecf7;border-left:6px solid var(--blue)}
-.other .sim-line{font-weight:700;margin-top:4px}
-.lang-tag{display:inline-block;padding:0 6px;margin-right:6px;border:1px solid var(--rule);border-radius:3px;font-size:13px;font-weight:700;text-transform:uppercase}
-@media (min-width:1100px){
-  .job{grid-template-columns:150px repeat(3,minmax(0,1fr)) 360px;align-items:center;
-    grid-template-areas:"unit issue issue people btns" "unit langs desk stop btns" "why why why why why"}
-  .people{text-align:left}.desk{text-align:left}
-  .btns{margin-top:0}
-  .btns .btn{overflow-wrap:normal}
-  .scores{grid-template-columns:minmax(0,300px) minmax(240px,1fr) 48px;max-width:860px}
+/* Staff board: the train on a white band, then jobs as nameboards straight on the platform grey. */
+:root{--gut:max(16px,calc(50vw - 640px))}
+.loading .top>*,.loading .yard,.loading main{visibility:hidden}   /* until the first answers: no jumping */
+.top{display:flex;flex-wrap:wrap;align-items:center;gap:6px 18px;padding:max(8px,env(safe-area-inset-top)) var(--gut) 8px;background:var(--coach);color:#fff}
+.title{display:flex;flex-wrap:wrap;align-items:center;gap:2px 14px;margin-right:auto}
+.sim{padding:1px 9px;border:1px solid #fff;border-radius:3px;font-size:15px;font-weight:600}
+.health{font-size:14px;color:#cdd8ea}
+.health.bad{padding:2px 8px;border-radius:3px;background:#fff;color:var(--ink);font-weight:700}
+.langpick{display:flex;align-items:center;gap:10px;font-size:15px}
+.langpick select{min-height:48px;padding:4px 10px;border:0;border-radius:4px;background:var(--coach-dark);color:#fff;font-size:16px}
+.top .btn{width:auto;min-height:48px;padding:4px 16px;background:none;border:1px solid #fff;font-size:16px}
+.top .btn:hover{background:var(--coach-dark)}
+
+.yard{background:#fff;padding-top:12px}
+.yard .trips{display:flex;flex-wrap:wrap;gap:0 22px;padding:0 var(--gut);font-weight:650}
+.trip-tab{min-height:48px;padding:0;border:0;border-bottom:4px solid transparent;background:none;color:var(--soft);font-size:16px;font-weight:600;text-align:left}
+.trip-tab[aria-pressed=true]{border-color:var(--coach);color:var(--ink);font-weight:700}
+.train{display:flex;align-items:flex-end;gap:5px;overflow-x:auto;padding:12px var(--gut) 0;border-bottom:4px solid var(--ink)}
+.train img{flex:none;display:block}
+.car{position:relative;flex:1 0 82px;max-width:150px;height:60px;margin-bottom:5px;padding:4px 6px;display:flex;align-items:center;justify-content:center;gap:9px;border:0;border-radius:5px 5px 2px 2px;background:#cfd7e1;color:var(--ink)}
+.car::before,.car::after{content:"";position:absolute;bottom:-5px;width:20px;height:5px;background:var(--ink)}   /* bogies */
+.car::before{left:9px}
+.car::after{right:9px}
+.car .code{font:700 25px/1 var(--sign)}
+.car.busy{background:var(--coach);color:#fff}
+.car:hover{background:#bcc7d4}
+.car.busy:hover{background:var(--coach-dark)}
+.car[aria-pressed=true]{height:68px;box-shadow:inset 0 0 0 4px var(--ink)}
+.car.busy[aria-pressed=true]{background:#fff;color:var(--coach);box-shadow:inset 0 0 0 4px var(--coach)}
+.car:focus-visible{outline-offset:-5px;outline-color:var(--ink)}
+.car.busy:focus-visible{outline-color:#fff}
+.car.busy[aria-pressed=true]:focus-visible{outline-color:var(--ink)}
+.car .load{display:flex;align-items:center;gap:6px;font-size:17px}
+.dot{display:block;padding:4px;border-radius:50%;background:var(--ink)}
+.car.plane{flex:0 1 420px;max-width:420px;border-radius:60px 14px 26px 60px}
+.car.plane::before,.car.plane::after{display:none}
+
+main{padding:20px var(--gut) 60px;min-height:60vh}
+.find{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:6px 10px;max-width:640px;margin-bottom:22px}
+.find label{grid-column:1/-1;font-weight:650}
+.find .btn{width:auto;padding:8px 24px}
+#show-all{width:auto;margin-bottom:22px}
+.empty{color:var(--soft);font-size:18px}
+.hits{max-width:860px;margin-bottom:22px}
+.hits h2{margin-bottom:6px}
+.hit{display:flex;flex-wrap:wrap;align-items:baseline;gap:4px 12px;width:100%;min-height:64px;padding:14px 0;border:0;border-top:1px solid var(--line);background:none;text-align:left}
+.hit:hover{background:#fff}
+.hit .words{flex:1 0 100%;font-size:20px;line-height:1.4;color:var(--coach);font-weight:600}
+.hit .which b{font:700 20px/1 var(--sign);margin-right:4px}
+.lang-tag{font-weight:650}
+
+.job{display:grid;gap:14px;padding:0 0 22px}
+.job:focus{outline:none}
+.job:not([hidden])~.job{padding-top:22px;border-top:1px solid var(--line)}
+.facts{display:grid;grid-template-columns:auto minmax(0,1fr);gap:8px 16px;align-items:start}
+.facts .signal{grid-row:1/3}
+.facts .signal{--d:26px}
+.now .state-words{font-size:24px;line-height:1.2}
+.now .people{font:700 19px/1.5 var(--sign)}
+.more span{display:block}
+.more .tag{display:inline-block;margin:3px 0;padding:1px 10px;border-radius:3px;background:var(--stop);color:#fff;font-weight:700}
+.one-trip .trip{display:none}
+.where{font-size:16px;color:var(--soft)}
+.where .desk{color:var(--ink);font-weight:650;font-size:17px}
+.langs{display:flex;flex-wrap:wrap;gap:0 14px}
+.langs .lang-tag{font-weight:400}
+.btns{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.btns .btn{min-height:50px;font-size:18px;padding:6px 12px}
+.btns .quiet{grid-column:1/-1;justify-self:start;margin-top:-4px;padding:6px 0}
+.job[data-status=closed] .nb-code{font-size:34px}
+.job[data-status=closed] .nb-in{min-height:56px;padding:6px 14px}
+.job[data-status=closed] .issue{font-size:20px}
+.job[data-status=closed] .signal{--d:15px}
+.job[data-status=closed] .state-words{font-size:19px}
+.job[data-status=closed] .people{font:400 16px/1.5 var(--body);color:var(--soft)}
+
+.why{display:flex;flex-direction:column;gap:20px;padding:18px;border-radius:4px;background:#fff}
+.rep,.other{display:flex;flex-direction:column;gap:6px}
+.by{font-size:15px;color:var(--soft)}
+.by .lang-tag{margin-right:10px;color:var(--ink)}
+.why blockquote{margin:0;font-size:20px;line-height:1.4}
+.scores{display:grid;grid-template-columns:minmax(0,1fr) minmax(90px,34%) 46px;gap:5px 12px;align-items:center;margin-top:4px;font-size:15px;line-height:1.3}
+.scores .n{text-align:right;font-variant-numeric:tabular-nums;font-weight:650}
+progress{display:block;width:100%;height:12px;border:0;border-radius:2px;background:var(--platform);appearance:none;-webkit-appearance:none}
+progress::-webkit-progress-bar{background:var(--platform);border-radius:2px}
+progress::-webkit-progress-value{background:#8597b3;border-radius:2px}
+progress::-moz-progress-bar{background:#8597b3;border-radius:2px}
+.scores span:first-child{font-weight:650}
+.scores span:first-child+progress::-webkit-progress-value{background:var(--coach)}
+.scores span:first-child+progress::-moz-progress-bar{background:var(--coach)}
+.other{padding-top:16px;border-top:1px solid var(--line)}
+
+@media (min-width:600px){
+  .facts{grid-template-columns:auto minmax(0,1fr) minmax(0,1fr)}
+  .facts .signal{grid-row:1}
+}
+@media (min-width:1000px){
+  .job{grid-template-columns:minmax(0,9fr) minmax(0,11fr) 290px;align-items:start;gap:14px 26px}
+  .why{grid-column:1/-1}
+  .scores{grid-template-columns:minmax(0,320px) minmax(240px,420px) 46px}
 }

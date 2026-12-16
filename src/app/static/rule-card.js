@@ -32,7 +32,7 @@ export function mountRule(host, { rule, content, lang, prefill = {} }) {
       running = false;
       if (busyBtn) { busyBtn.removeAttribute("aria-busy"); busyBtn.disabled = false; }
       host.querySelector(".err")?.remove();
-      host.append(h("div", { class: "note err", role: "alert", text: tr("failed") }),
+      host.append(h("p", { class: "err", role: "alert", text: tr("failed") }),
         h("button", { class: "btn ghost", type: "button", text: tr("retry"), onclick: (e) => run(e.currentTarget) }));
       return;
     }
@@ -52,8 +52,10 @@ export function mountRule(host, { rule, content, lang, prefill = {} }) {
         h("button", { class: "btn ghost", type: "button", text: tr("no"), onclick: (e) => answer(name, false, e.currentTarget) }));
     }
     if (spec.type === "choice") {
-      return h("div", { class: "opts one" }, spec.options.map((o) =>
-        h("button", { class: "btn ghost left", type: "button", text: optionText(spec, o), onclick: (e) => answer(name, o, e.currentTarget) })));
+      const short = spec.options.filter((o) => optionText(spec, o).length <= 4).length > 2;   // class codes: three in a row
+      return h("div", { class: short ? "opts codes" : "opts one" }, spec.options.map((o) =>
+        h("button", { class: `btn ghost${short && optionText(spec, o).length <= 4 ? " code" : " left"}`, type: "button", text: optionText(spec, o),
+          onclick: (e) => answer(name, o, e.currentTarget) })));
     }
     return numberForm([name], [spec], false);
   }
@@ -122,6 +124,6 @@ export function mountRule(host, { rule, content, lang, prefill = {} }) {
   }
 
   host.classList.add("rule");
-  host.replaceChildren(h("h2", { text: text(rule.title, lang) }), h("p", { class: "loading", text: "…" }));
+  host.replaceChildren(h("h2", { text: text(rule.title, lang) }), h("p", { class: "soft", text: "…" }));
   run();
 }

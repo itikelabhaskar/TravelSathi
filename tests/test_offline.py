@@ -4,7 +4,8 @@ import json
 
 import pytest
 
-from tests.test_page import INIT, browser, base, content, fresh, phone, sample, stored_reports  # noqa: F401  (fixtures)
+from tests.test_page import (  # noqa: F401  (fixtures)
+    INIT, at_b3, base, browser, call, content, fresh, phone, report, sample, staff_says, stored_reports)
 
 pytestmark = [pytest.mark.model, pytest.mark.timeout(600), pytest.mark.xdist_group("model")]
 
@@ -26,6 +27,12 @@ def close_phones(browser):
     """A page left open keeps its 15 s retry timer and could send a queued report into the next test."""
     yield
     for ctx in browser.contexts:
+        for page in ctx.pages:      # a closing page can see the network again for a moment: empty its queue first
+            try:
+                page.evaluate("localStorage.clear()")
+            except Exception:  # noqa: BLE001  (already gone)
+                pass
+            page.close()
         ctx.close()
 
 
@@ -456,3 +463,57 @@ def test_dropped_text_returns_to_an_empty_report_box(browser, base, content):
         p.evaluate(ONLINE)
         p.get_by_text(s(content, "failed")).wait_for()
         assert p.input_value("textarea") == expected
+
+
+def test_me_too_made_offline_is_sent_once_later_with_its_age(browser, base, content):
+    report(base, rid="p9")
+    p = phone(browser, base, "en", query=at_b3("r1"))
+    ready(p)
+    p.locator(".me-too").wait_for()
+    sent = []
+    p.on("request", lambda r: r.url.endswith("/api/reports") and sent.append(json.loads(r.post_data)))
+    p.context.set_offline(True)
+    p.locator(".me-too").click()
+    p.get_by_text(s(content, "unsent")).wait_for()
+    assert len(queued(p)) == 1 and queued(p)[0]["text"] == "" and queued(p)[0]["card_id"] == "rail-no-cooling"
+    p.get_by_role("button", name=s(content, "retry")).click()             # tapping again must not add a second one
+    assert len(queued(p)) == 1
+    assert len(stored_reports(base)) == 1
+    p.wait_for_timeout(1200)
+    sent.clear()
+    go_online(p)
+    wait_empty(p)
+    p.wait_for_selector(".jobview")
+    assert len({b["client_id"] for b in sent}) == 1
+    assert 1 <= sent[-1]["age_s"] < 60 and "at" not in sent[-1]
+    jobs = call(base, "/api/jobs")["jobs"]
+    assert len(jobs) == 1 and jobs[0]["people"] == 2 and len(jobs[0]["reports"]) == 2
+
+
+def test_an_answer_given_offline_is_sent_later(browser, base, content):
+    job = report(base, rid="r1")["job_id"]
+    staff_says(base, job, "fixed")
+    p = phone(browser, base, "en", query=at_b3("r1"))
+    p.locator(".asks button").click()
+    yes = p.get_by_role("button", name=s(content, "yes_fixed"))
+    yes.wait_for()
+    p.context.set_offline(True)
+    yes.click()
+    p.get_by_text(s(content, "unsent")).wait_for()
+    assert yes.get_attribute("aria-pressed") == "true"
+    assert call(base, "/api/jobs")["jobs"][0]["status"] == "fixed"
+    go_online(p)
+    p.locator(".jobview").get_by_text(s(content, "st_closed")).wait_for()
+    assert call(base, "/api/jobs")["jobs"][0]["status"] == "closed"
+    assert p.locator("#outline").is_hidden()
+
+
+def test_home_opened_offline_still_lists_the_last_known_problem(browser, base, content):
+    report(base, rid="p9")
+    p = phone(browser, base, "hi", query=at_b3("r1"))
+    ready(p)
+    p.locator(".me-too").wait_for()
+    p.context.set_offline(True)
+    p.reload()
+    p.locator(".near .nb").wait_for()
+    assert p.locator("#text").is_visible() and p.locator(".me-too").is_visible()

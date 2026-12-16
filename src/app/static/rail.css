@@ -1,0 +1,27 @@
+/* The two signs of the app: the station nameboard (one per job) and the colour light signal (its state). */
+.nb{background:var(--board);color:var(--ink);padding:5px;border-radius:4px}
+.nb-in{display:flex;align-items:center;gap:6px 18px;min-height:84px;padding:10px 16px;border:2.5px solid var(--ink);border-radius:2px}
+.nb-code{flex:none;font:700 58px/1 var(--sign)}
+.nb-names{min-width:0;display:flex;flex-direction:column;gap:2px}
+.nb .issue{font:700 24px/1.25 var(--sign);overflow-wrap:break-word}
+.nb-alt{font:700 17px/1.3 var(--sign);overflow-wrap:break-word}
+.nb.long .nb-in{flex-direction:column;align-items:flex-start}      /* a place name instead of a coach code */
+.nb.long .nb-code{font-size:33px}
+.nb.big .nb-in{min-height:116px;padding:14px 18px}
+.nb.big .nb-code{font-size:76px}
+.nb.big.long .nb-code{font-size:44px}
+.nb.big .issue{font-size:29px}
+.nb.one .issue{font-size:29px}
+.nb.big.one .issue{font-size:34px}
+.nb.big .nb-alt{font-size:19px}
+
+.signal{--d:15px;flex:none;align-self:flex-start;display:flex;flex-direction:column;gap:calc(var(--d)*.22);padding:calc(var(--d)*.3);background:var(--ink);border-radius:calc(var(--d)*.5)}
+.signal.big{--d:30px}
+.signal i,.lamp{display:block;width:var(--d);height:var(--d);border-radius:50%;background:#353a41}
+.signal i{transition:background-color .15s linear,box-shadow .15s linear}
+.signal[data-lit=red] .red,.lamp[data-lit=red]{background:var(--stop);box-shadow:0 0 calc(var(--d)*.45) #ff4b40}
+.signal[data-lit=yellow] .yellow,.lamp[data-lit=yellow]{background:var(--caution);box-shadow:0 0 calc(var(--d)*.45) var(--caution)}
+.signal[data-lit=green] .green,.lamp[data-lit=green]{background:var(--clear);box-shadow:0 0 calc(var(--d)*.45) #2fd27a}
+.signal[data-lit=red] .red,.signal[data-lit=yellow] .yellow,.signal[data-lit=green] .green{transition-delay:.15s}  /* old lamp out, then the new one */
+.lamp{--d:12px;flex:none}
+.state-words{font:700 20px/1.3 var(--sign)}

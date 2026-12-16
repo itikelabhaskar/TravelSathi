@@ -3,21 +3,34 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<meta name="theme-color" content="#0a2e6e">
+<meta name="theme-color" content="#123c7c">
 <title>TravelSathi staff board</title>
 <link rel="icon" href="/static/icon.svg" type="image/svg+xml">
 <link rel="stylesheet" href="/static/base.css">
+<link rel="stylesheet" href="/static/rail.css">
 <link rel="stylesheet" href="/static/staff.css">
+<link rel="preload" href="/static/fonts/anek-latin.woff2" as="font" type="font/woff2" crossorigin>
 <script type="module" src="/static/staff.js"></script>
 </head>
-<body>
-<header class="top on-blue">
+<body class="loading">
+<header class="top on-coach">
   <div class="title"><h1 id="board-title">Staff board</h1><span id="sim" class="sim">Simulated trips</span></div>
   <p id="health" class="health" role="status">Checking the model</p>
-  <div class="langpick"><label id="lang-label" for="lang">Language</label><select id="lang" class="field"></select></div>
-  <button id="reset" class="btn ghost" type="button">Reset demo</button>
+  <div class="langpick"><label id="lang-label" for="lang">Language</label><select id="lang"></select></div>
+  <button id="reset" class="btn" type="button">Reset demo</button>
 </header>
+<section class="yard">
+  <div id="trips" class="trips"></div>
+  <div id="train" class="train" role="group" tabindex="-1"></div>
+</section>
 <main>
+  <form id="find" class="find" role="search">
+    <label id="q-label" for="q">Search reports in any language</label>
+    <input id="q" class="field" type="search" maxlength="500" autocomplete="off">
+    <button class="btn" type="submit">Search</button>
+  </form>
+  <section id="hits" class="hits" aria-live="polite" hidden></section>
+  <button id="show-all" class="btn ghost" type="button" hidden>Show all jobs</button>
   <p id="empty" class="empty">No jobs yet. A report from a passenger shows up here.</p>
   <div id="board" class="board"></div>
 </main>
