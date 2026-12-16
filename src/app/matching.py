@@ -1,4 +1,11 @@
-"""Scores report text against issue cards, rules and decoys. All embedding goes through the Embedder."""
+"""Scores report text against issue cards, rules and decoys. All embedding goes through the Embedder.
+
+Card scores are a share between 0 and 1. The vector is centred (the mean of the card example vectors is
+subtracted and the result rescaled to length 1), compared with every example, and each card keeps its best
+example. A softmax with one temperature turns the scores of the cards of one travel mode and of the best
+off-topic example into shares that add up to 1. The cards get their shares and the off-topic part is left over.
+See evaluation/README.md for how the three numbers below were chosen.
+"""
 
 from dataclasses import dataclass
 
@@ -11,6 +18,9 @@ from app.embedder import Embedder
 CARD_INSTRUCTION = "Cluster identical physical maintenance, delay, or safety issues in transit"
 QUERY_INSTRUCTION = "Retrieve text based on user query."
 MAX_RULES = 3
+TEMPERATURE = 0.03  # softmax temperature on centred cosine scores
+SURE_SHARE = 0.5  # the best card must hold at least this share (and more than the off-topic part)
+ASK_URGENT_SHARE = 0.2  # ask the urgent question when the urgent cards together hold this share
 
 
 @dataclass(frozen=True)
@@ -42,7 +52,9 @@ class Matcher:
         for (cid, _), v in zip(examples, vecs):
             grouped.setdefault(cid, []).append(v)
         self._card_vecs = {k: np.stack(v) for k, v in grouped.items()}
-        self._card_decoys = vecs[len(examples):]
+        self._mean = np.stack([v for vs in grouped.values() for v in vs]).mean(axis=0)
+        self._centred = {k: self._centre(v) for k, v in self._card_vecs.items()}
+        self._card_decoys = self._centre(vecs[len(examples):])
         rule_ids = list(content.rules)
         rvecs = embedder.embed(
             [content.rules[r]["search"] for r in rule_ids] + content.rule_decoys, None, "rules"
@@ -51,26 +63,35 @@ class Matcher:
         self._rule_vecs = rvecs[: len(rule_ids)]
         self._rule_decoys = rvecs[len(rule_ids):]
 
+    def _centre(self, vectors: np.ndarray) -> np.ndarray:
+        rows = np.atleast_2d(vectors) - self._mean
+        norms = np.linalg.norm(rows, axis=1, keepdims=True)
+        return rows / np.where(norms == 0, 1, norms)
+
     @staticmethod
     def _check(text: str) -> None:
         if len(text) > MAX_TEXT:
             raise ValueError(f"text is longer than {MAX_TEXT} characters")
 
+    def _shares(self, vector: np.ndarray, mode: str) -> tuple[list[Scored], float]:
+        """Shares of the cards of one mode, best first, and the share left for off-topic text."""
+        query = self._centre(vector)[0]
+        ids = [cid for cid, c in self._content.cards.items() if c["mode"] == mode]
+        raw = np.array([float((self._centred[cid] @ query).max()) for cid in ids] + [float((self._card_decoys @ query).max())])
+        weights = np.exp((raw - raw.max()) / TEMPERATURE)
+        shares = weights / weights.sum()
+        return _best_first({cid: float(s) for cid, s in zip(ids, shares)}), float(shares[-1])
+
     def score_cards(self, vector: np.ndarray, mode: str) -> list[Scored]:
-        scores = {
-            cid: float((self._card_vecs[cid] @ vector).max())
-            for cid, c in self._content.cards.items()
-            if c["mode"] == mode
-        }
-        return _best_first(scores)
+        return self._shares(vector, mode)[0]
 
     def suggest(self, text: str, mode: str) -> Suggestion:
         self._check(text)
         vector = self._embedder.embed([text], CARD_INSTRUCTION, "suggest")[0]
-        top = self.score_cards(vector, mode)
-        decoy = float((self._card_decoys @ vector).max())
-        urgent = [self._content.cards[s.id]["urgent"] for s in top[:2]]
-        return Suggestion(top=top, sure=bool(top) and top[0].score > decoy, ask_urgent=any(urgent), vector=vector)
+        top, off = self._shares(vector, mode)
+        urgent = sum(s.score for s in top if self._content.cards[s.id]["urgent"])
+        sure = bool(top) and top[0].score >= SURE_SHARE and top[0].score > off
+        return Suggestion(top=top, sure=sure, ask_urgent=urgent >= ASK_URGENT_SHARE, vector=vector)
 
     def search_rules(self, text: str, mode: str) -> list[Scored]:
         self._check(text)

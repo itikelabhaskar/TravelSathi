@@ -1,7 +1,8 @@
+import numpy as np
 import pytest
 
 from app.embedder import EmbedderError
-from app.matching import Matcher
+from app.matching import ASK_URGENT_SHARE, SURE_SHARE, Matcher
 
 CARD_I = "Cluster identical physical maintenance, delay, or safety issues in transit"
 RULE_I = "Retrieve text based on user query."
@@ -13,9 +14,32 @@ def matcher(fake, tiny_content):
 
 
 def test_best_example_wins(matcher):
-    # "alpha one" matches example one exactly; the second example is only partly similar
     top = matcher.suggest("alpha one", "rail").top
-    assert top[0].id == "a" and top[0].score == pytest.approx(1.0, abs=1e-5)
+    assert top[0].id == "a" and top[0].score > 0.99
+
+
+def test_scores_are_shares_of_one(matcher):
+    for text in ("alpha", "beta", "alpha beta", "decoy-card", "nothing matches this"):
+        top = matcher.suggest(text, "rail").top
+        assert all(0.0 <= s.score <= 1.0 for s in top)
+        assert sum(s.score for s in top) <= 1.0 + 1e-6
+
+
+def test_equal_evidence_gives_equal_shares(matcher):
+    a, b = matcher.suggest("alpha beta", "rail").top[:2]
+    assert a.score == pytest.approx(b.score, abs=1e-4)
+
+
+def test_off_topic_text_takes_share_away_from_cards(matcher):
+    cards = sum(s.score for s in matcher.suggest("decoy-card", "rail").top)
+    assert cards < 0.1
+    assert sum(s.score for s in matcher.suggest("alpha", "rail").top) > 0.9
+
+
+def test_centring_uses_example_mean_only(fake, tiny_content):
+    m = Matcher(fake, tiny_content)
+    examples = np.stack([fake.vector(e) for c in tiny_content.cards.values() for e in c["examples"]])
+    assert np.allclose(m._mean, examples.mean(axis=0), atol=1e-6)
 
 
 def test_only_cards_of_the_mode(matcher):
@@ -34,12 +58,27 @@ def test_decoy_means_not_sure(matcher):
     assert matcher.suggest("alpha", "rail").sure is True
 
 
+def test_sure_follows_the_top_share(matcher):
+    for text in ("alpha", "alpha beta", "decoy-card", "nothing matches this"):
+        s = matcher.suggest(text, "rail")
+        assert s.sure == (s.top[0].score >= SURE_SHARE)
+
+
 def test_urgent_in_top_two_asks(matcher):
     assert matcher.suggest("urgent", "rail").ask_urgent is True
     assert matcher.suggest("alpha", "rail").ask_urgent is False
 
 
-def test_suggest_returns_vector(matcher):
+def test_ask_urgent_follows_the_urgent_share(matcher, tiny_content):
+    for text in ("urgent", "alpha", "alpha urgent", "decoy-card", "urgent beta alpha"):
+        s = matcher.suggest(text, "rail")
+        share = sum(x.score for x in s.top if tiny_content.cards[x.id]["urgent"])
+        assert s.ask_urgent == (share >= ASK_URGENT_SHARE)
+
+
+def test_suggest_returns_raw_vector(fake, matcher):
+    s = matcher.suggest("alpha", "rail")
+    assert np.allclose(s.vector, fake.vector("alpha"))
     s = matcher.suggest("alpha", "rail")
     assert s.vector.shape[0] == 32
     assert [x.id for x in matcher.score_cards(s.vector, "rail")] == [x.id for x in s.top]

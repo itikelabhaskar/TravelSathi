@@ -1,15 +1,18 @@
-"""Score the shipped matcher on unseen reports and write evaluation/results.json.
+"""Score the matcher and write evaluation/results.json (tuning sets) or blind_results.json (sealed set).
 
-Run from the repository root:  .venv/bin/python -m evaluation.run
+Run from the repository root:
+  .venv/bin/python -m evaluation.run                   score all tuning sets, old version (v1) and new (v2)
+  .venv/bin/python -m evaluation.run --blind PATH      score the sealed blind file once, v1 next to v2
 Uses the local Param 2 weights by default. No remote call is made unless PARAM_BACKEND=api.
 """
 
 import argparse
 import csv
+import hashlib
 import json
 import subprocess
 import unicodedata
-from dataclasses import dataclass, field
+from dataclasses import dataclass, field, replace
 from datetime import date
 from itertools import combinations
 from pathlib import Path
@@ -20,10 +23,16 @@ import numpy as np
 from app.config import load_settings
 from app.content import Content, load_content
 from app.embedder import REVISION, Embedder, make_embedder
-from app.matching import Matcher
+from app.matching import (ASK_URGENT_SHARE, CARD_INSTRUCTION, SURE_SHARE, TEMPERATURE, Matcher, Scored,
+                          Suggestion)
 
 ROOT = Path(__file__).resolve().parent.parent
 FRESH = ROOT / "evaluation" / "fresh.csv"
+TUNE = ROOT / "evaluation" / "tune.csv"
+CARDS_V1 = ROOT / "evaluation" / "cards_v1.json"
+BLIND_HASH = ROOT / "evaluation" / "blind.sha256"
+BLIND_OUT = ROOT / "evaluation" / "blind_results.json"
+BOOTSTRAPS = 2000
 HELDOUT = ROOT / "TravelSathi" / "cards_test" / "heldout.csv"
 REPLAY = ROOT / "TravelSathi" / "replay.csv"
 OUT = ROOT / "evaluation" / "results.json"
@@ -234,15 +243,57 @@ def build_matcher(base: CachedEmbedder, content: Content, width: int | None) -> 
     return Matcher(embedder, content)
 
 
+class LegacyMatcher:
+    """Version 1 of the matcher: raw cosine, best example per card, "sure" when above the best decoy.
+
+    The urgent question is asked when either of the two best cards is urgent. Kept only to compare with v2.
+    """
+
+    def __init__(self, embedder: Embedder, content: Content):
+        self._embedder = embedder
+        self._content = content
+        examples = [(cid, ex) for cid, c in content.cards.items() for ex in c["examples"]]
+        vecs = embedder.embed([e for _, e in examples] + content.card_decoys, CARD_INSTRUCTION, "cards v1")
+        grouped: dict[str, list[np.ndarray]] = {}
+        for (cid, _), v in zip(examples, vecs):
+            grouped.setdefault(cid, []).append(v)
+        self._card_vecs = {k: np.stack(v) for k, v in grouped.items()}
+        self._decoys = vecs[len(examples):]
+
+    def suggest(self, text: str, mode: str) -> Suggestion:
+        vector = self._embedder.embed([text], CARD_INSTRUCTION, "suggest v1")[0]
+        scores = {cid: float((self._card_vecs[cid] @ vector).max())
+                  for cid, c in self._content.cards.items() if c["mode"] == mode}
+        top = [Scored(k, v) for k, v in sorted(scores.items(), key=lambda kv: -kv[1])]
+        urgent = any(self._content.cards[s.id]["urgent"] for s in top[:2])
+        sure = bool(top) and top[0].score > float((self._decoys @ vector).max())
+        return Suggestion(top=top, sure=sure, ask_urgent=urgent, vector=vector)
+
+
+def content_with_cards(content: Content, path: Path) -> Content:
+    """The same content with the cards and decoys of another cards file (used for v1)."""
+    data = json.loads(path.read_text(encoding="utf-8"))
+    return replace(content, cards={c["id"]: c for c in data["cards"]}, card_decoys=data["decoys"])
+
+
 # ---- loading and scoring --------------------------------------------------
 
 def _mode_of(card: str) -> str:
     return card.split("-")[0]
 
 
-def load_fresh() -> list[dict]:
-    with FRESH.open(encoding="utf-8", newline="") as f:
+def load_rows(path: Path) -> list[dict]:
+    """Rows with columns language, mode, issue, text. An issue of "none" means off-topic."""
+    with path.open(encoding="utf-8", newline="") as f:
         return [{**r, "issue": None if r["issue"] == "none" else r["issue"]} for r in csv.DictReader(f)]
+
+
+def load_fresh() -> list[dict]:
+    return load_rows(FRESH)
+
+
+def load_tune() -> list[dict]:
+    return load_rows(TUNE)
 
 
 def load_heldout() -> list[dict]:
@@ -305,6 +356,10 @@ def fresh_metrics(results: list[Result], urgent_ids: set[str]) -> dict:
     }
 
 
+def full_metrics(results: list[Result], urgent_ids: set[str]) -> dict:
+    return {**fresh_metrics(results, urgent_ids), "grouping": grouping(results)}
+
+
 def errors(results: list[Result], urgent_ids: set[str]) -> list[dict]:
     out = []
     for x in results:
@@ -343,81 +398,169 @@ def _jsonable(value):
     return value
 
 
-def evaluate(embedder: Embedder, content: Content) -> dict:
+SET_FILES = {"fresh": load_fresh, "tune": load_tune, "replay": load_replay, "heldout": load_heldout}
+
+
+def evaluate(embedder: Embedder, content: Content, content_v1: Content) -> dict:
+    """Score v1 and v2 on every tuning set. All of these sets were used to choose v2, so none is a fair test."""
     base = CachedEmbedder(embedder)
-    urgent_ids = {c for c, v in content.cards.items() if v["urgent"]}
-    fresh_rows = load_fresh()
-    tuned_rows = {"replay": load_replay(), "heldout": load_heldout()}
+    urgent_v2 = {c for c, v in content.cards.items() if v["urgent"]}
+    urgent_v1 = {c for c, v in content_v1.cards.items() if v["urgent"]}
+    rows = {name: load() for name, load in SET_FILES.items()}
+    v1 = LegacyMatcher(base, content_v1)
+    versions: dict[str, dict] = {"v1": {}, "v2": {}}
+    for name, r in rows.items():
+        versions["v1"][name] = full_metrics(score_rows(r, v1, content_v1, name), urgent_v1)
     widths: dict[str, dict] = {}
     errs: list[dict] = []
     for width in WIDTHS:
         matcher = build_matcher(base, content, width)
-        fresh = score_rows(fresh_rows, matcher, content, "fresh")
-        entry = {
-            "fresh": {**fresh_metrics(fresh, urgent_ids), "grouping": grouping(fresh)},
-            "tuned_on": {n: core_metrics(score_rows(r, matcher, content, n)) for n, r in tuned_rows.items()},
-        }
-        widths[str(width)] = entry
+        scored = {name: score_rows(r, matcher, content, name) for name, r in rows.items()}
         if width == MAIN_WIDTH:
-            errs = errors(fresh, urgent_ids)
-    baseline = {
-        "fresh": fresh_metrics(keyword_results(fresh_rows, content, "fresh"), urgent_ids),
-        "tuned_on": {n: core_metrics(keyword_results(r, content, n)) for n, r in tuned_rows.items()},
-    }
+            versions["v2"] = {name: full_metrics(res, urgent_v2) for name, res in scored.items()}
+            errs = errors(scored["fresh"] + scored["tune"], urgent_v2)
+        else:
+            widths[str(width)] = {name: full_metrics(scored[name], urgent_v2) for name in ("fresh", "tune")}
+    baseline = {name: fresh_metrics(keyword_results(rows[name], content, name), urgent_v2) for name in ("fresh", "tune")}
     return _jsonable({
+        "label": "tuned on",
+        "note": "Every set here was used to choose the v2 cards and settings. None of these numbers is a test result.",
         "date": date.today().isoformat(),
         "backend": embedder.name,
         "model": {"name": "Param2-Embedding-1.4B", "revision": REVISION},
         "cards": {"last_changed_in": _git("log", "-n1", "--format=%h", "--", "app/content/cards.json"),
-                  "fresh_reports_written_after": FRESH_WRITTEN_AFTER},
-        "fresh_data": "synthetic, written by an offline text generator from issue names only",
-        "samples": {"fresh": len(fresh_rows), **{f"tuned_on_{n}": len(r) for n, r in tuned_rows.items()}},
-        "cosine_threshold": COSINE_THRESHOLD,
+                  "v1": "evaluation/cards_v1.json with the old max-cosine rule"},
+        "settings_v2": {"centred": True, "example_score": "best example per card", "temperature": TEMPERATURE,
+                        "sure_share": SURE_SHARE, "ask_urgent_share": ASK_URGENT_SHARE},
+        "data": {"fresh": "synthetic, written by an offline text generator from issue names only",
+                 "tune": "written by the tuner for this work", "replay": "invented, older", "heldout": "invented, older"},
+        "samples": {name: len(r) for name, r in rows.items()},
         "model_calls": {"calls": embedder.calls, "texts": embedder.texts},
-        "keyword_baseline": baseline,
-        "widths": widths,
-        "errors_at_2048": errs,
+        "tuned_on": versions,
+        "keyword_baseline_v2_cards": baseline,
+        "narrow_widths_v2": widths,
+        "errors_at_2048_v2": errs,
     })
 
 
+# ---- blind set ------------------------------------------------------------
+
+def file_sha256(path: Path) -> str:
+    return hashlib.sha256(path.read_bytes()).hexdigest()
+
+
+def read_expected_hash(path: Path = BLIND_HASH) -> str:
+    return path.read_text(encoding="utf-8").split()[0].lower()
+
+
+def bootstrap_ci(hits: list[bool], runs: int = BOOTSTRAPS, seed: int = 0) -> tuple[float, float]:
+    """95% percentile bootstrap interval, in percent, for the share of True values."""
+    if not hits:
+        return (0.0, 0.0)
+    rng = np.random.default_rng(seed)
+    data = np.array(hits, dtype=float)
+    means = rng.choice(data, size=(runs, len(data)), replace=True).mean(axis=1)
+    return (round(float(np.percentile(means, 2.5)) * 100, 1), round(float(np.percentile(means, 97.5)) * 100, 1))
+
+
+def _version_metrics(results: list[Result], urgent_ids: set[str]) -> dict:
+    out = full_metrics(results, urgent_ids)
+    out["top1_ci95"] = bootstrap_ci([x.expected == x.ranked[0] for x in _real(results)])
+    return out
+
+
+def run_blind(path: Path, embedder: Embedder, content: Content, content_v1: Content,
+              expected_hash: str | None = None, out: Path = BLIND_OUT) -> dict:
+    """Score the blind file with v1 and v2. Refuses to start unless the file matches the sealed hash."""
+    expected = (expected_hash or read_expected_hash()).lower()
+    actual = file_sha256(path)
+    if actual != expected:
+        raise SystemExit(f"refusing to run: SHA-256 of {path} is {actual}, expected {expected}")
+    rows = load_rows(path)
+    base = CachedEmbedder(embedder)
+    urgent_v2 = {c for c, v in content.cards.items() if v["urgent"]}
+    urgent_v1 = {c for c, v in content_v1.cards.items() if v["urgent"]}
+    r1 = score_rows(rows, LegacyMatcher(base, content_v1), content_v1, "blind")
+    r2 = score_rows(rows, Matcher(base, content), content, "blind")
+    real = len(_real(r2))
+    res = _jsonable({
+        "label": "blind, scored once after the cards were frozen",
+        "date": date.today().isoformat(),
+        "backend": embedder.name,
+        "sha256": actual,
+        "settings_v2": {"centred": True, "temperature": TEMPERATURE, "sure_share": SURE_SHARE,
+                        "ask_urgent_share": ASK_URGENT_SHARE},
+        "samples": {"total": len(rows), "real": real, "off_topic": len(rows) - real},
+        "versions": {"v1": _version_metrics(r1, urgent_v1), "v2": _version_metrics(r2, urgent_v2)},
+        "errors": {"v1": errors(r1, urgent_v1), "v2": errors(r2, urgent_v2)},
+    })
+    out.write_text(json.dumps(res, indent=2, ensure_ascii=False) + "\n", encoding="utf-8")
+    return res
+
+
+def _c(d: dict) -> str:
+    return f"{d['hit']}/{d['total']}"
+
+
+def blind_table(res: dict) -> str:
+    v1, v2 = res["versions"]["v1"], res["versions"]["v2"]
+    s = res["samples"]
+    lines = [f"Blind set: {s['total']} rows, {s['real']} real, {s['off_topic']} off-topic. v1 = old cards and max cosine, v2 = shipped.",
+             f"{'':34}{'v1':>14}{'v2':>14}"]
+
+    def row(label: str, a: str, b: str) -> None:
+        lines.append(f"{label:34}{a:>14}{b:>14}")
+
+    row("top-1", _c(v1["top1"]), _c(v2["top1"]))
+    row("top-1 95% interval (%)", "{0}-{1}".format(*v1["top1_ci95"]), "{0}-{1}".format(*v2["top1_ci95"]))
+    row("top-2", _c(v1["top2"]), _c(v2["top2"]))
+    row("off-topic flagged", _c(v1["off_topic_flagged"]), _c(v2["off_topic_flagged"]))
+    row("danger question on danger reports", _c(v1["urgent_prompt_caught"]), _c(v2["urgent_prompt_caught"]))
+    row("false danger question", _c(v1["false_urgent_prompts"]), _c(v2["false_urgent_prompts"]))
+    row("real marked not sure", _c(v1["real_flagged_not_sure"]), _c(v2["real_flagged_not_sure"]))
+    g1, g2 = v1["grouping"]["same_top_card"], v2["grouping"]["same_top_card"]
+    row("grouping precision", _c(g1["precision"]), _c(g2["precision"]))
+    row("grouping recall", _c(g1["recall"]), _c(g2["recall"]))
+    row("grouping F1", f"{g1['f1']:.3f}", f"{g2['f1']:.3f}")
+    row("wrong merges", str(g1["wrong_merges"]), str(g2["wrong_merges"]))
+    lines.append("top-1 / top-2 by language")
+    for lang in v2["top1_by_language"]:
+        row(f"  {lang}", f"{_c(v1['top1_by_language'][lang])} {_c(v1['top2_by_language'][lang])}",
+            f"{_c(v2['top1_by_language'][lang])} {_c(v2['top2_by_language'][lang])}")
+    return "\n".join(lines)
+
+
+# ---- report ---------------------------------------------------------------
+
 def table(res: dict) -> str:
-    w = res["widths"]
-    fr = w[str(MAIN_WIDTH)]["fresh"]
-    kb = res["keyword_baseline"]["fresh"]
-
-    def c(d: dict) -> str:
-        return f"{d['hit']}/{d['total']}"
-
-    lines = [f"TravelSathi evaluation, {res['date']}, backend {res['backend']}, fresh set is synthetic",
-             f"{'':14}{'top1':>9}{'top2':>9}{'offtopic':>9}{'urgent':>8}{'false-u':>8}{'notsure':>8}"]
-    rows = [(f"model {n}", w[n]["fresh"]) for n in w] + [("keyword", kb)]
-    for name, m in rows:
-        lines.append(f"{name:14}{c(m['top1']):>9}{c(m['top2']):>9}{c(m['off_topic_flagged']):>9}"
-                     f"{c(m['urgent_prompt_caught']):>8}{c(m['false_urgent_prompts']):>8}{c(m['real_flagged_not_sure']):>8}")
-    lines.append("top1/top2 by language at 2048 (model | keyword)")
-    for lang, v in fr["top1_by_language"].items():
-        lines.append(f"  {lang:8}{c(v):>6}{c(fr['top2_by_language'][lang]):>6}  |"
-                     f"{c(kb['top1_by_language'][lang]):>6}{c(kb['top2_by_language'][lang]):>6}")
-    lines.append("same-job pairs, same mode (* cutoff picked on this same set)")
-    for width in w:
-        g = w[width]["fresh"]["grouping"]
-        best = g["best_cosine"]
-        for key, label in (("same_top_card", "same top card"), ("plain_cosine", f"cosine>={g['cosine_threshold']}"),
-                           ("best_cosine", f"best cos>={best['cutoff']:.2f}*")):
-            s = g[key]
-            lines.append(f"  {width:>4} {label:15}P {c(s['precision']):>9} R {c(s['recall']):>9} "
-                         f"F1 {s['f1']:.3f} wrong {s['wrong_merges']}")
-    for n, m in w[str(MAIN_WIDTH)]["tuned_on"].items():
-        lines.append(f"tuned on, {n}: top1 {c(m['top1'])}, top2 {c(m['top2'])} (cards were improved on these)")
+    t = res["tuned_on"]
+    lines = [f"TravelSathi tuning-set results, {res['date']}, backend {res['backend']}. TUNED ON: not test results.",
+             f"{'set / version':16}{'top1':>9}{'top2':>9}{'offtopic':>10}{'danger':>8}{'false-d':>9}{'notsure':>9}{'wrong-m':>9}"]
+    for name in SET_FILES:
+        for ver in ("v1", "v2"):
+            m = t[ver][name]
+            lines.append(f"{name + ' ' + ver:16}{_c(m['top1']):>9}{_c(m['top2']):>9}{_c(m['off_topic_flagged']):>10}"
+                         f"{_c(m['urgent_prompt_caught']):>8}{_c(m['false_urgent_prompts']):>9}"
+                         f"{_c(m['real_flagged_not_sure']):>9}{m['grouping']['same_top_card']['wrong_merges']:>9}")
     return "\n".join(lines)
 
 
 def main() -> None:
-    parser = argparse.ArgumentParser(description=__doc__)
+    parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     parser.add_argument("--out", type=Path, default=OUT)
+    parser.add_argument("--blind", type=Path, help="score this sealed file once; refuses a file with the wrong SHA-256")
     args = parser.parse_args()
-    embedder = make_embedder(load_settings())
-    res = evaluate(embedder, load_content())
+    content = load_content()
+    content_v1 = content_with_cards(content, CARDS_V1)
+    if args.blind:
+        expected = read_expected_hash()
+        if file_sha256(args.blind) != expected:  # fail before loading the model
+            raise SystemExit(f"refusing to run: SHA-256 of {args.blind} does not match {BLIND_HASH.name}")
+        res = run_blind(args.blind, make_embedder(load_settings()), content, content_v1, expected)
+        print(blind_table(res))
+        print(f"wrote {BLIND_OUT}")
+        return
+    res = evaluate(make_embedder(load_settings()), content, content_v1)
     args.out.write_text(json.dumps(res, indent=2, ensure_ascii=False) + "\n", encoding="utf-8")
     print(table(res))
     print(f"wrote {args.out}")

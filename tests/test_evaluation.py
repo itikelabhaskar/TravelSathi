@@ -1,6 +1,9 @@
 """Scoring functions of the evaluation, checked on tiny made-up inputs. No model."""
 
+import json
+
 import numpy as np
+import pytest
 
 from evaluation import run as ev
 from evaluation.run import Result, WidthEmbedder
@@ -110,3 +113,86 @@ def test_best_cutoff_tie_goes_to_higher_cutoff():
     assert cutoff == 0.8
     cutoff, s = ev.best_cutoff([False], [0.7])
     assert s["f1"] == 0.0 and cutoff == 0.99
+
+
+# ---- blind run -----------------------------------------------------------
+
+BLIND_ROWS = (
+    "language,mode,issue,text\n"
+    "en,rail,a,alpha thing\n"
+    "en,rail,b,beta thing\n"
+    "hi,rail,u,urgent thing\n"
+    "hi,air,f,flight thing\n"
+    "en,rail,none,decoy-card words\n"
+    "hi,rail,a,beta words\n"
+)
+
+
+def _blind_file(tmp_path, text=BLIND_ROWS):
+    path = tmp_path / "made-up.csv"
+    path.write_text(text, encoding="utf-8")
+    return path
+
+
+def test_blind_refuses_a_file_with_the_wrong_hash(tmp_path, fake, tiny_content):
+    path = _blind_file(tmp_path)
+    with pytest.raises(SystemExit, match="SHA-256"):
+        ev.run_blind(path, fake, tiny_content, tiny_content, expected_hash="0" * 64, out=tmp_path / "o.json")
+    assert fake.calls == 0 and not (tmp_path / "o.json").exists()
+
+
+def test_blind_refuses_a_changed_file(tmp_path, fake, tiny_content):
+    path = _blind_file(tmp_path)
+    good = ev.file_sha256(path)
+    path.write_text(BLIND_ROWS + "en,rail,a,alpha extra\n", encoding="utf-8")
+    with pytest.raises(SystemExit):
+        ev.run_blind(path, fake, tiny_content, tiny_content, expected_hash=good, out=tmp_path / "o.json")
+
+
+def test_blind_scores_both_versions_and_lists_errors(tmp_path, fake, tiny_content):
+    path = _blind_file(tmp_path)
+    out = tmp_path / "o.json"
+    res = ev.run_blind(path, fake, tiny_content, tiny_content, expected_hash=ev.file_sha256(path), out=out)
+    assert res["samples"] == {"total": 6, "real": 5, "off_topic": 1}
+    assert set(res["versions"]) == {"v1", "v2"}
+    v2 = res["versions"]["v2"]
+    assert v2["top1"]["total"] == 5 and v2["top1"]["hit"] == 4
+    assert v2["off_topic_flagged"] == {"hit": 1, "total": 1, "pct": 100.0}
+    lo, hi = v2["top1_ci95"]
+    assert 0 <= lo <= 80.0 <= hi <= 100
+    wrong = [e for e in res["errors"]["v2"] if e["kind"] == "top1_wrong_but_in_top2" or e["kind"] == "top2_miss"]
+    assert [e["text"] for e in wrong] == ["beta words"]
+    assert json.loads(out.read_text(encoding="utf-8"))["samples"]["real"] == 5
+    assert "top-1" in ev.blind_table(res) and "v1" in ev.blind_table(res)
+
+
+def test_bootstrap_interval_is_reproducible_and_brackets_the_value():
+    flags = [True] * 80 + [False] * 20
+    a = ev.bootstrap_ci(flags)
+    assert a == ev.bootstrap_ci(flags)
+    assert a[0] < 80.0 < a[1]
+    assert ev.bootstrap_ci([True] * 10) == (100.0, 100.0)
+
+
+def test_hash_file_format(tmp_path):
+    p = tmp_path / "x.sha256"
+    p.write_text("ab12  blind.csv\n")
+    assert ev.read_expected_hash(p) == "ab12"
+
+
+# ---- overlap check ---------------------------------------------------------
+
+def test_overlap_flags_copies_and_light_rewordings():
+    from evaluation import overlap
+
+    texts = ["The coach air conditioning is not cooling today"]
+    assert overlap.find_overlaps(["The coach air conditioning is not cooling"], texts)
+    assert overlap.find_overlaps(["The coach air conditioning is not cooling today!"], texts)
+    assert not overlap.find_overlaps(["Water is missing from the washbasin"], texts)
+
+
+def test_shipped_cards_do_not_copy_a_tuning_text():
+    from evaluation import overlap
+
+    assert overlap.find_overlaps(overlap.card_phrases(overlap.ROOT / "app" / "content" / "cards.json"),
+                                 overlap.tuning_texts()) == []
