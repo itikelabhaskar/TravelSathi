@@ -1,7 +1,7 @@
 // Staff board text in four languages. {n}, {stop}, {model}, {backend} and {calls} are filled in by staff.js.
 export const TEXT = {
   board: { en: "Staff board", hi: "स्टाफ़ बोर्ड", ta: "பணியாளர் பலகை", te: "సిబ్బంది బోర్డు" },
-  simulated: { en: "Simulated trips", hi: "नकली यात्राएँ (डेमो)", ta: "மாதிரிப் பயணங்கள்", te: "నమూనా ప్రయాణాలు" },
+  simulated: { en: "Simulated trips", hi: "डेमो यात्राएँ", ta: "மாதிரிப் பயணங்கள்", te: "నమూనా ప్రయాణాలు" },
   language: { en: "Language", hi: "भाषा", ta: "மொழி", te: "భాష" },
   reset: { en: "Reset demo", hi: "डेमो रीसेट करें", ta: "டெமோவை மீட்டமை", te: "డెమో రీసెట్" },
   empty: { en: "No jobs yet. A report from a passenger shows up here.", hi: "अभी कोई काम नहीं। यात्री की शिकायत यहाँ दिखेगी।", ta: "இன்னும் பணிகள் இல்லை. பயணியின் புகார் இங்கே தோன்றும்.", te: "ఇంకా పనులు లేవు. ప్రయాణికుల ఫిర్యాదు ఇక్కడ కనిపిస్తుంది." },
