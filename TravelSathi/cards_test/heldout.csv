@@ -1,0 +1,41 @@
+id,run,unit,language,text,card
+H01,RC,A1,bn,এসি থেকে ঠান্ডা হাওয়া আসছে না। গরমে বসা যাচ্ছে না।,rail-no-cooling
+H02,RC,A1,kn,ಕೋಚ್ ಒಳಗೆ ತುಂಬಾ ಸೆಕೆ. ಎಸಿ ಕೆಲಸ ಮಾಡುತ್ತಿಲ್ಲ.,rail-no-cooling
+H03,RC,A1,hi-Latn,AC band pada hai bhai sab pasine mein bhig gaye,rail-no-cooling
+H04,RC,A1,gu,એસી બહુ ઠંડું છે. બાળકો ધ્રૂજે છે. તાપમાન વધારો.,rail-too-cold
+H05,RC,A1,hi,एसी इतना तेज़ है कि ठंड से काँप रहे हैं। तापमान बढ़ा दीजिए।,rail-too-cold
+H06,RC,A1,en,Freezing in here. Can somebody turn the AC down?,rail-too-cold
+H07,RC,A1,ml,ടോയ്‌ലറ്റിൽ വെള്ളം വരുന്നില്ല.,rail-no-water
+H08,RC,A1,pa,ਬਾਥਰੂਮ ਦੀ ਟੂਟੀ ਵਿੱਚ ਪਾਣੀ ਨਹੀਂ ਆ ਰਿਹਾ।,rail-no-water
+H09,RC,A1,ta,டாய்லெட்ல தண்ணியே வரல. காலையிலிருந்து இப்படித்தான்.,rail-no-water
+H10,RC,A1,bn,টয়লেট খুব নোংরা। দুর্গন্ধে যাওয়া যাচ্ছে না।,rail-dirty-toilet
+H11,RC,A1,te,టాయిలెట్ చాలా మురికిగా ఉంది. వాసన వస్తోంది.,rail-dirty-toilet
+H12,RC,A1,en,Washroom stinks and nobody has cleaned it since morning.,rail-dirty-toilet
+H13,RC,S4,mr,चार्जिंग पॉइंट चालत नाही. मोबाईल बंद पडला.,rail-power
+H14,RC,S4,kn,ರಾತ್ರಿ ದೀಪಗಳು ಹೊತ್ತುತ್ತಿಲ್ಲ. ಕತ್ತಲೆಯಲ್ಲಿ ಕುಳಿತಿದ್ದೇವೆ.,rail-power
+H15,RC,S4,hi,पंखा और लाइट दोनों बंद हैं।,rail-power
+H16,RC,S4,ta,என் பெர்த்தில் டிக்கெட் இல்லாத ஒருவர் உட்கார்ந்திருக்கிறார்.,rail-seat
+H17,RC,S4,hi-Latn,Meri seat pe koi aur baitha hai aur uth nahi raha,rail-seat
+H18,RC,S4,bn,আমার বার্থে অন্য লোক শুয়ে আছে। টিকিট দেখাচ্ছে না।,rail-seat
+H19,RC,S4,te,నా బ్యాగ్ ఎవరో దొంగిలించారు.,rail-security
+H20,RC,S4,ml,ഒരാൾ സ്ത്രീകളെ ശല്യം ചെയ്യുന്നു. പോലീസിനെ അയക്കൂ.,rail-security
+H21,RC,S4,gu,મારા પિતાને છાતીમાં દુખાવો છે. ડૉક્ટર જોઈએ.,rail-medical
+H22,RC,S4,pa,ਇੱਕ ਬਜ਼ੁਰਗ ਬੇਹੋਸ਼ ਹੋ ਗਏ ਹਨ। ਜਲਦੀ ਡਾਕਟਰ ਭੇਜੋ।,rail-medical
+H23,RC,A2,mr,चादर मळकी आहे आणि ब्लँकेटला वास येतो.,rail-bedroll
+H24,RC,A2,en,No pillow or blanket was given to us.,rail-bedroll
+H25,RC,A2,hi,"पानी की बोतल के बीस रुपये माँग रहे हैं, छपी कीमत पंद्रह है।",rail-food
+H26,RC,A2,ta,சாப்பாடு கெட்டுப்போய் இருக்கு.,rail-food
+H27,FC,departure,kn,ವಿಮಾನ ಎರಡು ಗಂಟೆ ತಡವಾಗಿದೆ. ಯಾರೂ ಏನೂ ಹೇಳುತ್ತಿಲ್ಲ.,air-delay
+H28,FC,departure,bn,ফ্লাইট কখন ছাড়বে কেউ বলছে না। তিন ঘণ্টা বসে আছি।,air-delay
+H29,FC,departure,hi-Latn,flight phir se late kar di 2 ghante aur,air-delay
+H30,FC,departure,gu,ફ્લાઇટ રદ કરી દીધી છે. હવે શું કરવું?,air-cancel
+H31,FC,departure,ml,വിമാനം റദ്ദാക്കി എന്ന് ഇപ്പോൾ പറഞ്ഞു.,air-cancel
+H32,FC,departure,en,They just scrapped our flight altogether.,air-cancel
+H33,FC,departure,pa,ਗੇਟ ਬਦਲ ਦਿੱਤਾ ਹੈ ਪਰ ਬੋਰਡ ਤੇ ਪੁਰਾਣਾ ਗੇਟ ਦਿਖ ਰਿਹਾ ਹੈ।,air-gate
+H34,FC,departure,ta,கேட் மாத்திட்டாங்க. எங்கே போகணும்னு தெரியல.,air-gate
+H35,FC,departure,mr,विमान पूर्ण भरले आहे म्हणून मला चढू दिले नाही.,air-denied
+H36,FC,departure,hi,ओवरबुकिंग के कारण मुझे बोर्डिंग से रोक दिया।,air-denied
+H37,FC,arrival,te,బెల్ట్ మీద ఇంకా ఎవరి సామాను రాలేదు. గంట అయింది.,air-belt
+H38,FC,arrival,kn,ಇಡೀ ವಿಮಾನದ ಪ್ರಯಾಣಿಕರು ಲಗೇಜ್‌ಗಾಗಿ ಕಾಯುತ್ತಿದ್ದಾರೆ.,air-belt
+H39,FC,arrival,bn,সবার ব্যাগ এসেছে শুধু আমারটা আসেনি।,air-bag-missing
+H40,FC,arrival,en,My suitcase came out with a broken wheel and a torn side.,air-bag-missing
