@@ -1,17 +1,28 @@
 // Shared helpers: fetch wrapper, DOM builder, ids.
-export async function api(path, body, signal) {
-  const init = body === undefined ? { signal } : {
-    method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(body), signal,
-  };
-  const res = await fetch(path, init);
-  let data = null;
-  try { data = await res.json(); } catch { /* empty body */ }
-  if (!res.ok) {
-    const err = new Error((data && data.detail) || "HTTP " + res.status);
-    err.status = res.status;
-    throw err;
+// Every request ends within `ms` (10 s) so a dead network becomes an error the page can show.
+export async function api(path, body, signal, ms = 10000) {
+  const ctl = new AbortController();
+  const timer = setTimeout(() => ctl.abort(), ms);
+  if (signal) {
+    if (signal.aborted) ctl.abort();
+    else signal.addEventListener("abort", () => ctl.abort(), { once: true });
   }
-  return data;
+  const init = body === undefined ? { signal: ctl.signal } : {
+    method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(body), signal: ctl.signal,
+  };
+  try {
+    const res = await fetch(path, init);
+    let data = null;
+    try { data = await res.json(); } catch { /* empty body */ }
+    if (!res.ok) {
+      const err = new Error((data && data.detail) || "HTTP " + res.status);
+      err.status = res.status;
+      throw err;
+    }
+    return data;
+  } finally {
+    clearTimeout(timer);
+  }
 }
 
 // A random id. randomUUID is missing on plain http, so fall back to getRandomValues.

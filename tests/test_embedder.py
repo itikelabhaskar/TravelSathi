@@ -176,7 +176,10 @@ def test_make_embedder_picks_backend():
     assert make_embedder(Settings("api", "p", "https://x/v1/embeddings", KEY, "d")).name == "api"
 
 
+# Same xdist group as the page tests: workers loading the weights together can pass the 120 s timeout.
 @pytest.mark.model
+@pytest.mark.xdist_group("model")
+@pytest.mark.timeout(600)
 def test_real_model_suggests_no_cooling():
     from app.content import load_content
     from app.matching import Matcher

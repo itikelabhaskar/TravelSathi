@@ -20,6 +20,9 @@ let tripId = "";
 let unit = "";
 const draft = { text: "", rights: "" };
 let sending = false;
+let nav = 0;                       // bumped on every screen change; late replies compare against it
+let ctl = new AbortController();   // aborts an in-flight suggest or rules search on navigation
+const inflight = new Set();        // client_ids being sent: a report is never aborted, only its screen change is dropped
 const views = [];
 
 const tr = (key, vars) => {
@@ -46,10 +49,13 @@ addEventListener("popstate", (e) => render(views[e.state ? e.state.i : 0] || { n
 
 function render(view, moveFocus) {
   sending = false;
+  nav += 1;
+  ctl.abort();
+  ctl = new AbortController();
   screen.replaceChildren();
   actions.replaceChildren();
   chrome(view);
-  ({ report: rReport, urgentq: rUrgentQ, choose: rChoose, done: rDone, rights: rRights, trip: rTrip })[view.name](view);
+  ({ report: rReport, urgent: rUrgent, urgentq: rUrgentQ, choose: rChoose, done: rDone, rights: rRights, trip: rTrip })[view.name](view);
   screen.scrollTop = 0;
   if (moveFocus) screen.focus({ preventScroll: true });
 }
@@ -74,21 +80,70 @@ export function sendReport(d) {
   });
 }
 
-async function run(d, btn, fallback) {
-  if (sending) return;
+async function run(d, btn) {
+  if (sending || inflight.has(d.client_id)) return;
   sending = true;
+  inflight.add(d.client_id);
+  const t = nav;
   setBusy(btn, true);
   screen.querySelector(".err")?.remove();
+  let res;
   try {
-    const res = await sendReport(d);
-    show({ name: "done", res, urgent: d.urgent });
+    res = await sendReport(d);
   } catch {
+    inflight.delete(d.client_id);
+    if (t !== nav) return;            // the passenger moved on; Retry would reuse client_id
     sending = false;
     setBusy(btn, false);
+    actions.querySelector(".retry")?.remove();
     screen.append(h("div", { class: "note err", role: "alert", text: tr("failed") }));
-    actions.prepend(h("button", { class: "btn", type: "button", text: tr("retry"), onclick: (e) => run(d, e.currentTarget, fallback) }));
-    fallback?.();
+    actions.prepend(h("button", { class: "btn retry", type: "button", text: tr("retry"), onclick: (e) => run(d, e.currentTarget) }));
+    return;
   }
+  inflight.delete(d.client_id);
+  if (t === nav) show({ name: "done", res, urgent: false });
+}
+
+// Urgent: the helpline shows first and stays; the report goes out behind it.
+function goUrgent(d) {
+  const cur = views[history.state ? history.state.i : 0];
+  if (cur && cur.name === "urgent") return;
+  show({ name: "urgent", d });
+}
+
+function rUrgent(view) {
+  view.status = h("div", { class: "status", "aria-live": "polite" });
+  screen.append(h("h1", { class: "sub", text: tr("urgent_button") }),
+    h("p", { class: "urgent-block", role: "alert", text: tr(mode() === "rail" ? "urgent_rail" : "urgent_air") }),
+    view.status);
+  if (view.res) paintUrgent(view); else if (view.pending) view.status.append(h("p", { class: "loading", text: "…" })); else sendUrgent(view);
+}
+
+function paintUrgent(view) {
+  if (views[history.state ? history.state.i : 0] !== view) return;
+  const st = view.status;
+  if (view.res) {
+    const r = view.res;
+    st.replaceChildren(h("p", { class: "note", text: r.people > 1 ? tr("sent_joined", { n: r.people }) : tr("sent_first") }));
+  } else if (view.failed) {
+    st.replaceChildren(h("div", { class: "note err", role: "alert", text: tr("failed") }),
+      h("button", { class: "btn retry", type: "button", text: tr("retry"), onclick: () => sendUrgent(view) }));
+  } else {
+    st.replaceChildren(h("p", { class: "loading", text: "…" }));
+  }
+}
+
+async function sendUrgent(view) {
+  if (view.pending) return;
+  view.pending = true; view.failed = false;
+  paintUrgent(view);
+  try {
+    view.res = await sendReport(view.d);
+  } catch {
+    view.failed = true;
+  }
+  view.pending = false;
+  paintUrgent(view);
 }
 
 const intent = (text, card_id, urgent) => ({ text, card_id, urgent, client_id: newId() });
@@ -112,13 +167,16 @@ async function suggest(btn, box) {
   if (sending) return;
   if (!draft.text.trim()) { box.focus(); return; }
   sending = true;
+  const t = nav;
   setBusy(btn, true);
   screen.querySelector(".err")?.remove();
   try {
-    const s = await api("/api/suggest", { trip_id: tripId, unit, text: draft.text });
+    const s = await api("/api/suggest", { trip_id: tripId, unit, text: draft.text }, ctl.signal);
+    if (t !== nav) return;
     sending = false;
     show({ name: s.ask_urgent ? "urgentq" : "choose", s });
   } catch (e) {
+    if (t !== nav) return;
     sending = false;
     setBusy(btn, false);
     if (e.status === 503) { show({ name: "choose", s: { text: draft.text, sure: true, ask_urgent: false, suggestions: [] }, all: true }); return; }
@@ -132,7 +190,7 @@ function rUrgentQ(view) {
   screen.append(h("h1", { text: tr("urgent_question") }), h("div", { class: "quote", text: view.s.text }));
   actions.append(h("div", { class: "yn" },
     h("button", { class: "btn danger", type: "button", text: tr("yes"),
-      onclick: (e) => run(intent(draft.text, urgentCard ? urgentCard.id : null, true), e.currentTarget) }),
+      onclick: () => goUrgent(intent(draft.text, urgentCard ? urgentCard.id : null, true)) }),
     h("button", { class: "btn ghost", type: "button", text: tr("no"), onclick: () => show({ name: "choose", s: view.s }, true) })));
 }
 
@@ -197,12 +255,16 @@ function rRights(view) {
     if (sending) return;
     if (!draft.rights.trim()) { box.focus(); return; }
     sending = true; setBusy(btn, true); out.replaceChildren();
+    const t = nav;
     try {
-      view.results = await api("/api/rules/search", { text: draft.rights, mode: mode() });
+      const found = await api("/api/rules/search", { text: draft.rights, mode: mode() }, ctl.signal);
+      if (t !== nav) return;
+      view.results = found;
       sending = false; setBusy(btn, false);
       out.replaceChildren(); showResults(view.results);
       out.firstElementChild?.scrollIntoView({ block: "start" });
     } catch {
+      if (t !== nav) return;
       sending = false; setBusy(btn, false);
       out.append(h("div", { class: "note err", role: "alert", text: tr("failed") }));
     }
@@ -252,7 +314,7 @@ async function start() {
   setTrip(id, units.includes(wanted) ? wanted : units[0]);
 
   $("lang").addEventListener("change", (e) => { setLang(e.target.value); render(views[history.state.i], false); });
-  $("urgent").addEventListener("click", (e) => run(intent(draft.text.trim() || tr("urgent_button"), null, true), e.currentTarget));
+  $("urgent").addEventListener("click", () => goUrgent(intent(draft.text.trim() || tr("urgent_button"), null, true)));
   $("tripbar").addEventListener("click", () => show({ name: "trip" }));
 
   const first = { name: "report" };

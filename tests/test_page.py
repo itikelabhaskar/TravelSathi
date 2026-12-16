@@ -10,7 +10,8 @@ from pathlib import Path
 
 import pytest
 
-pytestmark = [pytest.mark.model, pytest.mark.timeout(600)]
+# One xdist group: each worker would otherwise load the model weights at once and pass the 120 s timeout.
+pytestmark = [pytest.mark.model, pytest.mark.timeout(600), pytest.mark.xdist_group("model")]
 
 STATIC = Path(__file__).parent.parent / "app" / "static"
 LANGS = ("en", "hi", "ta", "te")
@@ -104,7 +105,7 @@ def sample(page, content, card_id, lang):
 def choose(page, content, card_id, lang):
     """Tap the card's button, using Something else when it is not among the two suggestions."""
     label = next(c["label"][lang] for c in content["cards"] if c["id"] == card_id)
-    page.wait_for_selector("#actions .btn, .more .btn")
+    page.wait_for_selector(".quote")  # only the choose and urgent-question screens have it
     exact = page.get_by_role("button", name=label, exact=True)
     if exact.count() == 0:
         page.locator("#actions .btn").last.click()
@@ -307,3 +308,99 @@ def test_demo_page(browser, base, content):
         f.locator("#actions .btn.left").first.click()
         f.locator(".rule .opts").first.wait_for()
     page.frame_locator("iframe").nth(3).get_by_text("3 passengers").wait_for()
+
+
+LATE = """
+window.__late = {};
+const f = window.fetch;
+window.fetch = (u, o) => {
+  const hit = new RegExp("%s").exec(String(u));
+  if (!hit) return f(u, o);
+  const reply = f(u, o).then((r) => new Promise((ok) => setTimeout(() => { window.__late[hit[0]] = true; ok(r); }, 2500)));
+  window.__lp = window.__lp || {};
+  window.__lp[hit[0]] = reply.then(() => true, () => true);
+  return reply;
+};
+"""
+
+
+def late(p, key):
+    """Wait until the delayed reply for `key` has reached the page (the request itself went out at once)."""
+    p.evaluate("(k) => window.__lp[k]", key)
+
+
+def settle(p):
+    p.evaluate("new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r)))")
+
+
+def stored_reports(base):
+    return [r for j in json.load(urllib.request.urlopen(base + "/api/jobs"))["jobs"] for r in j["reports"]]
+
+
+def test_late_suggest_reply_after_navigation_is_dropped(browser, base, content):
+    p = phone(browser, base, "en", init=INIT + LATE % "suggest")
+    p.locator(".tab").nth(1).click()
+    p.wait_for_selector("#rq")
+    p.go_back()
+    p.wait_for_selector("#text")
+    sample(p, content, "rail-no-cooling", "en")
+    p.click("#actions .btn")
+    p.go_forward()
+    p.wait_for_selector("#rq")
+    late(p, "suggest")
+    settle(p)
+    assert p.locator("#rq").count() == 1 and p.locator(".quote").count() == 0
+
+
+def test_late_report_reply_after_tab_switch_keeps_screen_but_stores_report(browser, base, content):
+    p = phone(browser, base, "en", init=INIT + LATE % "api/reports")
+    sample(p, content, "rail-no-cooling", "en")
+    p.click("#actions .btn")
+    p.wait_for_selector(".quote")
+    p.locator("#actions .btn.left").first.click()
+    p.locator(".tab").nth(1).click()
+    p.wait_for_selector("#rq")
+    late(p, "api/reports")
+    settle(p)
+    assert p.locator("#rq").count() == 1 and p.locator(".rule").count() == 0
+    assert len(stored_reports(base)) == 1
+
+
+def test_urgent_helpline_shows_before_the_reply(browser, base, content):
+    p = phone(browser, base, "en", init=INIT + LATE % "api/reports")
+    p.click("#urgent")
+    p.wait_for_selector(".urgent-block")
+    assert not p.evaluate("window.__late['api/reports']")
+    assert p.locator(".urgent-block").inner_text() == content["strings"]["urgent_rail"]["en"]
+    assert content["strings"]["sent_first"]["en"] not in p.locator("#screen").inner_text()
+    late(p, "api/reports")
+    p.get_by_text(content["strings"]["sent_first"]["en"]).wait_for()
+    assert p.locator(".urgent-block").count() == 1
+
+
+def test_urgent_failure_keeps_helpline_one_retry_then_one_report(browser, base, content):
+    p = phone(browser, base, "en")
+    ids, fails = [], [0]
+
+    def handler(route):
+        ids.append(json.loads(route.request.post_data)["client_id"])
+        if fails[0] < 2:
+            fails[0] += 1
+            route.abort()
+        else:
+            route.continue_()
+
+    p.route("**/api/reports", handler)
+    retry = p.get_by_role("button", name=content["strings"]["retry"]["en"])
+    p.click("#urgent")
+    retry.wait_for()
+    assert p.locator(".urgent-block").is_visible() and retry.count() == 1
+    retry.click()
+    retry.wait_for()
+    assert p.locator(".urgent-block").is_visible() and retry.count() == 1
+    assert not stored_reports(base)
+    retry.click()
+    p.get_by_text(content["strings"]["sent_first"]["en"]).wait_for()
+    assert p.locator(".urgent-block").is_visible()
+    assert len(set(ids)) == 1 and len(ids) == 3
+    assert len(stored_reports(base)) == 1

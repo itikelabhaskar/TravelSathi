@@ -88,7 +88,16 @@ async function loadWhy(r, sig) {
   r.panel.replaceChildren(...kids);
 }
 
+let polling = false;
+let again = false;
 async function poll() {
+  if (polling) { again = true; return; }   // never let an older reply overwrite newer rows
+  polling = true;
+  try { await pollOnce(); } finally { polling = false; }
+  if (again) { again = false; poll(); }
+}
+
+async function pollOnce() {
   let data;
   try { data = await api("/api/jobs"); } catch { return; }
   const seen = new Set();
@@ -132,6 +141,6 @@ async function start() {
   });
   document.addEventListener("visibilitychange", schedule);
   schedule();
-  setInterval(health, 10000);
+  setInterval(() => { if (!document.hidden) health(); }, 10000);
 }
 start();
