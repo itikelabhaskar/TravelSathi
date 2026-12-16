@@ -24,6 +24,10 @@ class Quiet(http.server.SimpleHTTPRequestHandler):
         pass
 
 
+class Server(http.server.ThreadingHTTPServer):
+    request_queue_size = 128   # the default backlog of 5 resets connections when a page loads many scripts at once
+
+
 class Subpath(Quiet):
     """Serves the site directory under /embeddathon/, as GitHub Pages does; other paths are 404."""
 
@@ -40,7 +44,7 @@ def site(tmp_path_factory):
     with socket.socket() as s:
         s.bind(("127.0.0.1", 0))
         port = s.getsockname()[1]
-    server = http.server.ThreadingHTTPServer(("127.0.0.1", port), functools.partial(Subpath, directory=str(out)))
+    server = Server(("127.0.0.1", port), functools.partial(Subpath, directory=str(out)))
     threading.Thread(target=server.serve_forever, daemon=True).start()
     yield {"url": f"http://127.0.0.1:{port}{SUB}", "dir": out}
     server.shutdown()
@@ -203,3 +207,72 @@ def test_routes_search_rules_and_unknown_text(ctx, site):
     assert call(p, "/api/reports", {"trip_id": "nope", "unit": "x", "text": "a", "lang": "en", "reporter_id": "t", "card_id": None, "urgent": False})["status"] == 422
     assert call(p, "/api/demo/reset", {})["body"] == {"ok": True}
     assert call(p, "/api/jobs")["body"]["jobs"] == []
+
+
+def get(page, path):
+    return page.evaluate("async (p) => { const r = await fetch(p); return {status: r.status, body: await r.json()}; }", path)
+
+
+def test_staff_ops_routes_match_the_server(ctx, site):
+    p = ctx.open("?lang=en")
+    p.wait_for_selector("textarea")
+    # content: cards carry due_min, as the server's /api/content does
+    cards = {c["id"]: c for c in get(p, "/api/content")["body"]["cards"]}
+    assert cards[AC]["due_min"] == 30
+    roster = get(p, "/api/staff")["body"]["staff"]
+    assert len(roster) == 10 and {"id", "name", "role", "desk", "trip_id", "station", "division"} <= set(roster[0])
+    # a fresh job: due time from the card, not overdue, nobody assigned
+    new = call(p, "/api/reports", {"trip_id": TRIP, "unit": UNIT, "text": "", "lang": "en", "reporter_id": "o", "card_id": AC, "urgent": False})["body"]
+    job = get(p, "/api/jobs")["body"]["jobs"][0]
+    assert job["id"] == new["job_id"] and job["overdue"] is False
+    assert (job["assigned_to"], job["assigned_at"], job["escalated"], job["escalated_at"]) == (None, None, 0, None)
+    assert p.evaluate("([a, b]) => (Date.parse(a) - Date.parse(b)) / 60000", [job["due_at"], job["first_at"]]) == 30
+    # assign: 404 job, 400 staff, 422 body, then ok; re-assigning replaces
+    assert call(p, "/api/jobs/999/assign", {"staff_id": roster[0]["id"]})["status"] == 404
+    assert call(p, f"/api/jobs/{job['id']}/assign", {"staff_id": "nobody"})["status"] == 400
+    assert call(p, f"/api/jobs/{job['id']}/assign", {})["status"] == 422
+    assert call(p, f"/api/jobs/{job['id']}/assign", {"staff_id": ""})["status"] == 422
+    first = call(p, f"/api/jobs/{job['id']}/assign", {"staff_id": roster[0]["id"]})["body"]
+    assert first["assigned_to"] == roster[0]["id"] and first["assigned_at"]
+    assert call(p, f"/api/jobs/{job['id']}/assign", {"staff_id": roster[1]["id"]})["body"]["assigned_to"] == roster[1]["id"]
+    # escalate: 404, then repeating keeps the first time
+    assert call(p, "/api/jobs/999/escalate", {})["status"] == 404
+    esc = call(p, f"/api/jobs/{job['id']}/escalate", {})["body"]
+    assert esc["escalated"] == 1 and esc["escalated_at"]
+    p.wait_for_timeout(20)
+    assert call(p, f"/api/jobs/{job['id']}/escalate", {})["body"]["escalated_at"] == esc["escalated_at"]
+    # control: unknown trip 404, missing trip 422; units in trip order
+    assert get(p, "/api/control?trip_id=nope")["status"] == 404
+    assert get(p, "/api/control")["status"] == 422
+    ctl = get(p, f"/api/control?trip_id={TRIP}")["body"]
+    assert {"trip_id", "name", "route", "mode", "stops", "position", "current_stop", "units", "overdue_jobs"} == set(ctl)
+    unit = next(u for u in ctl["units"] if u["unit"] == UNIT)
+    assert unit == {"unit": UNIT, "open": 1, "urgent": False, "overdue": 0} and ctl["overdue_jobs"] == []
+    # push the job's start two hours back in the stored state: it is now overdue
+    p.evaluate("""() => { const k = 'travelsathi-pages-state', s = JSON.parse(localStorage.getItem(k));
+                          s.jobs.forEach((j) => { j.first_at -= 2 * 3600000; }); localStorage.setItem(k, JSON.stringify(s)); }""")
+    late = get(p, f"/api/control?trip_id={TRIP}")["body"]
+    assert [j["id"] for j in late["overdue_jobs"]] == [job["id"]] and late["overdue_jobs"][0]["overdue"] is True
+    assert next(u for u in late["units"] if u["unit"] == UNIT)["overdue"] == 1
+    # analytics shape and numbers
+    call(p, f"/api/jobs/{job['id']}/status", {"status": "accepted"})
+    call(p, f"/api/jobs/{job['id']}/status", {"status": "fixed"})
+    ana = get(p, "/api/analytics")["body"]
+    assert set(ana) == {"reports", "jobs", "merged_duplicates", "median_accept_min", "median_fix_min", "top_cards", "by_trip",
+                        "by_unit", "repeat_problems", "confirmation"}
+    assert (ana["reports"], ana["jobs"], ana["merged_duplicates"]) == (1, 1, 0)
+    assert ana["median_accept_min"] == ana["median_fix_min"] == 120.0
+    assert ana["top_cards"] == [{"card_id": AC, "reports": 1, "share": 1.0}]
+    assert ana["by_trip"] == [{"trip_id": TRIP, "jobs": 1, "reports": 1}]
+    assert ana["by_unit"] == [{"trip_id": TRIP, "unit": UNIT, "jobs": 1, "reports": 1}]
+    assert ana["confirmation"] == {"answers": 0, "fixed": 0, "rate": None}
+    # fixed jobs are no longer overdue and can still be assigned; closed ones cannot
+    assert get(p, "/api/jobs")["body"]["jobs"][0]["overdue"] is False
+    assert call(p, f"/api/jobs/{job['id']}/assign", {"staff_id": roster[0]["id"]})["status"] == 200
+    call(p, f"/api/jobs/{job['id']}/confirm", {"reporter_id": "o", "fixed": True})
+    closed = get(p, "/api/jobs")["body"]["jobs"][0]
+    assert closed["status"] == "closed"
+    assert call(p, f"/api/jobs/{job['id']}/assign", {"staff_id": roster[0]["id"]})["status"] == 409
+    assert call(p, f"/api/jobs/{job['id']}/escalate", {})["status"] == 409
+    assert get(p, "/api/analytics")["body"]["confirmation"] == {"answers": 1, "fixed": 1, "rate": 1.0}
+    call(p, "/api/demo/reset", {})

@@ -70,6 +70,12 @@
       return { matches: [...scored, ...[...plain].filter(([j]) => !best.has(j)).map(([, m]) => m)].slice(0, 8) };
     },
     "GET /api/jobs": ({ content }) => ({ jobs: T.jobs(content) }),
+    "GET /api/staff": ({ content }) => ({ staff: content._pages.staff }),
+    "GET /api/control": ({ content, query }) => {
+      if (!query.get("trip_id")) throw new T.HttpError(422, "invalid request: trip_id");
+      return T.control(content, query.get("trip_id"));
+    },
+    "GET /api/analytics": () => T.analytics(),
     "POST /api/rules/search": ({ data, body }) => {
       need(body, "text", "mode");
       if (!["rail", "air"].includes(body.mode)) throw new T.HttpError(422, "invalid request: mode");
@@ -122,6 +128,12 @@
     if (routes[`${method} ${path}`]) return routes[`${method} ${path}`](ctx);
     if (method === "GET" && (m = path.match(/^\/api\/jobs\/(\d+)\/why$/))) return why(content, +m[1]);
     if (method === "POST" && (m = path.match(/^\/api\/jobs\/(\d+)\/status$/))) { need(body, "status"); return T.setStatus(content, +m[1], body.status); }
+    if (method === "POST" && (m = path.match(/^\/api\/jobs\/(\d+)\/assign$/))) {
+      need(body, "staff_id");
+      if (typeof body.staff_id !== "string" || !body.staff_id || body.staff_id.length > 64) throw new T.HttpError(422, "invalid request: staff_id");
+      return T.assign(content, +m[1], body.staff_id);
+    }
+    if (method === "POST" && (m = path.match(/^\/api\/jobs\/(\d+)\/escalate$/))) return T.escalate(content, +m[1]);
     if (method === "POST" && (m = path.match(/^\/api\/jobs\/(\d+)\/confirm$/))) {
       need(body, "reporter_id", "fixed");
       if (typeof body.fixed !== "boolean") throw new T.HttpError(422, "invalid request: fixed");

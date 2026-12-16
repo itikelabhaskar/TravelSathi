@@ -33,10 +33,10 @@ def public_content() -> dict:
     return {
         "languages": ui["languages"], "strings": ui["strings"],
         "trips": {t["id"]: t for t in read("trips.json")},
-        "cards": [{k: c[k] for k in ("id", "mode", "label", "urgent", "desk")} for c in cards["cards"]],
+        "cards": [{k: c[k] for k in ("id", "mode", "label", "urgent", "desk", "due_min") if k in c} for c in cards["cards"]],
         "desks": read("desks.json"), "facts": rules["facts"],
         "rules": [{k: r[k] for k in keys} for r in rules["rules"]],
-        "_pages": {"steps": rules["steps"], "card_rules": {c["id"]: c.get("rules", []) for c in cards["cards"]}},
+        "_pages": {"staff": read("staff.json"), "steps": rules["steps"], "card_rules": {c["id"]: c.get("rules", []) for c in cards["cards"]}},
     }
 
 
