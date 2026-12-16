@@ -1,0 +1,204 @@
+language,mode,issue,text
+en,rail,rail-no-cooling,"Our compartment feels like an oven, the AC vents give only warm air"
+hi-Latn,rail,rail-no-cooling,"Coach mein bahut garmi hai, AC se thandi hawa nahi aa rahi"
+ta-Latn,rail,rail-no-cooling,"AC work aagala, coach fulla veyil maathiri irukku"
+hi,rail,rail-no-cooling,"एसी से ठंडक बिल्कुल नहीं मिल रही, डिब्बे में दम घुट रहा है"
+kn,rail,rail-no-cooling,"ಎಸಿ ಹಾಕಿದ್ರೂ ಬೋಗಿ ತಂಪಾಗ್ತಿಲ್ಲ, ಬೆವರು ಸುರೀತಿದೆ"
+ml,rail,rail-no-cooling,"എസി പ്രവർത്തിക്കുന്നുണ്ടെങ്കിലും കോച്ചിൽ തണുപ്പില്ല, ചൂട് സഹിക്കാൻ വയ്യ"
+hi-Latn,rail,rail-no-cooling,"Bhai AC chalu hai par hawa garam aa rahi hai, sab paseene se tar hain"
+ta-Latn,rail,rail-no-cooling,"AC la cooling illa, ellarum veyarthu poitom"
+en,rail,rail-too-cold,"Freezing in B2, the AC is blasting, can someone reduce it"
+hi-Latn,rail,rail-too-cold,"AC itna tez hai ki thand se kaanp rahe hain, kam karo please"
+ta-Latn,rail,rail-too-cold,"AC romba cold aa irukku, kuzhandhaingalukku kulir adikkudhu"
+bn,rail,rail-too-cold,"এসি এত ঠান্ডা যে কাঁপুনি ধরে যাচ্ছে, একটু কমান"
+te,rail,rail-too-cold,"ఏసీ చాలా చల్లగా ఉంది, వణికిపోతున్నాం, తగ్గించండి"
+mr,rail,rail-too-cold,"एसी खूप थंड आहे, म्हाताऱ्या लोकांना त्रास होतोय, कमी करा"
+hi-Latn,rail,rail-too-cold,"Thand se haalat kharab hai, AC ko slow karwao yaar"
+en,rail,rail-no-water,"Taps in our coach are empty, not even a mug of water for the washroom"
+hi-Latn,rail,rail-no-water,"Washroom mein paani khatam ho gaya hai, nal se ek boond nahi aa rahi"
+ta-Latn,rail,rail-no-water,"Toilet la thanni illa, kulaai la water varala"
+gu,rail,rail-no-water,"ટોયલેટમાં પાણી નથી, નળ સાવ સૂકો છે"
+pa,rail,rail-no-water,"ਡੱਬੇ ਦੇ ਬਾਥਰੂਮ ਵਿੱਚ ਪਾਣੀ ਮੁੱਕ ਗਿਆ ਹੈ, ਟੂਟੀ ਵਿੱਚੋਂ ਕੁਝ ਨਹੀਂ ਆ ਰਿਹਾ"
+kn,rail,rail-no-water,"ಶೌಚಾಲಯದಲ್ಲಿ ನೀರೇ ಇಲ್ಲ, ನಲ್ಲಿ ಖಾಲಿ"
+hi,rail,rail-no-water,"शौचालय में पानी नहीं आ रहा, टंकी खाली लगती है"
+hi-Latn,rail,rail-no-water,"Tanki khali hai, hath dhone ko bhi paani nahi hai"
+en,rail,rail-dirty-toilet,"The washroom is filthy and stinks, garbage lying on the floor"
+hi-Latn,rail,rail-dirty-toilet,"Toilet bahut ganda hai, badbu aa rahi hai, safai karwao"
+ta-Latn,rail,rail-dirty-toilet,"Toilet romba asingama irukku, naathama adikkudhu, yaaravadhu clean pannunga"
+te,rail,rail-dirty-toilet,"టాయిలెట్ చాలా మురికిగా ఉంది, దుర్వాసన భరించలేకపోతున్నాం"
+ml,rail,rail-dirty-toilet,"ടോയ്ലറ്റ് വൃത്തികേടായി കിടക്കുന്നു, നാറ്റം സഹിക്കാൻ പറ്റുന്നില്ല"
+hi,rail,rail-dirty-toilet,"डिब्बे के शौचालय में गंदगी फैली है, कोई सफाई करने नहीं आया"
+hi-Latn,rail,rail-dirty-toilet,"Coach ka floor kachre se bhara hai, jhadu koi nahi laga raha"
+en,rail,rail-power,"No light in our cabin and the fan is dead, can't charge my phone either"
+hi-Latn,rail,rail-power,Switch board mein charging point kaam nahi kar raha aur pankha band hai
+ta-Latn,rail,rail-power,"Fan odala, light eriyala, charge poda mudiyala"
+bn,rail,rail-power,"কামরায় আলো জ্বলছে না, পাখা বন্ধ, মোবাইল চার্জও হচ্ছে না"
+mr,rail,rail-power,डब्यातील दिवे बंद आहेत आणि चार्जिंग पॉइंटला वीज नाही
+kn,rail,rail-power,"ಫ್ಯಾನ್ ಓಡ್ತಿಲ್ಲ, ಲೈಟ್ ಉರಿಯುತ್ತಿಲ್ಲ, ಚಾರ್ಜಿಂಗ್ ಪಾಯಿಂಟ್ ಕೂಡ ಸತ್ತಿದೆ"
+hi-Latn,rail,rail-power,"Light chali gayi hai, andhera hai poore coach mein"
+en,rail,rail-bedroll,They gave me a stained blanket and no pillow in 3AC
+hi-Latn,rail,rail-bedroll,"Chadar aur takiya nahi diya, blanket bhi gandi hai"
+ta-Latn,rail,rail-bedroll,"Bedsheet tharala, blanket ellam azhukku"
+te,rail,rail-bedroll,"బెడ్‌షీట్ ఇవ్వలేదు, దుప్పటి మురికిగా ఉంది"
+pa,rail,rail-bedroll,"ਚਾਦਰ ਤੇ ਸਿਰਹਾਣਾ ਨਹੀਂ ਮਿਲਿਆ, ਕੰਬਲ ਵੀ ਮੈਲਾ ਹੈ"
+gu,rail,rail-bedroll,"ચાદર અને ઓશીકું આપ્યું નથી, ધાબળો ગંદો છે"
+hi-Latn,rail,rail-bedroll,"Linen ka packet nahi mila, sone ke liye kuch nahi hai"
+en,rail,rail-food,Pantry guy is charging extra for tea and the meal was stale
+hi-Latn,rail,rail-food,Khana basi tha aur chai ke double paise maange
+ta-Latn,rail,rail-food,"Saapadu kedandhu pochu, tea ku adhiga kaasu vaangaraanga"
+ml,rail,rail-food,"ഭക്ഷണം പഴകിയതായിരുന്നു, ചായക്ക് കൂടുതൽ പൈസ വാങ്ങി"
+bn,rail,rail-food,"খাবার বাসি ছিল, চায়ের জন্য বেশি টাকা নিল"
+mr,rail,rail-food,जेवण खराब होते आणि चहाचे जास्त पैसे घेतले
+hi-Latn,rail,rail-food,Samose ka rate MRP se zyada liya vendor ne
+en,rail,rail-seat,A man is lying on my lower berth and says he will not shift
+hi-Latn,rail,rail-seat,"Meri seat pe koi aur baitha hai, utha nahi raha"
+ta-Latn,rail,rail-seat,"En seat la vera yaaro ukkandhirukkaanga, ezhundhirikka maatraanga"
+hi,rail,rail-seat,"मेरी बर्थ पर कोई और सो गया है, हटने को तैयार नहीं"
+gu,rail,rail-seat,"મારી સીટ પર કોઈ બીજું બેઠું છે, ઊભા થતા નથી"
+te,rail,rail-seat,"నా బెర్త్‌లో వేరే వాళ్ళు పడుకున్నారు, లేవమంటే వినట్లేదు"
+hi-Latn,rail,rail-seat,Bina ticket wale log mere reserved berth par chadh gaye
+en,rail,rail-security,"Some men are harassing women in our coach, we need police now"
+hi-Latn,rail,rail-security,"Kisi ne mera purse chura liya, RPF ko bulao"
+ta-Latn,rail,rail-security,"Yaaro en bag ah thirudiduchu, police venum"
+kn,rail,rail-security,"ಯಾರೋ ನನ್ನ ಬ್ಯಾಗ್ ಕದ್ದಿದ್ದಾರೆ, ಪೊಲೀಸರನ್ನು ಕರೆಯಿರಿ"
+bn,rail,rail-security,"কামরায় মারামারি হচ্ছে, পুলিশ দরকার"
+pa,rail,rail-security,"ਕਿਸੇ ਨੇ ਮੇਰਾ ਮੋਬਾਈਲ ਚੋਰੀ ਕਰ ਲਿਆ ਹੈ, ਪੁਲਿਸ ਬੁਲਾਓ"
+hi-Latn,rail,rail-security,"Do log nashe mein ladkiyon ko pareshan kar rahe hain, madad karo"
+en,rail,rail-medical,"An old man collapsed on the floor and is not responding, need a doctor"
+hi-Latn,rail,rail-medical,"Ek aadmi behosh ho gaya hai, doctor ko bulao jaldi"
+ta-Latn,rail,rail-medical,"Oruthar mayakkam pottu vizhundhutaar, doctor venum"
+ml,rail,rail-medical,"ഒരാൾക്ക് നെഞ്ചുവേദന, ഡോക്ടറെ വിളിക്കൂ"
+hi,rail,rail-medical,"एक यात्री को सांस लेने में तकलीफ है, डॉक्टर चाहिए"
+gu,rail,rail-medical,"એક મુસાફર બેભાન થઈ ગયા છે, ડૉક્ટર બોલાવો"
+ta-Latn,rail,rail-medical,"Paatti ku nenju valikkudhu, udane doctor vara sollunga"
+en,rail,rail-late,Our train has been stuck outside the station for over two hours
+hi-Latn,rail,rail-late,"Train bahut late chal rahi hai, kab pahunchegi pata nahi"
+ta-Latn,rail,rail-late,Train rendu manineram late aa odudhu
+mr,rail,rail-late,गाडी तासन्तास उशिरा धावत आहे
+bn,rail,rail-late,"ট্রেন অনেক দেরিতে চলছে, কখন পৌঁছাবে জানি না"
+kn,rail,rail-late,ರೈಲು ತುಂಬಾ ತಡವಾಗಿ ಓಡುತ್ತಿದೆ
+hi-Latn,rail,rail-late,"Signal ke liye gaadi jungle mein ruki hui hai, ghanton se"
+en,air,air-delay,"Departure is pushed back by three hours, no announcement made"
+hi-Latn,air,air-delay,"Flight ka time aage badha diya, teen ghante late hai"
+ta-Latn,air,air-delay,"Flight kelambara neram mooniku maathitaanga, romba late"
+te,air,air-delay,"విమానం బయలుదేరే సమయం వాయిదా వేశారు, చాలా ఆలస్యం"
+hi,air,air-delay,उड़ान का समय बार-बार आगे बढ़ाया जा रहा है
+ml,air,air-delay,വിമാനം പുറപ്പെടാൻ മണിക്കൂറുകൾ വൈകുന്നു
+hi-Latn,air,air-delay,"Boarding ho gayi par plane abhi tak uda nahi, ghanta ho gaya"
+en,air,air-cancel,Airline just texted that our flight is cancelled
+hi-Latn,air,air-cancel,"Flight cancel ho gayi, ab hum kya karein"
+ta-Latn,air,air-cancel,"Flight cancel aayiduchu, enna panradhu"
+bn,air,air-cancel,আমাদের ফ্লাইট বাতিল করে দিয়েছে
+kn,air,air-cancel,ವಿಮಾನ ರದ್ದಾಗಿದೆ ಎಂದು ಮೆಸೇಜ್ ಬಂತು
+gu,air,air-cancel,ફ્લાઇટ રદ થઈ ગઈ છે
+hi-Latn,air,air-cancel,Airline ne SMS bheja ki flight nahi udegi
+en,air,air-gate,Gate was changed to a different terminal and the board still shows the old one
+hi-Latn,air,air-gate,"Gate badal diya gaya, screen pe purana gate dikh raha hai"
+ta-Latn,air,air-gate,"Gate maathitaanga, board la pazhaya gate dhaan irukku"
+mr,air,air-gate,"बोर्डिंग गेट बदलला आहे, स्क्रीनवर जुना दाखवतोय"
+pa,air,air-gate,ਗੇਟ ਬਦਲ ਦਿੱਤਾ ਗਿਆ ਹੈ ਪਰ ਸਕਰੀਨ ਤੇ ਪੁਰਾਣਾ ਦਿਖ ਰਿਹਾ ਹੈ
+te,air,air-gate,"బోర్డింగ్ గేట్ మార్చారు, స్క్రీన్ మీద పాతదే చూపిస్తోంది"
+hi-Latn,air,air-gate,"Announcement mein naya gate bola, par board pe kuch aur likha hai"
+en,air,air-cabin-hot,"Cabin is boiling, no cold air coming from the overhead vents"
+hi-Latn,air,air-cabin-hot,"Plane ke andar bahut garmi hai, AC chal nahi raha"
+ta-Latn,air,air-cabin-hot,"Flight kulla romba veyil, AC odala"
+ml,air,air-cabin-hot,"വിമാനത്തിനുള്ളിൽ കടുത്ത ചൂട്, എസി ഇല്ല"
+hi,air,air-cabin-hot,"विमान के अंदर बहुत गर्मी है, हवा नहीं आ रही"
+bn,air,air-cabin-hot,"বিমানের ভেতরে খুব গরম, এসি কাজ করছে না"
+hi-Latn,air,air-cabin-hot,"Seat pe baithe baithe pasina aa raha hai, vent se hawa hi nahi"
+en,air,air-belt,We have been standing at the carousel for an hour and no suitcase has come out
+hi-Latn,air,air-belt,"Belt pe ek bhi bag nahi aaya, sab log intezaar kar rahe hain"
+ta-Latn,air,air-belt,"Belt la oru luggage kooda varala, ellarum kaathirukkom"
+kn,air,air-belt,"ಬೆಲ್ಟ್ ಬಳಿ ಒಂದೂ ಲಗೇಜ್ ಬಂದಿಲ್ಲ, ಎಲ್ಲರೂ ಕಾಯುತ್ತಿದ್ದೇವೆ"
+gu,air,air-belt,"બેલ્ટ પર એક પણ બેગ આવી નથી, બધા રાહ જુએ છે"
+te,air,air-belt,కన్వేయర్ దగ్గర ఎవరి లగేజ్ రావడం లేదు
+hi-Latn,air,air-belt,"Baggage claim pe sabka saaman ruka hua hai, kuch nikal hi nahi raha"
+en,air,air-bag-missing,"Everyone's luggage came except mine, and my suitcase is dented"
+hi-Latn,air,air-bag-missing,"Sabka saaman aa gaya, bas mera bag nahi aaya"
+ta-Latn,air,air-bag-missing,"Ellarukum bag vandhuduchu, enadhu mattum varala"
+hi,air,air-bag-missing,"मेरा सूटकेस टूटा हुआ मिला है, हैंडल गायब है"
+ml,air,air-bag-missing,എന്റെ ബാഗ് മാത്രം വന്നില്ല
+bn,air,air-bag-missing,সবার ব্যাগ এসেছে শুধু আমারটা আসেনি
+hi-Latn,air,air-bag-missing,"Mera suitcase phata hua mila, andar se saaman gayab"
+en,air,air-wheelchair,I booked a wheelchair for my mother but nobody is at the gate with one
+hi-Latn,air,air-wheelchair,"Wheelchair book ki thi, lekin koi lene nahi aaya"
+ta-Latn,air,air-wheelchair,"Wheelchair book panni irundhen, aana yaarum varala"
+kn,air,air-wheelchair,"ವೀಲ್‌ಚೇರ್ ಬುಕ್ ಮಾಡಿದ್ದೆ, ಯಾರೂ ಬಂದಿಲ್ಲ"
+mr,air,air-wheelchair,व्हीलचेअर बुक केली होती पण कोणीही आले नाही
+pa,air,air-wheelchair,"ਵ੍ਹੀਲਚੇਅਰ ਬੁੱਕ ਕੀਤੀ ਸੀ, ਪਰ ਕੋਈ ਲੈਣ ਨਹੀਂ ਆਇਆ"
+hi-Latn,air,air-wheelchair,"Papa chal nahi sakte, special assistance ka bola tha par koi nahi hai"
+en,air,air-denied,Airline said the plane is overbooked and would not let me board even with a ticket
+hi-Latn,air,air-denied,"Ticket hone ke bawajood boarding se mana kar diya, flight full hai"
+ta-Latn,air,air-denied,"Ticket irundhum boarding ku anumadhikkala, flight full nu sollitaanga"
+te,air,air-denied,"టికెట్ ఉన్నా విమానం ఎక్కనివ్వలేదు, సీట్లు నిండిపోయాయన్నారు"
+bn,air,air-denied,"টিকিট থাকা সত্ত্বেও বোর্ডিং করতে দিল না, ফ্লাইট ভর্তি"
+gu,air,air-denied,"ટિકિટ હોવા છતાં બોર્ડિંગ ન આપ્યું, ફ્લાઇટ ભરેલી છે"
+hi-Latn,air,air-denied,"Counter wale ne bola seat nahi bachi, mujhe plane mein chadhne nahi diya"
+en,air,air-medical,"A woman fainted in the boarding queue, please call the airport doctor"
+hi-Latn,air,air-medical,"Gate ke paas ek aadmi ko dil ka dora pada hai, doctor chahiye"
+ta-Latn,air,air-medical,"Airport la oruthar mayakkam pottutaanga, doctor kooptunga"
+hi,air,air-medical,"विमान में एक यात्री बेहोश हो गया है, डॉक्टर को बुलाइए"
+mr,air,air-medical,"विमानतळावर एका वृद्धाला छातीत दुखतंय, डॉक्टर बोलवा"
+bn,air,air-medical,"একজন যাত্রী অজ্ঞান হয়ে গেছেন, ডাক্তার ডাকুন"
+hi-Latn,air,air-medical,"Bachche ko saans nahi aa rahi, jaldi koi medical help bhejo"
+en,air,air-security,My wallet was stolen at the security check and a man is shouting at the staff
+hi-Latn,air,air-security,"Airport pe mera wallet chori ho gaya, security ko bulao"
+ta-Latn,air,air-security,"Airport la en phone thirudu poiduchu, security venum"
+kn,air,air-security,"ವಿಮಾನ ನಿಲ್ದಾಣದಲ್ಲಿ ನನ್ನ ಪರ್ಸ್ ಕಳವಾಗಿದೆ, ಭದ್ರತಾ ಸಿಬ್ಬಂದಿ ಬೇಕು"
+ml,air,air-security,"എയർപോർട്ടിൽ ഒരാൾ സ്ത്രീയെ ശല്യം ചെയ്യുന്നു, സെക്യൂരിറ്റി വേണം"
+pa,air,air-security,"ਹਵਾਈ ਅੱਡੇ ਤੇ ਝਗੜਾ ਹੋ ਰਿਹਾ ਹੈ, ਸੁਰੱਖਿਆ ਚਾਹੀਦੀ ਹੈ"
+hi-Latn,air,air-security,"Terminal mein do log haath-paai kar rahe hain, guard ko bhejo"
+en,rail,none,"My hotel room AC is not cooling, someone please send a technician"
+en,air,none,The bus to the airport was late by an hour and I had to take an auto
+en,rail,none,Water supply in my apartment building has stopped since morning
+en,air,none,The taxi driver charged double for the airport ride
+en,rail,none,My mobile phone was stolen at the cricket stadium yesterday
+en,air,none,How do I get a refund for a cancelled movie ticket
+en,rail,none,The restaurant near my office served stale food at lunch
+en,air,none,My passport renewal is delayed by three weeks
+en,rail,none,The lift in my office is out of order again
+en,air,none,The washing machine at home keeps leaking water
+en,rail,none,What is the price of a train ticket model toy at the mall
+en,air,none,My neighbour fights loudly every night and I cannot sleep
+en,rail,none,"The AC in our office is too cold, can the manager change it"
+en,air,none,My doctor appointment at the clinic has been postponed again
+en,rail,none,The street lights outside my house are not working
+en,air,none,My bank card was stolen and I want to block it
+hi-Latn,rail,none,"Hotel ke room ka AC kharab hai, thandi hawa nahi aa rahi"
+hi-Latn,air,none,"Ghar mein paani ka nal toota hua hai, plumber chahiye"
+hi-Latn,rail,none,"Mere phone ka recharge fail ho gaya, paise kat gaye"
+hi-Latn,air,none,"Bus ghanta late aayi, school ke bachche ruke hue the"
+hi-Latn,rail,none,"Pados wale ka kutta raat bhar bhaunkta hai, neend nahi aati"
+hi-Latn,air,none,Dukaan wale ne bag ka daam double bataya
+hi-Latn,rail,none,"Mera wallet bazaar mein kho gaya, police station jaana hai kya"
+hi-Latn,air,none,Shaadi ke card chhapne mein deri ho gayi
+ta-Latn,rail,none,"Veetla current poiduchu, light fan edhuvum odala"
+ta-Latn,air,none,"Hotel room la AC cooling illa, romba veyil"
+ta-Latn,rail,none,Nethu match la yaaru jeichaanga
+ta-Latn,air,none,Auto kaaran double kaasu kettaan
+hi,rail,none,हमारे मोहल्ले में कल से पानी नहीं आ रहा है
+hi,air,none,"होटल की बुकिंग रद्द हो गई, पैसे वापस चाहिए"
+hi,rail,none,"परीक्षा की तारीख बदल गई है, कृपया सूचित करें"
+hi,air,none,बैंक खाते में पैसे नहीं दिख रहे
+ta,rail,none,"எங்கள் வீட்டில் தண்ணீர் வரவில்லை, குழாய் காய்ந்து கிடக்கிறது"
+ta,air,none,பேருந்து ஒரு மணி நேரம் தாமதமாக வந்தது
+te,rail,none,మా ఆఫీసులో ఏసీ పని చేయడం లేదు
+te,air,none,నా పాస్‌పోర్ట్ దరఖాస్తు ఆలస్యం అవుతోంది
+kn,rail,none,"ಮನೆಯಲ್ಲಿ ಕರೆಂಟ್ ಹೋಗಿದೆ, ಫ್ಯಾನ್ ಓಡುತ್ತಿಲ್ಲ"
+kn,air,none,ಹೋಟೆಲ್ ಬಿಲ್ ತುಂಬಾ ಹೆಚ್ಚು ಹಾಕಿದ್ದಾರೆ
+ml,rail,none,ഹോട്ടൽ മുറിയിലെ എസി പ്രവർത്തിക്കുന്നില്ല
+ml,air,none,സ്കൂൾ ബസ് വൈകി വന്നു
+bn,rail,none,আমার বাড়ির পাশে রাস্তার আলো জ্বলছে না
+bn,air,none,ট্যাক্সিওয়ালা বেশি ভাড়া চাইছে
+mr,rail,none,आमच्या सोसायटीत पाणी पुरवठा बंद आहे
+mr,air,none,उद्या हवामान कसे असेल
+gu,rail,none,"ઘરમાં વીજળી ગઈ છે, પંખો બંધ છે"
+gu,air,none,બેંકમાંથી મારા પૈસા કપાઈ ગયા
+pa,rail,none,ਸਾਡੇ ਪਿੰਡ ਵਿੱਚ ਬੱਸ ਸਮੇਂ ਤੇ ਨਹੀਂ ਆਉਂਦੀ
+pa,air,none,ਹੋਟਲ ਦੇ ਕਮਰੇ ਵਿੱਚ ਪਾਣੀ ਨਹੀਂ ਆ ਰਿਹਾ
+ta,rail,rail-no-water,"கழிவறையில் தண்ணீரே இல்லை, குழாயில் ஒரு சொட்டு கூட வரவில்லை"
+ta,rail,rail-medical,"ஒருவருக்கு திடீரென்று நெஞ்சு வலி, மருத்துவர் உடனே தேவை"
+ta,air,air-cancel,எங்கள் விமானம் ரத்து செய்யப்பட்டதாக செய்தி வந்தது
+ta,air,air-bag-missing,"என்னுடைய பெட்டி மட்டும் வரவில்லை, மற்றவர்களுடையது வந்துவிட்டது"
+ta,rail,rail-power,"விளக்கும் மின்விசிறியும் வேலை செய்யவில்லை, செல்போன் சார்ஜ் ஆகவில்லை"
+ta,rail,rail-seat,"என் இருக்கையில் வேறொருவர் உட்கார்ந்திருக்கிறார், எழுந்திருக்க மறுக்கிறார்"
