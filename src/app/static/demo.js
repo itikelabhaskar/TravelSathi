@@ -19,7 +19,6 @@ function follow(frame) {
     f.inert = f !== frame;
     tabs[i].setAttribute("aria-pressed", String(f === frame));
   });
-  frame.parentElement.classList.toggle("desk-view", frame === board);
 }
 
 async function resetData() {

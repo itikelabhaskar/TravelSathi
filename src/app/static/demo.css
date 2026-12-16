@@ -22,12 +22,11 @@ button{border:1px solid #cddbd4;background:transparent;border-radius:40px;font-w
 #play:disabled{display:none}
 .details{max-width:370px;font-size:14px;color:#526860;padding-top:20px;border-top:1px solid #d6e0d7}
 .scene{min-width:0}
-.roles{justify-content:center;gap:3px;margin:0 auto 12px}
+.roles{justify-content:center;gap:3px;max-width:430px;margin:0 auto 12px}
 .roles button{flex:1;max-width:90px;min-height:44px;font-size:14px;border:0;padding:6px}
 .roles button:hover,button#reset:hover{background:#e3eae5}
 .roles button[aria-pressed=true]{color:white;background:#163f38}
-.stage{height:clamp(525px,calc(100dvh - 166px),795px);margin:auto;position:relative;max-width:430px;transition:max-width .36s ease}
-.stage.desk-view{max-width:100%}
+.stage{height:clamp(525px,calc(100dvh - 166px),795px);margin:auto;position:relative;max-width:430px}
 iframe{position:absolute;inset:0;width:100%;height:100%;border-radius:25px;border:1px solid #d5dfd7;background:#fff;box-shadow:0 12px 30px #193d3312;opacity:0;pointer-events:none;transition:opacity .22s ease}
 iframe.selected{z-index:1;pointer-events:auto;opacity:1}
 #caption.bad{color:#982c2c}

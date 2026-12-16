@@ -46,11 +46,15 @@ function whyButton(r, job) {
 
 async function toggleWhy(r) {
   r.open = !r.open;
+  r.el.classList.toggle("explaining", r.open);
   r.why.panel.hidden = !r.open;
   const btn = r.grid.querySelector("[data-act=why]");
   if (btn) btn.setAttribute("aria-expanded", String(r.open));
-  if (!r.open) return;
-  r.why.panel.replaceChildren(h("p", { class: "grey", text: "Loading the reports..." }));
+  if (!r.open) {
+    r.why.panel.querySelector("details[open]")?.removeAttribute("open");
+    return;
+  }
+  if (!whyOf(r.id)?.data) r.why.panel.replaceChildren(h("p", { class: "grey", text: "Loading reports…" }));
   await loadWhy(r.job);
   paintPanel(r);
 }
@@ -58,6 +62,7 @@ async function toggleWhy(r) {
 function paintPanel(r) {
   const c = whyOf(r.id);
   if (!r.open || !c || (!c.data && !c.failed)) return;
+  if (r.why.data === c.data && !c.failed && r.why.panel.querySelector(".rep")) return;
   r.why.data = c.data;
   r.why.failed = c.failed;
   paintWhy(r.why);
@@ -138,10 +143,11 @@ export function patchRow(r, job, ctx) {
   const head = h(r.compact ? "h3" : "h2", { class: "ttl" },
     ctx.newest ? h("span", { class: "dot red beat", title: "Newest urgent job" }) : null,
     ctx.newest ? h("span", { class: "sr", text: "Newest urgent job: " }) : null,
-    h("span", { text: title(job) }), r.compact ? null : whyButton(r, job));
+    h("span", { text: title(job) }));
+  const heading = r.compact ? head : h("div", { class: "job-heading" }, head, whyButton(r, job));
   const tagEls = tags(job);
   r.grid.replaceChildren(...[
-    h("div", { class: "main" }, head, h("p", { class: "m", text: meta.join(", ") }),
+    h("div", { class: "main" }, heading, h("p", { class: "m", text: meta.join(" · ") }),
       tagEls.length ? h("div", { class: "tags" }, tagEls) : null, r.compact ? null : texts(job), r.extra || null),
     h("div", { class: "time" },
       h("p", { class: `t num ${t.cls}`, tabindex: "0", "data-tip": t.tip, "data-act": "timer" }, t.big, t.unit ? h("small", { text: " " + t.unit }) : null),

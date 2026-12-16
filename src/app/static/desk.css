@@ -1,4 +1,4 @@
-/* Railway desk in look C: grey side rail with the officer at the bottom, white work area, thin rules, large numbers. */
+/* Operations desk and compact queue in the guided demo. */
 body.desk{display:grid;grid-template-columns:248px minmax(0,1fr);min-height:100vh}
 .skip{position:absolute;left:-999px;top:12px;z-index:50;background:var(--ink);color:#fff;padding:10px 16px;border-radius:8px}
 .skip:focus{left:12px}
@@ -109,27 +109,47 @@ h1.big .tip .ic{font-size:22px}
 .acts [data-tip]:hover::after,.acts [data-tip]:focus-visible::after{transform:none}
 .t[data-tip]::after{left:0;transform:translate(0,6px)}
 .t[data-tip]:hover::after,.t[data-tip]:focus-visible::after,.t[data-tip].open::after{transform:none}
-.why-btn{color:var(--grey)}
-.why-btn[aria-expanded=true]{color:var(--acc-ink)}
-.why-btn{display:inline-flex;align-items:center;vertical-align:middle;gap:5px;background:#edf5f1;color:var(--acc-ink);border:0;border-radius:10px;padding:5px 10px;margin-left:6px;min-height:38px;font:660 14px var(--body)}
-.why-btn[aria-expanded=true]{background:var(--ink);color:#fff}
-.why-summary{font-size:15px;line-height:1.5;color:var(--grey);max-width:61ch}
-.why-btn .ic{font-size:16px}
-
-/* The reused Why panel */
-.why{margin:0 0 18px;padding:18px 22px;border-radius:12px;background:var(--wash);display:flex;flex-direction:column;gap:18px}
-.why .rep,.why .other{display:flex;flex-direction:column;gap:6px}
-.why .by{font-size:14px;color:var(--grey)}
-.why .lang-tag{font-weight:600;color:var(--ink);margin-right:8px}
-.why blockquote{font-size:19px;line-height:1.4}
-.why .scores{display:grid;grid-template-columns:minmax(0,260px) minmax(120px,320px) 48px;gap:6px 14px;align-items:center;font-size:14px}
-.why .scores .n{text-align:right;font-variant-numeric:tabular-nums;font-weight:600}
-.why progress{appearance:none;-webkit-appearance:none;width:100%;height:6px;border:0;border-radius:3px;background:#dfe3e8;overflow:hidden}
-.why progress::-webkit-progress-bar{background:#dfe3e8;border-radius:3px}
-.why progress::-webkit-progress-value{background:var(--ink);border-radius:3px}
-.why progress::-moz-progress-bar{background:var(--ink);border-radius:3px}
-.why .other{padding-top:14px;border-top:1px solid #dde1e6}
-.why .sim-line{font-size:14px;color:var(--grey)}
+/* A single explanation per job. Only the closest issue is shown with each message. */
+.job-heading,.queue-heading{display:flex;align-items:center;justify-content:space-between;gap:12px}
+.job-heading{justify-content:flex-start;scroll-margin-top:14px}
+.job-heading .ttl{min-width:0}
+.filter-toggle{display:none}
+.why-btn,.filter-toggle{align-items:center;justify-content:center;gap:6px;border-radius:12px;border:0;background:#eaf4ee;color:var(--acc-ink);padding:6px 12px;min-height:44px;font:650 14px var(--body);flex:none}
+.why-btn{display:inline-flex}
+.why-btn .ic,.filter-toggle .ic{font-size:17px}
+.why-btn:hover,.filter-toggle:hover{background:#dceee4}
+.why-btn[aria-expanded=true],.filter-toggle[aria-expanded=true]{background:var(--ink);color:white}
+.filter-toggle.filtered{outline:1px solid var(--acc)}
+.rw.explaining .txt{display:none}
+.why{border-radius:18px;border:1px solid #d6e6db;background:white;margin:0 0 18px;overflow:hidden;scroll-margin-top:12px;max-width:740px}
+.why-summary{padding:16px 20px;background:#edf6f0}
+.why-summary h3{font-size:20px;line-height:1.25;letter-spacing:-.6px}
+.why-summary p,.why .by,.why .sim-line{font-size:14px;line-height:1.5;color:var(--grey);margin-top:3px}
+.evidence-list,.comparison,.why .other{padding:0 20px}
+.why .rep,.comparison-row{padding:16px 0}
+.why .rep+.rep,.comparison-row+.comparison-row{border-top:1px solid var(--line)}
+.why .message,.why .tapped{display:flex;align-items:flex-start;gap:12px}
+.why .tapped{align-items:center;font-size:14px;color:var(--grey)}
+.why .lang-tag{display:inline-flex;justify-content:center;align-items:center;flex:none;min-width:55px;padding:3px 8px;border-radius:8px;background:#e3f3ec;color:#005e4d;font:650 13px/1.5 var(--display)}
+.why .lang-tag:lang(te){background:#f9eedc;color:#71450e}
+.why .lang-tag:lang(hi){background:#eaf0fb;color:#285189}
+.why blockquote{font-size:16px;line-height:1.52;min-width:0}
+.why .scores{display:grid;grid-template-columns:minmax(0,1fr) minmax(46px,32%) 41px;gap:10px;align-items:center;font-size:14px;line-height:1.35;color:var(--grey);margin-top:10px}
+.why .rep .scores{color:var(--acc-ink);font-weight:620}
+.why .scores .n{text-align:right;font-variant-numeric:tabular-nums;font-weight:720}
+.why progress{appearance:none;display:block;width:100%;height:7px;border:0;border-radius:10px;background:#e5eee9;overflow:hidden;accent-color:var(--acc)}
+.why progress::-webkit-progress-bar{background:#e5eee9}
+.why progress::-webkit-progress-value{background:var(--acc);border-radius:10px}
+.why progress::-moz-progress-bar{background:var(--acc);border-radius:10px}
+.comparison,.why .other{border-top:1px solid var(--line)}
+.comparison summary{display:flex;align-items:center;justify-content:space-between;min-height:48px;cursor:pointer;color:var(--acc-ink);font-size:14px;font-weight:670;list-style:none}
+.comparison summary::-webkit-details-marker{display:none}
+.comparison summary::after{content:"+";font-size:21px;font-weight:500}
+.comparison[open] summary::after{content:"−"}
+.comparison summary:focus-visible{outline-offset:-2px}
+.why .other{display:grid;gap:5px;padding-block:14px}
+.why .other p{font-size:14px}
+.why .other blockquote{color:var(--grey)}
 
 /* Numbers and bars */
 .stats{display:grid;grid-template-columns:repeat(4,auto);gap:28px;justify-content:start;margin-top:6px}
@@ -245,8 +265,6 @@ h1{letter-spacing:-.045em;line-height:1.14}
 .dlg{border-radius:22px}
 .dlg::backdrop{background:#0a252343;backdrop-filter:blur(5px)}
 .dlg .pick{margin-top:16px}
-.why .scores{grid-template-columns:minmax(0,240px) minmax(50px,1fr) 43px;gap:8px 12px}
-.why progress::-webkit-progress-value{background:#007563}
 @media(min-width:861px){
  .nv{padding:10px 13px;margin-inline:-12px}
  .nvs{gap:7px}
@@ -258,8 +276,6 @@ h1{letter-spacing:-.045em;line-height:1.14}
  .logo img{width:25px;height:25px}
 }
 @media(max-width:520px){
- .why{padding:14px}.why .scores{grid-template-columns:minmax(0,1fr) 32% 39px;gap:9px;font-size:13px}
- .why blockquote{font-size:16px}
  .stats.wide .stat b,.stat b{font-size:34px}
  .row,.rw-grid .main,.why,.rw-grid .acts,.rw-grid,.main{min-width:0}
 }
@@ -292,4 +308,76 @@ h1{letter-spacing:-.045em;line-height:1.14}
   .sub{font-size:16px}
   .side{padding:12px 16px;gap:6px}
   main{padding:14px}
+}
+
+/* The phone queue opens on the work. Search and filters share one disclosure. */
+@media(max-width:640px){
+  body.desk{grid-template-rows:auto 1fr}
+  .queue-heading h1.big{font-size:28px;letter-spacing:-1px;line-height:1.13}
+  .filter-toggle{display:inline-flex}
+  #queue-tools:not(.expanded){display:none}
+  #queue-tools.expanded{padding-bottom:6px}
+  .queue-heading+.sub{font-size:14px;margin-top:2px}
+  .queue-heading+.sub:empty,.note:empty{display:none}
+  .queue-heading+.sub:has(+#queue-tools:not(.expanded)){display:none}
+  .rows.queue{margin-top:10px;border:0}
+  .queue .rw,.queue .rw:last-child{background:white;border:1px solid var(--line);border-radius:19px;padding:14px;margin-bottom:14px}
+  .queue .rw-grid{padding:0;gap:12px}
+  .queue .job-heading{justify-content:space-between;gap:6px}
+  .queue .ttl{font-size:20px;line-height:1.18}
+  .queue .m{margin-top:5px;font-size:13px;line-height:1.48}
+  .queue .time{display:flex;align-items:center;justify-content:space-between;gap:6px;flex-wrap:wrap}
+  .queue .time .t{font-size:19px}
+  .queue .time .st{margin:0}
+  .queue .acts{gap:8px}
+  .queue .acts .pill-btn{flex:1;padding-inline:8px}
+  .queue .who-btn{font-size:15px}
+  .queue .who{font-size:14px}
+  .queue .saids{display:grid;gap:6px}
+  .queue .said{max-width:none}
+  .queue .orig{font-size:15px;font-weight:520;line-height:1.48}
+  .queue .cap{font-size:11px;letter-spacing:.045em}
+  .queue .txt{border-block:1px solid var(--line);padding:9px 0 12px}
+  .queue .why-btn{padding:6px 9px}
+  .queue .rw.explaining{display:grid;grid-template-columns:minmax(0,1fr);gap:12px}
+  .queue .explaining .rw-grid{display:contents}
+  .queue .explaining .rw-grid>*{grid-column:1}
+  .queue .explaining .why{grid-row:2;min-width:0;margin:0;border-radius:13px}
+  .why-summary{padding:12px 14px}
+  .why-summary h3{font-size:18px}
+  .why-summary p,.why .by{font-size:13px}
+  .evidence-list,.comparison,.why .other{padding-inline:14px}
+  .why .message,.why .tapped{gap:9px}
+  .why .rep,.comparison-row{padding-block:12px}
+  .why .scores{gap:7px;font-size:13px}
+  .why .lang-tag{min-width:50px;padding:3px 6px}
+  .why blockquote{font-size:15px}
+  .why .tapped{font-size:14px}
+}
+
+/* The demo stage has the same bounds for all five roles. */
+.embedded-desk .side{padding:7px 14px 0;gap:0 10px;background:white;border:0;border-bottom:1px solid var(--line)}
+.embedded-desk .logo{font-size:17px;gap:6px}
+.embedded-desk .me{order:2;margin-left:0}
+.embedded-desk .live{margin-left:auto;font-size:12px;gap:5px}
+.embedded-desk #me-change{display:flex;align-items:center;font-size:13px;gap:8px;margin:0;padding:0 3px;min-height:44px}
+.embedded-desk #me-change::after{content:"";width:6px;height:6px;border-right:1.5px solid;border-bottom:1.5px solid;transform:rotate(45deg);margin-top:-4px}
+.embedded-desk .nvs{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:0}
+.embedded-desk .nv{font-size:13px;text-align:center;justify-content:center;padding:2px;min-height:44px;background:none;border-radius:0;border-bottom:3px solid transparent}
+.embedded-desk .nv.on{border-color:var(--acc)}
+.embedded-desk .dtop,.embedded-desk #me-name,.embedded-desk .nv .ic,.embedded-desk .said .gist{display:none}
+.embedded-desk main{padding:12px 13px 20px}
+.embedded-desk .queue-heading h1.big{font-size:24px}
+@media(max-width:375px){
+  .embedded-desk .side{padding-inline:10px}
+  .embedded-desk .live{margin-left:auto}
+  .embedded-desk .live span:last-child{position:absolute;clip-path:inset(50%);width:1px;height:1px;overflow:hidden}
+  .embedded-desk main{padding-inline:9px}
+  .embedded-desk .queue-heading h1.big{font-size:21px}
+  .queue .rw,.queue .rw:last-child{padding:11px}
+  .queue .ttl{font-size:18px}
+  .queue .why-btn{padding-inline:8px}
+  .why .message{display:grid;justify-items:start;gap:6px}
+  .why .scores{grid-template-columns:minmax(0,1fr) minmax(42px,22%) 38px}
+  .evidence-list,.comparison,.why .other,.why-summary{padding-inline:10px}
 }

@@ -490,8 +490,13 @@ def test_mobile_demo_frame_keeps_actions_visible(ctx):
             el.ownerDocument.querySelector("#tabs").getBoundingClientRect().top + 1""")
         demo.get_by_role("button", name="Desk", exact=True).click()
         desk = demo.frame_locator("iframe.board")
+        toggle = desk.locator(".filter-toggle")
+        toggle.wait_for()
+        assert desk.locator("#q").is_hidden()
+        toggle.click()
         desk.locator("#q").wait_for()
         assert desk.locator("html").evaluate("el => el.scrollWidth <= el.clientWidth + 1"), width
+        toggle.click()
 
 
 def test_report_history_and_fare_editing(ctx):
@@ -543,6 +548,7 @@ def test_uncertain_replay_preserves_input_on_edit(ctx):
 
 def test_desk_search_empty_and_filter_navigation(ctx):
     p = ctx.open("desk.html?screen=queue&officer=S-TTE-1")
+    p.click(".filter-toggle")
     p.select_option("#f-desk", "rail-water")
     p.fill("#q", "no cold air")
     p.press("#q", "Enter")
@@ -588,3 +594,41 @@ def test_unrelated_live_question_does_not_offer_a_zero_score_emergency(ctx):
     assert not p.locator("#actions .pick").count()
     assert "Edit my report" in p.inner_text("#actions")
     assert call(p, "/api/jobs")["body"]["jobs"] == []
+
+
+def test_demo_keeps_one_frame_and_explains_the_job_once(ctx, site):
+    demo = ctx.open("demo.html")
+    demo.set_viewport_size({"width": 1350, "height": 965})
+    for lang in ("ta", "te", "hi"):
+        text = "" if lang == "te" else text_of(site, "sample_" + AC, lang)
+        result = call(demo, "/api/reports", {"trip_id": TRIP, "unit": UNIT, "lang": lang,
+                      "reporter_id": "demo-" + lang, "card_id": AC, "text": text, "urgent": False})
+        assert result["status"] == 200
+
+    demo.reload()
+    desk = demo.frame_locator("iframe.board")
+    for width in [1350, 768, 375, 320]:
+        demo.set_viewport_size({"width": width, "height": 965 if width > 768 else 740})
+        boxes = []
+        for button in demo.locator(".roles button").all():
+            button.click()
+            boxes.append(demo.locator("iframe.selected").bounding_box())
+        assert len(boxes) == 5 and all(box == boxes[0] for box in boxes), boxes
+        assert boxes[0]["width"] <= 430
+        why = desk.locator(".why-btn")
+        why.wait_for()
+        assert why.bounding_box()["y"] < boxes[0]["y"] + boxes[0]["height"]
+        why.click()
+        panel = desk.locator(".why")
+        panel.locator(".comparison").wait_for()
+        assert panel.locator(".rep").count() == 3
+        assert panel.locator(".rep blockquote").count() == 2
+        assert panel.locator(".scores:visible").count() == 2
+        assert desk.locator(".rw .txt").is_hidden()
+        assert desk.locator("html").evaluate("el => el.scrollWidth <= el.clientWidth + 1")
+        panel.locator("summary").click()
+        assert panel.locator(".comparison .scores:visible").count() == 6
+        assert desk.locator("html").evaluate("el => el.scrollWidth <= el.clientWidth + 1")
+        why.click()
+        assert panel.is_hidden() and desk.locator(".rw .txt").is_visible()
+    assert not any(w.errors or w.bad for w in ctx.watches)

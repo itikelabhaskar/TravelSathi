@@ -4,7 +4,7 @@ export const STORY = [
   "A passenger in coach B3 reports the AC in Tamil.",
   "A Telugu speaker sees the same issue in their own language and taps Me too.",
   "Param 2 suggests the same issue for a Hindi report. The passenger confirms.",
-  "One job, three reports. The desk can inspect the original words and suggested matches.",
+  "Three reports, one job. See the two Param 2 matches and the passenger who tapped “Me too”.",
   "The crew phone works in four languages.",
   "Staff accept the job. Every phone shows it, in its own language.",
   "Staff say fixed. One passenger says it is still broken, so the job reopens.",
@@ -111,9 +111,20 @@ export function createPlayer({ phones, crew, board, ui, reset }) {
     say(3);
     const job = await until("one job with three passengers", () => { const j = deskJob()(); return j && j.querySelector(".m")?.textContent.includes("3 passengers") && j; }, my);
     await glance(board, job, my, 900);
-    await tap(board, job.querySelector("[data-act=why]"), my);
+    // Someone may already have inspected the matches while the tour was paused.
+    const why = () => job.querySelector("[data-act=why]");
+    await tap(board, why(), my, () => {
+      if (why()?.getAttribute("aria-expanded") === "false") why().click();
+    });
     await until("the Why panel", () => job.querySelectorAll(".why .rep").length === 3 && job.querySelector(".why .scores"), my);
-    job.querySelector(".why").scrollIntoView({ block: "start", behavior: reduced ? "auto" : "smooth" });
+    const heading = job.querySelector(".job-heading");
+    const panel = job.querySelector(".why");
+    const top = heading.getBoundingClientRect().top;
+    const bottom = panel.getBoundingClientRect().bottom;
+    if (top < 0 || bottom > board.clientHeight) {
+      const target = bottom - top <= board.clientHeight - 16 ? heading : panel;
+      board.contentWindow.scrollBy({ top: target.getBoundingClientRect().top - 12, behavior: reduced ? "auto" : "smooth" });
+    }
     await wait(READ_MS + 1500);
 
     say(4);

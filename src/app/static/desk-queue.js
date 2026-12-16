@@ -80,7 +80,15 @@ export function mount(root, refresh) {
   filters.style.setProperty("--d", "3");
   el.list = h("ul", { class: "rows queue", "aria-label": "Jobs" });
   el.empty = h("p", { class: "empty grey", hidden: true }, icon("check"), "No jobs match these filters.");
-  root.append(el.h1, el.sub, bar, filters, el.note, el.list, el.empty);
+  const tools = h("div", { id: "queue-tools" }, bar, filters);
+  el.toggle = h("button", { type: "button", class: "filter-toggle", "aria-expanded": "false",
+    "aria-controls": "queue-tools", onclick: () => {
+      const expanded = el.toggle.getAttribute("aria-expanded") !== "true";
+      el.toggle.setAttribute("aria-expanded", String(expanded));
+      tools.classList.toggle("expanded", expanded);
+    } }, icon("search"), h("span", { text: "Search & filter" }));
+  const heading = h("div", { class: "queue-heading" }, el.h1, el.toggle);
+  root.append(heading, el.sub, tools, el.note, el.list, el.empty);
 }
 
 async function search() {
@@ -126,6 +134,10 @@ function paint() {
   } else {
     shown.sort(worstFirst);
   }
+  const defaultStatus = document.body.classList.contains("embedded-desk") ? "any" : "live";
+  const count = [f.train, f.desk, f.status !== defaultStatus, f.overdue, found].filter(Boolean).length;
+  el.toggle.lastChild.textContent = count ? `Filters (${count})` : "Search & filter";
+  el.toggle.classList.toggle("filtered", count > 0);
   const open = shown.filter(active).length;
   const text = found ? plural(shown.length, "matching job")
     : f.status === "live" ? plural(open, "open job") : plural(shown.length, "job");

@@ -33,7 +33,7 @@ export const TEXT = {
   closest: { en: "Closest reports first", hi: "सबसे मिलती शिकायतें पहले", ta: "மிக நெருங்கிய புகார்கள் முதலில்", te: "దగ్గరి ఫిర్యాదులు ముందు" },
   no_reports: { en: "No reports to search yet.", hi: "खोजने के लिए अभी कोई शिकायत नहीं।", ta: "தேட இன்னும் புகார்கள் இல்லை.", te: "వెతకడానికి ఇంకా ఫిర్యాదులు లేవు." },
   clear: { en: "Show all jobs", hi: "सभी काम दिखाएँ", ta: "எல்லாப் பணிகளையும் காட்டு", te: "అన్ని పనులు చూపించు" },
-  me_too: { en: "Joined or selected a topic without typing", hi: "बिना लिखे समस्या चुनी", ta: "எழுதாமல் சிக்கலைத் தேர்ந்தெடுத்தார்", te: "టైప్ చేయకుండా సమస్య ఎంచుకున్నారు" },
+  me_too: { en: "Reported without typing", hi: "बिना लिखे समस्या चुनी", ta: "எழுதாமல் சிக்கலைத் தேர்ந்தெடுத்தார்", te: "టైప్ చేయకుండా సమస్య ఎంచుకున్నారు" },
 };
 
 export const DESKS = {

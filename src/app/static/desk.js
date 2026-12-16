@@ -8,6 +8,13 @@ import * as control from "./desk-control.js";
 import * as queue from "./desk-queue.js";
 import * as analytics from "./desk-analytics.js";
 
+const embedded = window.self !== window.top && new URLSearchParams(location.search).has("story");
+if (embedded) {
+  document.body.classList.add("embedded-desk");
+  document.querySelector(".logo").removeAttribute("href");
+  document.querySelector(".side").append(document.getElementById("live"));
+}
+
 const EVERY_MS = 10000;
 const SCREENS = { control, queue, analytics };
 const screenEl = document.getElementById("screen");
@@ -96,6 +103,11 @@ const whoDlg = document.getElementById("who-dlg");
 function paintOfficer() {
   const o = desk.officer;
   document.getElementById("me-name").textContent = o ? o.name : "Nobody signed in";
+  if (embedded && o) {
+    const change = document.getElementById("me-change");
+    change.textContent = o.name;
+    change.setAttribute("aria-label", `Change officer, currently ${o.name}`);
+  }
   document.getElementById("me-role").textContent = o ? o.role : "";
   document.getElementById("me-div").textContent = o ? o.division : "";
 }
