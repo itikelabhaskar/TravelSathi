@@ -96,3 +96,17 @@ def test_matcher_path_runs_on_fake(fake, tiny_content):
         tiny_content,
     )
     assert results[0].ranked[0] == "a" and results[0].sure
+
+
+def test_best_cutoff_picks_highest_f1():
+    sims = [0.95, 0.90, 0.60, 0.55]
+    truth = [True, True, False, False]
+    cutoff, s = ev.best_cutoff(truth, sims)
+    assert cutoff == 0.9 and s["f1"] == 1.0  # 0.60 to 0.90 tie; the higher wins
+
+
+def test_best_cutoff_tie_goes_to_higher_cutoff():
+    cutoff, _ = ev.best_cutoff([True, False], [0.8, 0.1])
+    assert cutoff == 0.8
+    cutoff, s = ev.best_cutoff([False], [0.7])
+    assert s["f1"] == 0.0 and cutoff == 0.99

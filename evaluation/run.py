@@ -156,14 +156,32 @@ def same_mode_pairs(results: list[Result]) -> list[tuple[int, int, bool]]:
     return pairs
 
 
+def best_cutoff(truth: list[bool], sims: list[float]) -> tuple[float, dict]:
+    """Cutoff in 0.50..0.99 (step 0.01) with the highest F1; a tie goes to the higher cutoff."""
+    best: tuple[float, dict] | None = None
+    for step in range(50, 100):
+        cutoff = step / 100
+        scores = pair_scores(truth, [s >= cutoff for s in sims])
+        if best is None or scores["f1"] >= best[1]["f1"]:
+            best = (cutoff, scores)
+    assert best is not None
+    return best
+
+
 def grouping(results: list[Result], threshold: float = COSINE_THRESHOLD) -> dict:
     pairs = same_mode_pairs(results)
     truth = [t for _, _, t in pairs]
     by_card = [results[i].ranked[0] == results[j].ranked[0] for i, j, _ in pairs]
-    by_cosine = [float(results[i].vector @ results[j].vector) >= threshold for i, j, _ in pairs]
+    sims = [float(results[i].vector @ results[j].vector) for i, j, _ in pairs]
+    cutoff, best = best_cutoff(truth, sims)
     return {
         "pairs": len(pairs), "true_pairs": sum(truth), "cosine_threshold": threshold,
-        "same_top_card": pair_scores(truth, by_card), "plain_cosine": pair_scores(truth, by_cosine),
+        "same_top_card": pair_scores(truth, by_card),
+        "plain_cosine": pair_scores(truth, [s >= threshold for s in sims]),
+        "best_cosine": {
+            "cutoff": cutoff, **best,
+            "note": "cutoff chosen in hindsight on this same set, which favours cosine",
+        },
     }
 
 
@@ -380,10 +398,12 @@ def table(res: dict) -> str:
     for lang, v in fr["top1_by_language"].items():
         lines.append(f"  {lang:8}{c(v):>6}{c(fr['top2_by_language'][lang]):>6}  |"
                      f"{c(kb['top1_by_language'][lang]):>6}{c(kb['top2_by_language'][lang]):>6}")
-    lines.append("same-job pairs, same mode (precision, recall, F1, wrong merges)")
+    lines.append("same-job pairs, same mode (* cutoff picked on this same set)")
     for width in w:
         g = w[width]["fresh"]["grouping"]
-        for key, label in (("same_top_card", "same top card"), ("plain_cosine", f"cosine>={g['cosine_threshold']}")):
+        best = g["best_cosine"]
+        for key, label in (("same_top_card", "same top card"), ("plain_cosine", f"cosine>={g['cosine_threshold']}"),
+                           ("best_cosine", f"best cos>={best['cutoff']:.2f}*")):
             s = g[key]
             lines.append(f"  {width:>4} {label:15}P {c(s['precision']):>9} R {c(s['recall']):>9} "
                          f"F1 {s['f1']:.3f} wrong {s['wrong_merges']}")

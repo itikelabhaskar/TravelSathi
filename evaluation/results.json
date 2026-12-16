@@ -750,6 +750,24 @@
               "pct": 93.8
             },
             "f1": 0.181
+          },
+          "best_cosine": {
+            "cutoff": 0.89,
+            "tp": 103,
+            "wrong_merges": 65,
+            "missed": 107,
+            "precision": {
+              "hit": 103,
+              "total": 168,
+              "pct": 61.3
+            },
+            "recall": {
+              "hit": 103,
+              "total": 210,
+              "pct": 49.0
+            },
+            "f1": 0.545,
+            "note": "cutoff chosen in hindsight on this same set, which favours cosine"
           }
         }
       },
@@ -1286,6 +1304,24 @@
               "pct": 94.3
             },
             "f1": 0.189
+          },
+          "best_cosine": {
+            "cutoff": 0.88,
+            "tp": 112,
+            "wrong_merges": 109,
+            "missed": 98,
+            "precision": {
+              "hit": 112,
+              "total": 221,
+              "pct": 50.7
+            },
+            "recall": {
+              "hit": 112,
+              "total": 210,
+              "pct": 53.3
+            },
+            "f1": 0.52,
+            "note": "cutoff chosen in hindsight on this same set, which favours cosine"
           }
         }
       },
@@ -1822,6 +1858,24 @@
               "pct": 93.8
             },
             "f1": 0.179
+          },
+          "best_cosine": {
+            "cutoff": 0.89,
+            "tp": 91,
+            "wrong_merges": 78,
+            "missed": 119,
+            "precision": {
+              "hit": 91,
+              "total": 169,
+              "pct": 53.8
+            },
+            "recall": {
+              "hit": 91,
+              "total": 210,
+              "pct": 43.3
+            },
+            "f1": 0.48,
+            "note": "cutoff chosen in hindsight on this same set, which favours cosine"
           }
         }
       },
