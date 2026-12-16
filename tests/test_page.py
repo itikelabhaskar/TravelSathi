@@ -433,3 +433,197 @@ def test_no_placeholder_text_on_any_screen(browser, base, content):
     p.locator(".results .rule .opts .btn").first.click()
     p.wait_for_selector(".results .rule .answers")
     clean("refund after one answer")
+
+
+# ---- staff board language switch ----
+
+WIDTHS = (360, 390, 768, 1440)
+STAFF_TEXT = "import('/static/staff-text.js').then((m) => ({T: m.TEXT, D: m.DESKS}))"
+SQUEEZE = """
+() => {
+  const bad = [], d = document.documentElement;
+  if (d.scrollWidth > d.clientWidth) bad.push("page scrolls sideways " + d.scrollWidth + ">" + d.clientWidth);
+  const box = (e) => e.getBoundingClientRect();
+  for (const job of document.querySelectorAll(".job")) {
+    const jb = box(job);
+    const kids = [...job.children].filter((k) => !k.hidden && box(k).width > 0);
+    for (const k of kids) {
+      const b = box(k);
+      if (b.left < jb.left - 1 || b.right > jb.right + 1) bad.push("outside the row: " + k.className);
+      if (k.scrollWidth > k.clientWidth + 1) bad.push("clipped: " + k.className);
+    }
+    for (let i = 0; i < kids.length; i++) for (let j = i + 1; j < kids.length; j++) {
+      const a = box(kids[i]), b = box(kids[j]);
+      if (a.left < b.right - 1 && b.left < a.right - 1 && a.top < b.bottom - 1 && b.top < a.bottom - 1)
+        bad.push("overlap: " + kids[i].className + " / " + kids[j].className);
+    }
+  }
+  for (const e of document.querySelectorAll("header *, .btns .btn, .scores > *")) {
+    if (e.scrollWidth > e.clientWidth + 1 && e.clientWidth > 0) bad.push("clipped: " + e.className + " " + e.textContent.slice(0, 20));
+  }
+  return bad;
+}
+"""
+
+
+def seed(base, content, urgent=False):
+    """Three passengers in three languages report one problem, so the board shows one job with three people."""
+    def post(text, lang, rid, card, urg=False, unit="B3"):
+        body = {"text": text, "lang": lang, "reporter_id": rid, "card_id": card, "urgent": urg,
+                "trip_id": "12622-2026-12-17", "unit": unit}
+        urllib.request.urlopen(urllib.request.Request(base + "/api/reports", data=json.dumps(body).encode(), method="POST",
+                                                      headers={"Content-Type": "application/json"}))
+    for lang in ("ta", "te", "hi"):
+        post(content["strings"]["sample_rail-no-cooling"][lang], lang, "seed-" + lang, "rail-no-cooling")
+    if urgent:
+        post(content["strings"]["sample_rail-dirty-toilet"]["en"], "en", "seed-en", "rail-dirty-toilet", True, "S4")
+
+
+def staff_page(browser, base, width=1440, height=900, query="", init=None):
+    ctx = browser.new_context(viewport={"width": width, "height": height})
+    if init:
+        ctx.add_init_script(init)
+    page = ctx.new_page()
+    page.watch = Watch(page, base)
+    page.goto(f"{base}/staff{query}")
+    page.wait_for_selector(".job")
+    return page
+
+
+def visible(page):
+    return page.locator("body").inner_text()
+
+
+@pytest.mark.parametrize("lang", ("hi", "ta", "te"))
+def test_staff_switch_repaints_everything_at_once(browser, base, content, lang):
+    seed(base, content)
+    page = staff_page(browser, base)
+    src = page.evaluate(STAFF_TEXT)
+    T, D = src["T"], src["D"]
+    card = next(c["label"] for c in content["cards"] if c["id"] == "rail-no-cooling")
+    assert page.locator("html").get_attribute("lang") == "en"
+    page.get_by_role("button", name="Why").click()
+    page.wait_for_selector(".why blockquote")
+    before = page.locator(".why blockquote").all_inner_texts()
+    assert len(before) == 3
+    page.locator("#lang").focus()
+    page.select_option("#lang", lang)
+    # no waiting for the next poll: the repaint is immediate
+    assert page.locator("html").get_attribute("lang") == lang
+    assert page.locator("h1").inner_text() == T["board"][lang]
+    assert page.get_by_label(T["language"][lang]).count() == 1
+    box = page.locator("#lang").bounding_box()
+    assert box["height"] >= 47.5
+    assert page.locator("#lang").evaluate("e => parseFloat(getComputedStyle(e).fontSize)") >= 16
+    job = page.locator(".job")
+    assert page.locator("#reset").inner_text() == T["reset"][lang]
+    assert job.get_by_role("button", name=T["accept"][lang], exact=True).count() == 1
+    assert job.get_by_role("button", name=T["fixed"][lang], exact=True).count() == 1
+    assert job.get_by_role("button", name=T["why"][lang], exact=True).get_attribute("aria-expanded") == "true"
+    assert job.locator(".issue").inner_text() == card[lang]
+    assert job.locator(".desk").inner_text() == D["rail-electrical"][lang]
+    assert job.locator(".people").inner_text() == T["people_many"][lang].replace("{n}", "3")
+    assert T["next_stop"][lang].split("{stop}")[0] in job.locator(".stop").inner_text()
+    panel = job.locator(".why").inner_text()
+    assert T["original"][lang] in panel and T["original"]["en"] not in panel
+    assert page.locator(".why blockquote").all_inner_texts() == before     # the passenger's words stay as written
+    assert page.evaluate("document.activeElement.id") == "lang"
+    assert page.locator(".why blockquote").nth(0).get_attribute("lang") in ("ta", "te", "hi")
+    assert page.locator(".health").inner_text() != "Checking the model"
+    for _ in range(2):                                                      # a poll must not undo it
+        page.wait_for_timeout(2300)
+    assert job.locator(".issue").inner_text() == card[lang]
+    assert job.locator(".why blockquote").count() == 3
+    page.select_option("#lang", "en")
+    assert job.get_by_role("button", name="Accept", exact=True).count() == 1
+    assert job.locator(".desk").inner_text() == content["desks"]["rail-electrical"]
+    assert not page.watch.errors and not page.watch.foreign
+
+
+def test_staff_language_choice_survives_reload_and_url_wins(browser, base, content):
+    seed(base, content)
+    page = staff_page(browser, base)
+    page.select_option("#lang", "ta")
+    page.reload()
+    page.wait_for_selector(".job")
+    assert page.locator("#lang").input_value() == "ta"
+    assert page.locator("html").get_attribute("lang") == "ta"
+    page.goto(base + "/staff?lang=te")
+    page.wait_for_selector(".job")
+    assert page.locator("#lang").input_value() == "te"
+    page.goto(base + "/staff?lang=zz")                     # not a language: fall back to the saved choice
+    page.wait_for_selector(".job")
+    assert page.locator("#lang").input_value() == "ta"
+    keys = page.evaluate("Object.keys(localStorage)")
+    assert not [k for k in keys if k in ("ts:lang",)], keys   # the passenger page keeps its own choice
+
+
+def test_staff_works_when_storage_is_blocked(browser, base, content):
+    seed(base, content)
+    block = "Object.defineProperty(window, 'localStorage', {get() { throw new Error('blocked'); }});"
+    page = staff_page(browser, base, init=block)
+    page.select_option("#lang", "hi")
+    assert page.locator("h1").inner_text() == page.evaluate(STAFF_TEXT)["T"]["board"]["hi"]
+    assert not page.watch.errors
+
+
+def test_staff_original_text_stays_in_the_passenger_language(browser, base, content):
+    seed(base, content)
+    page = staff_page(browser, base, query="?lang=ta")
+    page.get_by_role("button", name=page.evaluate(STAFF_TEXT)["T"]["why"]["ta"], exact=True).click()
+    page.wait_for_selector(".why blockquote")
+    texts = page.locator(".why blockquote").all_inner_texts()
+    want = {content["strings"]["sample_rail-no-cooling"][l] for l in ("ta", "te", "hi")}
+    assert set(texts) == want
+    assert {e.get_attribute("lang") for e in page.locator(".why blockquote").all()} == {"ta", "te", "hi"}
+
+
+@pytest.mark.parametrize("lang", LANGS)
+@pytest.mark.parametrize("width", WIDTHS)
+def test_staff_layout_in_every_language_and_width(browser, base, content, lang, width):
+    seed(base, content, urgent=True)
+    page = staff_page(browser, base, width=width, query=f"?lang={lang}")
+    page.wait_for_selector(".job >> nth=1")
+    for b in page.locator(".job .btns .btn:nth-child(3)").all():
+        b.click()
+    page.wait_for_selector(".why blockquote")
+    page.wait_for_selector(".why progress")
+    assert page.evaluate(SQUEEZE) == []
+    if width == 1440:
+        w = page.locator(".scores progress").first.bounding_box()["width"]
+        assert w >= 200, w
+    text = visible(page)
+    assert not [b for b in ("{", "}", "null", "undefined", "NaN") if b in text], text[:300]
+
+
+def test_staff_in_demo_frame_keeps_english_and_fits_in_every_language(browser, base, content):
+    seed(base, content)
+    ctx = browser.new_context(viewport={"width": 1440, "height": 900})
+    page = ctx.new_page()
+    page.goto(base + "/demo")
+    frame = page.frame_locator("iframe").nth(3)
+    frame.get_by_text("3 passengers").wait_for()
+    assert frame.locator("html").get_attribute("lang") == "en"
+    assert frame.locator("#lang").input_value() == "en"
+    inner = page.frames[-1]
+    for lang in ("hi", "ta", "te"):
+        frame.locator("#lang").select_option(lang)
+        frame.locator(".job .btns .btn:nth-child(3)").click()
+        frame.locator(".why blockquote").first.wait_for()
+        assert inner.evaluate(SQUEEZE) == [], lang
+        frame.locator(".job .btns .btn:nth-child(3)").click()
+
+
+def test_staff_late_why_reply_does_not_paint_the_old_language(browser, base, content):
+    seed(base, content)
+    slow = """
+    const f = window.fetch;
+    window.fetch = (u, o) => /\\/why/.test(String(u)) ? new Promise((r) => setTimeout(r, 1500)).then(() => f(u, o)) : f(u, o);
+    """
+    page = staff_page(browser, base, init=slow)
+    T = page.evaluate(STAFF_TEXT)["T"]
+    page.get_by_role("button", name="Why", exact=True).click()
+    page.select_option("#lang", "ta")                    # the reply is still on its way
+    page.wait_for_selector(".why blockquote", timeout=8000)
+    panel = page.locator(".why").inner_text()
+    assert T["original"]["ta"] in panel and "Original report" not in panel
