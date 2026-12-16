@@ -17,17 +17,23 @@ STATIC = ROOT / "app" / "static"
 CONTENT = ROOT / "app" / "content"
 HERE = Path(__file__).parent
 PAGES = {
-    "index.html": "index.html",
-    "welcome.html": "welcome.html",
+    "welcome.html": "index.html",
+    "index.html": "passenger.html",
     "desk.html": "desk.html",
     "crew.html": "crew.html",
     "demo.html": "demo.html",
 }
 SCRIPTS = ("pages-rules.js", "pages-store.js", "backend.js")
-BANNER_TEXT = ("Demo copy: Param 2 results were computed in advance for the sample texts. "
-               "The live model runs on the local server.")
-BANNER = ('<div id="pages-banner" role="note" style="grid-column:1/-1;margin:0;padding:3px 10px;background:#15171a;color:#fff;'
-          'font:12px/1.4 system-ui,sans-serif;text-align:center">' + BANNER_TEXT + "</div>")
+BANNER_TEXT = "Demo copy (precomputed Param 2):"
+BANNER_LINKS = (
+    '<a href="index.html" style="color:#fff;margin:0 6px">Welcome</a>'
+    '<a href="passenger.html" style="color:#fff;margin:0 6px">Passenger</a>'
+    '<a href="crew.html" style="color:#fff;margin:0 6px">Crew phone</a>'
+    '<a href="desk.html" style="color:#fff;margin:0 6px">Railway desk</a>'
+    '<a href="demo.html" style="color:#fff;margin:0 6px">Demo</a>'
+)
+BANNER = ('<div id="pages-banner" role="note" style="grid-column:1/-1;margin:0;padding:4px 10px;background:#15171a;color:#fff;'
+          'font:12px/1.4 system-ui,sans-serif;text-align:center">' + BANNER_TEXT + " " + BANNER_LINKS + "</div>")
 SKIP_STATIC = {"sw.js", "manifest.webmanifest", "staff.html", *PAGES}
 
 
@@ -60,7 +66,7 @@ def fix_url(value: str) -> str | None:
         ("/rail/queue", "desk.html", "screen=queue"),
         ("/rail/crew", "crew.html", ""),
         ("/rail", "desk.html", ""),
-        ("/welcome", "welcome.html", ""),
+        ("/welcome", "index.html", ""),
         ("/staff", "desk.html", "screen=queue"),
         ("/demo", "demo.html", ""),
         ("/manifest.webmanifest", "manifest.webmanifest", ""),
@@ -70,7 +76,7 @@ def fix_url(value: str) -> str | None:
             tail = path[len(old):]
             parts = [p for p in (extra, qs) if p]
             return new + tail + ("?" + "&amp;".join(parts) if parts else "")
-    return "./" + value[1:]   # "/" and "/?lang=ta"
+    return "passenger.html" + (f"?{qs}" if qs else "") + value[len(path) + (1 + len(qs) if sep else 0):]   # "/" and "/?lang=ta"
 
 
 def fix_html(html: str) -> str:
@@ -114,15 +120,20 @@ def build(out: Path) -> Path:
             path.write_text(fix_css(path.read_text(encoding="utf-8")), encoding="utf-8")
         elif path.suffix == ".js":
             path.write_text(fix_js(path.read_text(encoding="utf-8")), encoding="utf-8")
-    for name in PAGES:
-        (out / name).write_text(fix_html((STATIC / name).read_text(encoding="utf-8")), encoding="utf-8")
+    for src, dst in PAGES.items():
+        (out / dst).write_text(fix_html((STATIC / src).read_text(encoding="utf-8")), encoding="utf-8")
+    (out / "welcome.html").write_text(
+        '<!doctype html><meta charset="utf-8"><meta http-equiv="refresh" content="0; url=index.html">'
+        '<title>Redirecting</title><p><a href="index.html">TravelSathi</a></p>',
+        encoding="utf-8",
+    )
     (out / "staff.html").write_text(
         '<!doctype html><meta charset="utf-8"><meta http-equiv="refresh" content="0; url=desk.html?screen=queue">'
         '<title>Redirecting</title><p><a href="desk.html?screen=queue">Railway job queue</a></p>',
         encoding="utf-8",
     )
     manifest = (STATIC / "manifest.webmanifest").read_text(encoding="utf-8")
-    manifest = manifest.replace('"/static/', '"static/').replace('"start_url":"/"', '"start_url":"./"')
+    manifest = manifest.replace('"/static/', '"static/').replace('"start_url":"/"', '"start_url":"passenger.html"')
     (out / "manifest.webmanifest").write_text(manifest, encoding="utf-8")
     for name in SCRIPTS:
         shutil.copy(HERE / name, out / name)

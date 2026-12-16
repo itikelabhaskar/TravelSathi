@@ -113,14 +113,22 @@ def test_build_has_no_absolute_paths_or_extras(site):
 
     assert build.leftovers(site["dir"]) == []
     top = {p.name for p in site["dir"].iterdir()}
-    assert {"index.html", "welcome.html", "desk.html", "crew.html", "staff.html", "demo.html", "data.json", "static"} <= top
+    assert {"index.html", "passenger.html", "desk.html", "crew.html", "staff.html", "demo.html", "data.json", "static"} <= top
     assert not top & {"docs", "TravelSathi", "evaluation", ".env", "app"}
     assert not (site["dir"] / "static" / "sw.js").exists()
-    assert "Demo copy: Param 2 results were computed in advance" in (site["dir"] / "index.html").read_text(encoding="utf-8")
+    assert "Demo copy (precomputed Param 2):" in (site["dir"] / "index.html").read_text(encoding="utf-8")
+
+
+def test_welcome_links_reach_all_modes(ctx):
+    w = ctx.open("")
+    assert w.locator("main a[href='passenger.html']").count() == 1
+    assert w.locator("main a[href='desk.html']").count() == 1
+    assert w.locator("main a[href='crew.html']").count() == 1
+    assert w.locator("main a[href='demo.html']").count() == 1
 
 
 def test_passenger_sample_flow_reaches_staff_board(ctx, site):
-    p = ctx.open("?lang=en")
+    p = ctx.open("passenger.html?lang=en")
     p.wait_for_selector("textarea")
     sample = p.locator(".sample").first
     sample.click()
@@ -137,7 +145,7 @@ def test_passenger_sample_flow_reaches_staff_board(ctx, site):
     crew = ctx.open("crew.html?staff=S-ELE-1")
     crew.locator(".job").first.wait_for()
     assert crew.locator(".job").count() == 1
-    welcome = ctx.open("welcome.html")
+    welcome = ctx.open("index.html")
     assert welcome.locator(".door").count() == 2
     assert not any(w.bad or w.errors for w in ctx.watches), [(w.bad, w.errors) for w in ctx.watches]
 
@@ -164,7 +172,7 @@ def test_three_demo_phones_make_one_job(ctx, site):
 
 
 def test_confirm_loop_closes_after_two_fixed_answers(ctx):
-    p = ctx.open("?lang=en")
+    p = ctx.open("passenger.html?lang=en")
     p.wait_for_selector("textarea")
     ids = []
     for who in ("a", "b", "c"):
@@ -192,7 +200,7 @@ def test_confirm_loop_closes_after_two_fixed_answers(ctx):
 
 
 def test_routes_search_rules_and_unknown_text(ctx, site):
-    p = ctx.open("?lang=en")
+    p = ctx.open("passenger.html?lang=en")
     p.wait_for_selector("textarea")
     assert call(p, "/api/health")["body"]["backend"] == "pages-replay"
     unknown = call(p, "/api/suggest", {"trip_id": TRIP, "unit": UNIT, "text": "something nobody precomputed 12345"})["body"]
@@ -219,7 +227,7 @@ def get(page, path):
 
 
 def test_staff_ops_routes_match_the_server(ctx, site):
-    p = ctx.open("?lang=en")
+    p = ctx.open("passenger.html?lang=en")
     p.wait_for_selector("textarea")
     # content: cards carry due_min, as the server's /api/content does
     cards = {c["id"]: c for c in get(p, "/api/content")["body"]["cards"]}
