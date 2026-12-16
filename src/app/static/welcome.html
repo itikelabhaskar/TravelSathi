@@ -4,9 +4,38 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>TravelSathi</title>
+<meta name="description" content="Passengers report a problem once, in their own language. Railway staff get one job per real problem.">
 <link rel="icon" href="/static/icon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="/static/c-tokens.css">
+<link rel="stylesheet" href="/static/welcome.css">
 </head>
-<body>
-<h1>TravelSathi</h1>
+<body class="welcome">
+<header class="top rise">
+  <span class="logo"><span class="dot"></span>TravelSathi</span>
+  <span class="grey">Demo trips: train 12622 and flight DA 214</span>
+</header>
+<main>
+  <h1 class="hero rise d1">Say it once.<br><em>It gets fixed.</em></h1>
+  <p class="lead rise d2">When the AC fails in coach B3, passengers complain one by one, in Hindi, Tamil, Telugu or English, and staff get a pile of messages with nobody in charge of them. TravelSathi takes each report in the passenger's own language and groups the reports about the same problem into one job with a due time. The railway staff who can fix it see that one job.<span class="tip below left" tabindex="0" role="note" data-tip="A job is one real problem in one coach, like the AC in B3. Param 2 Embedding compares what each report means and groups the ones about the same thing." aria-label="What is a job?"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 12a9 9 0 1 0 18 0a9 9 0 1 0-18 0M12 11v5M12 8v.01"/></svg></span></p>
+  <nav class="doors" aria-label="Choose a site">
+    <a class="door rise d3" href="/">
+      <span class="i"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><rect x="7" y="2" width="10" height="20" rx="2"/><path d="M11 18h2"/></svg></span>
+      <b>Passenger site</b>
+      <span class="what">Scan the sticker in the coach. Tap a picture or write in Hindi, Tamil, Telugu or English.</span>
+      <small>Open the passenger site <span aria-hidden="true">&rarr;</span></small>
+    </a>
+    <a class="door rise d4" href="/rail">
+      <span class="i"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 4h7v7H4zM13 4h7v7h-7zM4 13h7v7H4zM13 13h7v7h-7z"/></svg></span>
+      <b>Railway desk</b>
+      <span class="what">Control room, job queue and analytics for the division's officers.</span>
+      <small>Open the railway desk <span aria-hidden="true">&rarr;</span></small>
+    </a>
+  </nav>
+  <ul class="also rise d5">
+    <li><a href="/demo"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 12a9 9 0 1 0 18 0a9 9 0 1 0-18 0M10 8.5v7l6-3.5z"/></svg>Watch the demo play by itself</a></li>
+    <li><a href="/rail/crew"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><rect x="7" y="2" width="10" height="20" rx="2"/><path d="M11 18h2"/></svg>Crew phone for the coach attendant</a></li>
+  </ul>
+</main>
+<script type="module" src="/static/welcome.js"></script>
 </body>
 </html>

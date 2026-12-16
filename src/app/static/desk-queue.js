@@ -1,0 +1,145 @@
+// Job queue: every job on every trip, filters (train, desk, status, overdue), search by meaning, one row per job.
+// Filters live in the address so a reload keeps them.
+import { api, h } from "./api.js";
+import { active, desk, deskName, icon, plural, tripShort, urgentNews, worstFirst } from "./desk-common.js";
+import { syncList } from "./desk-row.js";
+
+export const meta = { name: "Job queue", path: "/queue" };
+
+const STATUS = [
+  ["live", "Not closed"], ["open", "Open"], ["accepted", "Accepted"], ["fixed", "Fixed, waiting"], ["closed", "Closed"], ["any", "Any status"],
+];
+
+let el = {};
+let rows = new Map();
+let jobs = [];
+let again = () => {};
+let f = {};
+let found = null;   // { q, order: [job ids], hit: Map id -> match } while a search is shown
+
+function readFilters() {
+  const q = new URLSearchParams(location.search);
+  return { train: q.get("train") || "", desk: q.get("desk") || "", status: q.get("status") || "live", overdue: q.get("overdue") === "1" };
+}
+
+function writeFilters() {
+  const q = new URLSearchParams();
+  if (f.train) q.set("train", f.train);
+  if (f.desk) q.set("desk", f.desk);
+  if (f.status !== "live") q.set("status", f.status);
+  if (f.overdue) q.set("overdue", "1");
+  const s = q.toString();
+  history.replaceState(history.state, "", location.pathname + (s ? "?" + s : ""));
+}
+
+function select(name, labelText, options, value) {
+  const id = `f-${name}`;
+  const sel = h("select", { id, class: "f", "data-filter": name },
+    options.map(([v, t]) => h("option", { value: v, text: t, selected: v === value })));
+  sel.addEventListener("change", () => { f[name] = sel.value; writeFilters(); paint(); });
+  return h("label", { class: "fl", for: id }, h("span", { class: "sr", text: labelText }), sel);
+}
+
+export function mount(root, refresh) {
+  again = refresh;
+  rows = new Map();
+  found = null;
+  f = readFilters();
+  el = {};
+  el.h1 = h("h1", { class: "big rise", tabindex: "-1" }, "Loading jobs");
+  el.h1.style.setProperty("--d", "1");
+  el.sub = h("p", { class: "sub rise" });
+  el.sub.style.setProperty("--d", "2");
+  el.q = h("input", { type: "search", id: "q", class: "q", name: "q", autocomplete: "off", maxlength: "500",
+    placeholder: "Search by meaning, like \"no cold air\"" });
+  el.go = h("button", { type: "submit", class: "pill-btn ghost go" }, "Search");
+  el.clear = h("button", { type: "button", class: "pill-btn quiet", hidden: true, onclick: clearSearch }, icon("close"), "Clear search");
+  const form = h("form", { class: "search", role: "search" },
+    h("label", { for: "q", class: "sr", text: "Search jobs by meaning" }), icon("search"), el.q, el.go,
+    h("span", { class: "tip", tabindex: "0", role: "note",
+      "data-tip": "Param 2 compares the meaning of your words with every report, in any language. Typed words that match a report exactly also count." },
+    icon("info")));
+  form.addEventListener("submit", (e) => { e.preventDefault(); search(); });
+  const trips = [["", "All trains and flights"], ...desk.tripList.map((t) => [t.id, `${t.name}, ${tripShort(t.id).split(", ")[1]}`])];
+  const desks = [["", "All desks"], ...Object.keys(desk.content.desks).map((k) => [k, deskName(k)])];
+  el.overdue = h("button", { type: "button", class: "f toggle", "aria-pressed": String(f.overdue), "data-filter": "overdue" }, icon("warn"), "Overdue only");
+  el.overdue.addEventListener("click", () => {
+    f.overdue = !f.overdue;
+    el.overdue.setAttribute("aria-pressed", String(f.overdue));
+    writeFilters();
+    paint();
+  });
+  const filters = h("div", { class: "filters rise", role: "group", "aria-label": "Filters" },
+    select("train", "Train or flight", trips, f.train), select("desk", "Desk", desks, f.desk),
+    select("status", "Status", STATUS, f.status), el.overdue);
+  el.note = h("p", { class: "note grey", "aria-live": "polite" });
+  const bar = h("div", { class: "tools rise" }, form, el.clear);
+  bar.style.setProperty("--d", "2");
+  filters.style.setProperty("--d", "3");
+  el.list = h("ul", { class: "rows queue", "aria-label": "Jobs" });
+  el.empty = h("p", { class: "empty grey", hidden: true }, icon("check"), "No jobs match these filters.");
+  root.append(el.h1, el.sub, bar, filters, el.note, el.list, el.empty);
+}
+
+async function search() {
+  const q = el.q.value.trim();
+  if (!q) { clearSearch(); return; }
+  el.go.setAttribute("aria-busy", "true");
+  try {
+    const res = await api("/api/jobs/search", { text: q });
+    found = { q, order: res.matches.map((m) => m.job_id), hit: new Map(res.matches.map((m) => [m.job_id, m])) };
+    el.clear.hidden = false;
+  } catch (e) {
+    found = null;
+    el.note.textContent = e.status === 503 ? "Search by meaning is not available right now. The filters still work." : `Search failed: ${e.message}`;
+    el.go.removeAttribute("aria-busy");
+    return;
+  }
+  el.go.removeAttribute("aria-busy");
+  paint();
+}
+
+function clearSearch() {
+  found = null;
+  el.q.value = "";
+  el.clear.hidden = true;
+  paint();
+}
+
+export async function refresh() {
+  const res = await api("/api/jobs");
+  jobs = res.jobs;
+  paint();
+}
+
+const keep = (j) => (!f.train || j.trip_id === f.train) && (!f.desk || j.desk === f.desk) && (!f.overdue || j.overdue) &&
+  (f.status === "any" || (f.status === "live" ? j.status !== "closed" : j.status === f.status));
+
+function paint() {
+  const news = urgentNews(jobs);
+  let shown = jobs.filter(keep);
+  if (found) {
+    const rank = new Map(found.order.map((id, i) => [id, i]));
+    shown = shown.filter((j) => rank.has(j.id)).sort((a, b) => rank.get(a.id) - rank.get(b.id));
+  } else {
+    shown.sort(worstFirst);
+  }
+  const open = shown.filter(active).length;
+  const text = `${open} open ${open === 1 ? "job" : "jobs"}`;
+  if (el.h1.textContent !== text) el.h1.textContent = text;
+  const late = shown.filter((j) => j.overdue).length;
+  el.sub.textContent = `Showing ${shown.length} of ${plural(jobs.length, "job")}. ${late} overdue. ` +
+    (found ? "Closest meaning first." : "Worst first: overdue, urgent, most passengers, longest wait.");
+  el.note.textContent = found
+    ? `${plural(found.order.length, "job")} found for "${found.q}"${shown.length < found.order.length ? `, ${shown.length} pass the filters` : ""}.`
+    : "";
+  syncList(el.list, rows, shown, false, again, { now: Date.now(), fresh: news.fresh, newest: news.newest });
+  for (const [id, r] of rows) {
+    const m = found && found.hit.get(id);
+    if (!m) { if (r.extra) { r.extra.remove(); r.extra = null; } continue; }
+    if (!r.extra) { r.extra = h("p", { class: "hit" }); r.el.querySelector(".main").append(r.extra); }
+    r.extra.replaceChildren(icon("search"), "Matched ", h("q", { lang: m.lang, text: m.text }),
+      h("span", { class: "grey", text: m.score == null ? " (same words)" : ` similarity ${m.score.toFixed(2)}` }));
+  }
+  el.empty.hidden = shown.length > 0;
+}

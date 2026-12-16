@@ -1,0 +1,28 @@
+/* Landing page in look C: one very large line, one paragraph, two doors. */
+body.welcome{min-height:100vh;display:flex;flex-direction:column;padding:48px clamp(20px,6.6vw,96px) 56px}
+.welcome main{flex:1;display:flex;flex-direction:column}
+.top{display:flex;justify-content:space-between;align-items:center;gap:16px;flex-wrap:wrap;font-size:15px}
+.top .logo{display:flex;align-items:center;gap:10px;font:700 20px var(--display)}
+.top .logo .dot{width:14px;height:14px}
+.d1{--d:1}.d2{--d:2}.d3{--d:3}.d4{--d:4}.d5{--d:5}
+.hero{font-size:clamp(56px,9vw,128px);line-height:.95;letter-spacing:-.035em;margin-top:clamp(32px,6vh,72px)}
+.hero em{font-style:normal;color:var(--acc)}
+.lead{font-size:clamp(19px,1.9vw,24px);color:var(--grey);margin-top:24px;max-width:780px;line-height:1.45}
+.lead .tip{color:var(--ink);vertical-align:-3px;margin-left:6px}
+.lead .tip .ic{font-size:22px}
+.doors{margin-top:auto;padding-top:44px;display:grid;grid-template-columns:1fr 1fr;gap:clamp(28px,5vw,72px)}
+.door{display:block;border-top:1px solid var(--ink);padding-top:22px;text-decoration:none;transition:border-color .2s}
+.door:hover,.door:focus-visible{border-color:var(--acc)}
+.door .i{display:block;font-size:40px;color:var(--acc)}
+.door b{display:block;margin-top:14px;font:700 clamp(30px,3vw,40px)/1.05 var(--display);letter-spacing:-.02em}
+.door .what{display:block;color:var(--grey);font-size:18px;margin-top:8px;max-width:460px}
+.door small{display:inline-block;margin-top:20px;font-size:16px;font-weight:600;color:var(--acc-ink);transition:transform .2s}
+.door:hover small{transform:translateX(4px)}
+.also{display:flex;flex-wrap:wrap;gap:8px 36px;margin-top:28px;padding-top:18px;border-top:1px solid var(--line)}
+.also a{display:inline-flex;align-items:center;gap:10px;min-height:48px;color:var(--ink);font-size:16px;font-weight:600;text-decoration:none}
+.also a:hover{color:var(--acc-ink);text-decoration:underline;text-underline-offset:4px}
+.also .ic{font-size:22px;color:var(--grey)}
+@media (max-width:720px){
+  body.welcome{padding:24px 20px 40px}
+  .doors{grid-template-columns:1fr;padding-top:48px}
+}

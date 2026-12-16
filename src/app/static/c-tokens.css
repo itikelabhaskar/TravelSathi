@@ -1,0 +1,79 @@
+/* Look C: white, thin rules, very large type. Palette, base text, buttons, tooltips and motion. Shared by the railway desk,
+   the landing page and the crew phone (read-only for them). Anek is cut to one weight (700), so it is the display face only. */
+@font-face{font-family:Anek;src:url(/static/fonts/anek-latin.woff2) format("woff2");font-weight:700;font-display:swap;unicode-range:U+20-7E,U+D7,U+2013-2026,U+20B9}
+@font-face{font-family:Anek;src:url(/static/fonts/anek-deva.woff2) format("woff2");font-weight:700;font-display:swap;unicode-range:U+900-97F}
+@font-face{font-family:Anek;src:url(/static/fonts/anek-taml.woff2) format("woff2");font-weight:700;font-display:swap;unicode-range:U+B80-BFF}
+@font-face{font-family:Anek;src:url(/static/fonts/anek-telu.woff2) format("woff2");font-weight:700;font-display:swap;unicode-range:U+C00-C7F}
+:root{
+  --ink:#0d1117; --grey:#5f6873; --line:#e6e9ed; --wash:#f3f5f7; --acc:#00a37a; --acc-ink:#007a5b; --red:#e5484d; --red-ink:#c8303a;
+  --amber:#b26a00;
+  --body:system-ui,-apple-system,"Segoe UI",Roboto,"Noto Sans","Noto Sans Devanagari","Noto Sans Tamil","Noto Sans Telugu","Nirmala UI","Kohinoor Devanagari","Tamil Sangam MN","Kohinoor Telugu",sans-serif;
+  --display:Anek,var(--body);
+  --ease:cubic-bezier(.2,.7,.2,1);
+}
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%;text-size-adjust:100%}
+body{margin:0;background:#fff;color:var(--ink);font:400 16px/1.45 var(--body);-webkit-font-smoothing:antialiased;overflow-wrap:anywhere}
+h1,h2,h3,p,ul,ol,figure,blockquote{margin:0;padding:0}
+ul,ol{list-style:none}
+h1,h2,h3{font-family:var(--display);font-weight:700;line-height:1.05;text-wrap:balance}
+button,input,select,textarea{font:inherit;color:inherit;margin:0}
+button{cursor:pointer;touch-action:manipulation}
+a{color:inherit}
+[hidden]{display:none!important}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+:focus-visible{outline:2px solid var(--acc);outline-offset:3px}
+.num{font-family:var(--display);font-variant-numeric:tabular-nums;font-weight:700}
+.grey{color:var(--grey)}
+.ic{width:1em;height:1em;stroke:currentColor;fill:none;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;flex:none}
+
+/* Buttons: black pill primary, hairline ghost, red for escalation, bare text for quiet actions. 48px tall for touch. */
+.pill-btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:48px;padding:10px 22px;border:1px solid var(--ink);border-radius:999px;background:var(--ink);color:#fff;font-weight:600;font-size:15px;line-height:1.2;text-decoration:none;white-space:nowrap;transition:background .15s,border-color .15s,color .15s}
+.pill-btn:hover{background:#2a313b;border-color:#2a313b}
+.pill-btn.ghost{background:#fff;color:var(--ink);border-color:var(--line)}
+.pill-btn.ghost:hover{border-color:var(--ink)}
+.pill-btn.red{background:#fff;color:var(--red-ink);border-color:#f3c5c7}
+.pill-btn.red:hover{border-color:var(--red);background:#fff5f5}
+.pill-btn.quiet{background:none;border-color:transparent;color:var(--grey);padding-inline:12px}
+.pill-btn.quiet:hover{color:var(--ink)}
+.pill-btn:disabled{opacity:.5;cursor:default}
+.pill-btn[aria-busy=true]{cursor:progress}
+.pill-btn[aria-busy=true]::before{content:"";width:14px;height:14px;border:2px solid currentColor;border-right-color:transparent;border-radius:50%;animation:spin .8s linear infinite}
+@keyframes spin{to{transform:rotate(360deg)}}
+
+/* Status words always carry an icon and a word, colour is the third signal. */
+.st{display:inline-flex;align-items:center;gap:7px;font-size:15px;font-weight:600;white-space:nowrap}
+.st .ic{font-size:18px}
+.st.ok{color:var(--acc-ink)} .st.bad{color:var(--red-ink)} .st.mid{color:var(--grey)} .st.warn{color:var(--amber)}
+.dot{display:inline-block;width:8px;height:8px;border-radius:50%;background:var(--acc);flex:none}
+.dot.red{background:var(--red)}
+
+/* Tooltips: CSS on hover and keyboard focus; a long-press on touch toggles .open (see desk-tips.js). */
+[data-tip]{position:relative}
+.tip{display:inline-flex;align-items:center;justify-content:center;color:var(--grey);cursor:help;border-radius:50%}
+.tip .ic{font-size:18px}
+button.tip{border:0;background:none;padding:0;min-width:32px;min-height:32px}
+[data-tip]::after{content:attr(data-tip);position:absolute;z-index:40;left:50%;bottom:calc(100% + 10px);transform:translate(-50%,6px);width:max-content;max-width:280px;background:var(--ink);color:#fff;font:400 14px/1.4 var(--body);text-align:left;white-space:normal;letter-spacing:0;padding:10px 14px;border-radius:10px;display:none;pointer-events:none}
+[data-tip]:hover::after,[data-tip]:focus-visible::after,[data-tip].open::after{display:block;transform:translate(-50%,0);animation:tipin .18s ease-out both}
+@keyframes tipin{from{opacity:0}to{opacity:1}}
+[data-tip].below::after{bottom:auto;top:calc(100% + 10px)}
+[data-tip].left::after{left:0;transform:none}
+[data-tip].left:hover::after,[data-tip].left:focus-visible::after,[data-tip].left.open::after{transform:none}
+[data-tip].right::after{left:auto;right:0;transform:none}
+[data-tip].right:hover::after,[data-tip].right:focus-visible::after,[data-tip].right.open::after{transform:none}
+
+/* Motion: entrance, pulse rings, the train's drift, bars that grow and a flash for a new urgent row. */
+@keyframes rise{from{opacity:0;transform:translateY(16px)}to{opacity:1;transform:none}}
+.rise{animation:rise .7s var(--ease) both;animation-delay:calc(var(--d,0) * 90ms)}
+@keyframes ring{0%{transform:scale(.6);opacity:.8}100%{transform:scale(2.6);opacity:0}}
+.pulse{transform-box:fill-box;transform-origin:center;animation:ring 2.4s ease-out infinite}
+.pulse.late{animation-delay:1.2s}
+@keyframes dotpulse{0%{box-shadow:0 0 0 0 rgba(229,72,77,.55)}100%{box-shadow:0 0 0 10px rgba(229,72,77,0)}}
+.dot.beat{animation:dotpulse 1.6s ease-out infinite}
+@keyframes drive{from{transform:translateX(0)}to{transform:translateX(var(--drift,40px))}}
+.drive{animation:drive 24s ease-in-out infinite alternate}
+@keyframes grow{from{transform:scaleX(0)}to{transform:scaleX(1)}}
+.grow{transform-origin:left center;animation:grow .9s var(--ease) both;animation-delay:calc(var(--d,0) * 70ms)}
+@keyframes flash{0%,40%{background:#fde8e8}100%{background:transparent}}
+.flash{animation:flash 2.6s ease-out 2}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important;scroll-behavior:auto!important}}

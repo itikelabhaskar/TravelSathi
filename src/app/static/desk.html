@@ -4,9 +4,49 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>TravelSathi Rail</title>
+<meta name="description" content="Railway desk: control room, job queue and analytics for TravelSathi.">
 <link rel="icon" href="/static/icon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="/static/c-tokens.css">
+<link rel="stylesheet" href="/static/desk.css">
 </head>
-<body>
-<h1>TravelSathi Rail</h1>
+<body class="desk">
+<a class="skip" href="#main">Skip to the screen</a>
+<aside class="side rise">
+  <a class="logo" href="/welcome"><span class="dot"></span><span>TravelSathi Rail<small>Southern Railway operations</small></span></a>
+  <nav class="nvs" aria-label="Railway desk">
+    <a class="nv" href="/rail" data-screen="control"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 4h7v7H4zM13 4h7v7h-7zM4 13h7v7H4zM13 13h7v7h-7z"/></svg><span>Control room</span></a>
+    <a class="nv" href="/rail/queue" data-screen="queue"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M8 6h13M8 12h13M8 18h13M3.5 6h.01M3.5 12h.01M3.5 18h.01"/></svg><span>Job queue</span></a>
+    <a class="nv" href="/rail/analytics" data-screen="analytics"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/></svg><span>Analytics</span></a>
+  </nav>
+  <div class="me" aria-label="Signed in">
+    <b id="me-name">Nobody signed in</b>
+    <span id="me-role"></span>
+    <span id="me-div"></span>
+    <button type="button" id="me-change" class="pill-btn quiet">Change officer</button>
+  </div>
+</aside>
+<main id="main" tabindex="-1">
+  <div class="dtop rise">
+    <span id="crumb">Railway desk</span>
+    <span class="right"><span id="live" class="live" tabindex="0" data-tip="This screen refreshes every 10 seconds while the tab is open." data-state="ok"><span class="dot"></span><span>Live</span></span><span id="clock"></span></span>
+  </div>
+  <div id="screen"></div>
+</main>
+<p id="say" class="sr" aria-live="polite"></p>
+
+<dialog id="who-dlg" class="dlg" aria-labelledby="who-h">
+  <h2 id="who-h">Who is on duty?</h2>
+  <p class="sub">Choose your name. This demo has no passwords.</p>
+  <ul class="pick"></ul>
+</dialog>
+
+<dialog id="assign-dlg" class="dlg" aria-labelledby="assign-h">
+  <h2 id="assign-h">Assign</h2>
+  <p class="sub"></p>
+  <ul class="pick"></ul>
+  <p class="err" role="alert" hidden></p>
+  <div class="dlg-foot"><button type="button" class="pill-btn ghost" data-close>Cancel</button></div>
+</dialog>
+<script type="module" src="/static/desk.js"></script>
 </body>
 </html>
