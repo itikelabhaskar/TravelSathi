@@ -3,14 +3,25 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<meta name="theme-color" content="#ffffff">
+<meta name="theme-color" content="#fafaf7">
 <title>TravelSathi Crew</title>
 <link rel="icon" href="/static/icon.svg" type="image/svg+xml">
+<link rel="preload" href="/static/fonts/dm-sans.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="/static/base.css">
 <link rel="stylesheet" href="/static/crew.css">
 </head>
 <body>
 <div id="banner" class="banner" role="status" aria-live="polite" hidden></div>
-<main id="app" class="app" aria-live="off"></main>
+<header class="mast">
+  <a id="brand" href="/welcome"><img src="/static/icon.svg" alt="" width="32" height="32">TravelSathi</a>
+  <span id="mode"></span>
+  <div id="languages"></div>
+</header>
+<main id="app" class="app"></main>
+<template id="links">
+  <a class="tour" href="/demo"></a>
+  <a class="passenger" href="/" target="_blank" rel="noopener"></a>
+</template>
 <script type="module" src="/static/crew.js"></script>
 </body>
 </html>

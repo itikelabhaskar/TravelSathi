@@ -116,7 +116,7 @@ def test_picker_then_only_my_trip_and_desk(browser, base):
     assert page.locator(".job").count() == 1
     assert "B3" in page.locator(".job .coach").inner_text()
     assert "AC nahin chal raha" in page.locator(".job blockquote").inner_text()
-    assert "In English" in page.locator(".job .gist").inner_text()
+    assert page.locator(".job .gist").inner_text() == "Issue in English: AC is not cooling"
     page.click("#seg-all")
     page.wait_for_selector(".job >> nth=1")
     assert page.locator(".job").count() == 2          # other desk shows, other trip never does
@@ -135,7 +135,7 @@ def test_accept_then_fixed(browser, base):
     page.get_by_role("button", name="Accept").click()
     page.wait_for_selector('.job[data-status="accepted"]')
     assert post(base, "/api/reports", {"trip_id": TRIP, "unit": "B3", "text": "", "lang": "en", "reporter_id": "p9", "card_id": "rail-no-cooling", "urgent": False})["job_id"] == jid
-    page.get_by_role("button", name="Fixed").click()
+    page.get_by_role("button", name="Mark fixed").click()
     page.wait_for_selector('.job[data-status="fixed"]')
     jobs = json.load(urllib.request.urlopen(base + "/api/jobs"))["jobs"]
     assert jobs[0]["status"] == "fixed"
@@ -169,3 +169,39 @@ def test_language_switch_and_no_errors(browser, base):
         assert page.locator("#seg-all").inner_text() != "All desks"
     assert page.locator("html").get_attribute("lang") == "te"
     assert page.errors == []
+
+
+def test_direct_assignment_moves_between_crew_inboxes(browser, base):
+    job = report(base, "rail-no-water")["job_id"]
+    page = open_crew(browser, base)
+    page.wait_for_selector("#empty .see-all")
+    assert page.locator(".job").count() == 0
+    post(base, f"/api/jobs/{job}/assign", {"staff_id": ME})
+    page.click("#refresh")
+    page.wait_for_selector(".job .owner")
+    assert "Suresh Babu" in page.inner_text(".job .owner")
+    post(base, f"/api/jobs/{job}/assign", {"staff_id": "S-TTE-1"})
+    page.click("#refresh")
+    page.wait_for_selector("#empty .see-all")
+    page.click("#empty .see-all")
+    assert "Ramesh Kumar" in page.inner_text(".job .owner")
+    report(base, None, "B1", rid="medical", text="Someone needs help", urgent=True)
+    page.click("#refresh")
+    page.wait_for_selector(".job.urgent")
+    assert "B1" in page.locator(".job .coach").first.inner_text()
+    assert not page.errors
+
+
+def test_failed_action_is_visible_and_can_be_retried(browser, base):
+    report(base, "rail-no-cooling")
+    page = open_crew(browser, base)
+    page.route("**/status", lambda r: r.fulfill(status=503, body="{}"))
+    page.wait_for_selector(".job")
+    assert not page.locator(".job .ghost").is_visible()
+    page.get_by_role("button", name="Accept").click()
+    page.wait_for_selector(".job .error")
+    assert "try again" in page.inner_text(".job .error")
+    page.unroute("**/status")
+    page.get_by_role("button", name="Accept").click()
+    page.wait_for_selector('.job[data-status="accepted"]')
+    assert not page.locator(".job .error").is_visible()

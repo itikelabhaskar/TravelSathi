@@ -422,3 +422,53 @@ def test_busy_coach_has_direct_path_to_a_new_issue(ctx):
     button = p.locator("#actions button").bounding_box()
     assert button["y"] + button["height"] <= p.locator("#tabs").bounding_box()["y"]
     assert not p.watch.errors
+
+
+def test_crew_shifts_keep_the_right_journey_and_language(ctx):
+    p = ctx.open("crew.html")
+    p.wait_for_selector(".who-btn")
+    assert p.locator(".who-btn:visible").count() == 4
+    assert "demo.html" in p.locator(".tour").get_attribute("href")
+    for size in [320, 390, 768, 1280]:
+        p.set_viewport_size({"width": size, "height": 800})
+        for lang in ["en", "hi", "ta", "te"]:
+            p.locator(f'.lang[lang="{lang}"]').click()
+            p.evaluate("document.fonts.ready")
+            assert p.evaluate("document.documentElement.scrollWidth <= innerWidth"), (size, lang)
+    p.locator(".journeys button").nth(1).click()
+    assert p.locator(".who-btn:visible").count() == 2
+    assert p.locator("[data-staff='S-ELE-2']").is_visible()
+    p.locator(".journeys button").last.click()
+    p.locator("[data-staff='S-CAB-1']").click()
+    url = p.locator("#empty .passenger").get_attribute("href")
+    assert "passenger.html?trip=DA214-2026-12-17&lang=te" in url
+    assert not p.locator("#alerts").count()
+    p.locator('.lang[lang="en"]').click()
+    call(p, "/api/reports", {"trip_id": "DA214-2026-12-17", "unit": "On board", "lang": "en",
+         "reporter_id": "traveller", "card_id": "air-cabin-hot", "urgent": False, "text": ""})
+    p.click("#refresh")
+    p.wait_for_selector(".job")
+    assert p.inner_text(".job .coach") == "On board"
+    assert not p.watch.errors and not p.watch.bad
+
+
+def test_demo_crew_cannot_change_an_independent_shift(ctx):
+    staff = ctx.open("crew.html?staff=S-ELE-1")
+    staff.click("#change")
+    staff.locator(".journeys button").nth(1).click()
+    staff.click('[data-staff="S-TTE-2"]')
+    staff.click('.lang[lang="ta"]')
+    staff.click("#seg-all")
+    demo = ctx.open("demo.html")
+    demo.get_by_role("button", name="Crew", exact=True).click()
+    crew = demo.frame_locator("iframe.crew")
+    assert "Suresh Babu" in crew.locator(".who").inner_text()
+    assert crew.locator("#seg-mine").get_attribute("aria-pressed") == "true"
+    assert crew.locator("html").get_attribute("lang") == "en"
+    crew.locator('.lang[lang="hi"]').click()
+    staff.reload()
+    staff.wait_for_selector(".who")
+    assert "Anitha Raj" in staff.inner_text(".who")
+    assert staff.locator("html").get_attribute("lang") == "ta"
+    assert staff.locator("#seg-all").get_attribute("aria-pressed") == "true"
+    assert not any(w.errors or w.bad for w in ctx.watches)

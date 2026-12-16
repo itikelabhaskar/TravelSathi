@@ -1,19 +1,23 @@
 // Crew phone at /rail/crew: pick yourself, see only your trip's jobs, Accept and Fixed, alerts when something new arrives.
 import { api, h } from "./api.js";
+import { shiftView } from "./crew-shift.js";
 import { DESKS, TEXT } from "./staff-text.js";
 import { CREW } from "./crew-text.js";
 import { STATUS_ICON, icon, jobIcon } from "./crew-icons.js";
 import { askPermission, beep, buzz, canNotify, notify, permission, registerWorker, setupUnlock } from "./crew-alert.js";
 
-const LANGS = [["en", "EN"], ["hi", "हिं"], ["ta", "தமி"], ["te", "తెలు"]];
+const LANGS = [["en", "English"], ["hi", "हिन्दी"], ["ta", "தமிழ்"], ["te", "తెలుగు"]];
+const story = new URLSearchParams(location.search).has("story");
+const replay = document.documentElement.hasAttribute("data-replay");
+const systemAlerts = !story && !replay;
 const POLL_MS = 10000;
-const KEY = "ts-crew:";
+const KEY = story ? "ts-crew-story:" : "ts-crew:";
 const store = {
   get(k) { try { return localStorage.getItem(KEY + k); } catch { return null; } },
   set(k, v) { try { v == null ? localStorage.removeItem(KEY + k) : localStorage.setItem(KEY + k, v); } catch { /* storage blocked */ } },
 };
 
-const S = { content: null, staff: [], me: null, lang: "en", allDesks: false, jobs: [], rows: new Map(), seen: null, offline: false, bannerTimer: 0 };
+const S = { content: null, staff: [], me: null, tripId: null, synced: null, lang: "en", allDesks: false, jobs: [], rows: new Map(), seen: null, offline: false, bannerTimer: 0 };
 const app = document.getElementById("app");
 const bannerEl = document.getElementById("banner");
 
@@ -24,11 +28,14 @@ const T = (key, vars) => {
   return s;
 };
 const card = (id) => id && S.content.cards.find((c) => c.id === id);
-const what = (job) => (card(job.card_id) ? say(card(job.card_id).label) : job.urgent ? S.content.strings.urgent_button && say(S.content.strings.urgent_button) : T("no_card"));
+const what = (job) => (card(job.card_id) ? say(card(job.card_id).label) : job.urgent ? say(S.content.strings.urgent_button) : T("no_card"));
 const whatEn = (job) => (card(job.card_id) ? card(job.card_id).label.en : "");
 const deskName = (id) => (DESKS[id] && DESKS[id][S.lang]) || S.content.desks[id] || id;
 const again = (j) => j.reopened > 0 && (j.status === "open" || j.status === "accepted");
 const live = (j) => j.status !== "closed";
+const onShift = j => j.trip_id === S.me.trip_id;
+const forMe = j => j.urgent || (j.assigned_to ? j.assigned_to === S.me.id : j.desk === S.me.desk);
+const inQueue = j => onShift(j) && live(j) && (S.allDesks || forMe(j));
 
 // ---- ordering: urgent, reopened, overdue, most people, longest wait; finished jobs last
 export function rank(j) {
@@ -41,10 +48,7 @@ const cmp = (a, b) => {
 };
 
 function mine() {
-  return S.jobs.filter((j) => j.trip_id === S.me.trip_id && live(j) && (S.allDesks || j.desk === S.me.desk || j.urgent)).sort((a, b) => {
-    if (S.allDesks && (a.desk === S.me.desk) !== (b.desk === S.me.desk) && a.status !== "fixed" && b.status !== "fixed") return a.desk === S.me.desk ? -1 : 1;
-    return cmp(a, b);
-  });
+  return S.jobs.filter(inQueue).sort(cmp);
 }
 
 // ---- time left
@@ -62,66 +66,53 @@ function langButtons() {
 }
 
 function setLang(code) {
+  if (S.lang === code) return;
   S.lang = code;
   store.set("lang", code);
   document.documentElement.lang = code;
   render();
 }
 
-// ---- picker
-function renderPicker() {
-  const people = S.staff.filter((p) => p.trip_id);
-  app.replaceChildren(h("section", { class: "pick" },
-    langButtons(),
-    h("h1", { text: T("pick_title") }), h("p", { class: "hint", text: T("pick_hint") }),
-    h("div", { class: "who-list" }, people.map((p) => {
-      const trip = S.content.trips[p.trip_id];
-      return h("button", { class: "who-btn", type: "button", "data-staff": p.id, onclick: () => choose(p) },
-        h("b", { text: p.name }), h("span", { text: p.role === deskName(p.desk) ? p.role : [p.role, deskName(p.desk)].join(" · ") }), h("span", { text: trip ? `${trip.name}, ${trip.date}` : p.trip_id }));
-    }))));
-}
-
+// The story loads a technician through its own URL. Switching shifts must
+// also clear an explicit staff parameter or reload would undo the change.
 function choose(p) {
   S.me = p;
-  store.set("staff", p.id);
-  S.seen = null;                  // a new person gets a fresh baseline, so old jobs do not all alert
+  if (p) S.tripId = p.trip_id;
+  store.set("staff", p?.id);
+  const url = new URL(location.href);
+  if (url.searchParams.has("staff")) {
+    url.searchParams.delete("staff");
+    history.replaceState(history.state, "", url);
+  }
+  S.seen = null;
+  S.jobs = [];
+  S.synced = null;
+  S.offline = false;
   render();
-  poll(true);
+  window.scrollTo(0, 0);
+  poll();
 }
 
 // ---- alerts button and note
 function alertsBlock() {
-  if (!canNotify()) return null;
+  if (!systemAlerts || !canNotify()) return null;
   const p = permission();
   if (p === "granted") return h("p", { class: "alert-note" }, icon("bell"), T("alerts_on"));
-  if (p === "denied") return h("p", { class: "alert-note", text: T("alerts_blocked") });
+  if (p === "denied") return h("p", { class: "alert-note", text: T("blocked"), title: T("alerts_blocked") });
   return h("button", { class: "alerts", id: "alerts", type: "button", onclick: async () => { await askPermission(); render(); } }, icon("bell"), T("alerts_btn"));
 }
 
-// ---- main screen
-function renderMain() {
-  const trip = S.content.trips[S.me.trip_id];
-  S.rows.clear();
-  app.replaceChildren(
-    h("header", { class: "top" },
-      h("div", { class: "who" },
-        h("div", {}, h("h1", { text: S.me.name }), h("p", { class: "sub", text: `${S.me.role}, ${deskName(S.me.desk)}` }), h("p", { class: "sub", text: trip ? `${trip.name}, ${trip.date}` : "" })),
-        h("button", { class: "link", id: "change", type: "button", text: T("change"), onclick: () => { S.me = null; store.set("staff", null); render(); } })),
-      langButtons(),
-      h("div", { class: "bar" },
-        h("div", { class: "seg", role: "group" },
-          h("button", { type: "button", id: "seg-mine", "aria-pressed": String(!S.allDesks), text: T("my_desk"), onclick: () => setDesks(false) }),
-          h("button", { type: "button", id: "seg-all", "aria-pressed": String(S.allDesks), text: T("all_desks"), onclick: () => setDesks(true) })),
-        alertsBlock()),
-      h("p", { class: "net", id: "net", hidden: !S.offline, text: T("offline") })),
-    h("div", { class: "list", id: "list" }));
-  paintList(false);
+const view = shiftView({ state: S, T, deskName, choose, change: () => choose(null), setDesks, refresh: () => poll(), story });
+
+function setDesks(all) {
+  S.allDesks = all;
+  if (S.synced) changes(S.jobs); // switching filters should not announce old jobs
+  store.set("desks", all ? "all" : "mine");
+  render();
 }
 
-function setDesks(all) { S.allDesks = all; store.set("desks", all ? "all" : "mine"); render(); }
-
 // ---- a job card; built once, then patched
-function makeRow(job, fresh) {
+function makeRow(job) {
   const r = { id: job.id, sig: "" };
   r.mark = h("div", { class: "marks" });
   r.disc = h("div", { class: "disc" });
@@ -132,20 +123,35 @@ function makeRow(job, fresh) {
   r.state = h("span", { class: "fact st", tabindex: "0" });
   r.said = h("div", { class: "said" });
   r.wait = h("p", { class: "waiting" });
+  r.owner = h("p", { class: "owner" });
+  r.error = h("p", { class: "error", role: "alert", hidden: true });
   r.accept = h("button", { class: "pill", type: "button", onclick: (e) => act(r, "accepted", e.currentTarget) });
   r.fixed = h("button", { class: "pill ghost", type: "button", onclick: (e) => act(r, "fixed", e.currentTarget) });
   r.btns = h("div", { class: "btns" }, r.accept, r.fixed);
-  r.el = h("article", { class: "job" + (fresh ? " fresh" : ""), "data-job": String(job.id) },
+  r.el = h("article", { class: "job", "data-job": String(job.id) },
     r.mark, h("div", { class: "head" }, r.disc, h("div", { class: "hd" }, r.coach, r.what), r.timer),
-    h("div", { class: "facts" }, r.people, r.state), r.said, r.wait, r.btns);
+    h("div", { class: "facts" }, r.people, r.state), r.owner, r.said, r.wait, r.error, r.btns);
   return r;
 }
 
 async function act(r, status, btn) {
+  if (r.pending) return;
+  r.pending = true;
+  r.error.hidden = true;
+  hideBanner();
   btn.setAttribute("aria-busy", "true");
-  try { await api(`/api/jobs/${r.id}/status`, { status }); } catch { /* the next poll shows the truth */ }
-  btn.removeAttribute("aria-busy");
-  poll(true);
+  r.accept.disabled = r.fixed.disabled = true;
+  try {
+    await api(`/api/jobs/${r.id}/status`, { status });
+  } catch {
+    r.error.textContent = T("failed");
+    r.error.hidden = false;
+  } finally {
+    await poll();
+    r.pending = false;
+    r.accept.disabled = r.fixed.disabled = false;
+    btn.removeAttribute("aria-busy");
+  }
 }
 
 const setText = (el, s) => { if (el.textContent !== s) el.textContent = s; };
@@ -153,7 +159,7 @@ const tip = (el, text) => el.setAttribute("data-tip", text);
 
 function patchRow(r, job) {
   const left = timeLeft(job);
-  const sig = JSON.stringify([job.status, job.people, job.urgent, job.reopened, job.reports.length, job.yes, job.no, left && left.text, S.lang, job.desk]);
+  const sig = JSON.stringify([job.status, job.people, job.urgent, job.reopened, job.reports.length, job.yes, job.no, left && left.text, S.lang, job.desk, job.assigned_to, job.escalated]);
   if (sig === r.sig) return;
   r.sig = sig;
   const el = r.el;
@@ -165,10 +171,14 @@ function patchRow(r, job) {
   const marks = [];
   if (isAgain) marks.push(h("span", { class: "mark" }, icon("again"), T("still_broken")));
   if (job.urgent && job.status !== "fixed") marks.push(h("span", { class: "mark ur", "data-tip": T("tip_urgent"), tabindex: "0" }, icon("alert"), T("urgent")));
+  if (job.escalated) marks.push(h("span", { class: "mark", text: T("escalated") }));
+  const owner = S.staff.find(p => p.id === job.assigned_to);
+  r.owner.hidden = !owner;
+  setText(r.owner, owner ? T("assigned", { name: owner.name }) : "");
   r.mark.replaceChildren(...marks);
   r.mark.hidden = !marks.length;
   r.disc.replaceChildren(jobIcon(job));
-  setText(r.coach, T("coach", { unit: job.unit }).toUpperCase());
+  setText(r.coach, S.content.trips[job.trip_id].mode === "rail" ? T("coach", { unit: job.unit }) : job.unit);
   setText(r.what, what(job));
   r.timer.replaceChildren();
   r.timer.hidden = !left;
@@ -185,8 +195,11 @@ function patchRow(r, job) {
   r.wait.hidden = job.status !== "fixed";
   setText(r.wait, job.status === "fixed" ? T("waiting", { yes: job.yes, no: job.no }) : "");
   setText(r.accept, T("accept"));
-  setText(r.fixed, T("fixed"));
+  setText(r.fixed, T("mark_fixed"));
   r.accept.hidden = job.status !== "open";
+  // The first repair starts with acceptance. If it failed, the same crew may
+  // confirm another attempt without sending the job back through dispatch.
+  r.fixed.hidden = job.status === "open" && !isAgain;
   r.btns.hidden = job.status === "fixed";
   r.fixed.classList.toggle("ghost", job.status === "open");
 }
@@ -209,32 +222,46 @@ function paintSaid(r, job) {
   r.said.hidden = !kids.length;
 }
 
-function paintList(animateNew) {
+function paintList() {
   const list = document.getElementById("list");
-  if (!list) return;
+  if (!list || !S.me) return;
+  const sync = document.getElementById("sync");
+  sync.textContent = S.synced ? S.synced.toLocaleTimeString(S.lang + "-IN", { hour: "2-digit", minute: "2-digit", hour12: false }) : "";
   const jobs = mine();
   const ids = new Set(jobs.map((j) => j.id));
   for (const [id, r] of S.rows) if (!ids.has(id)) { r.el.remove(); S.rows.delete(id); }
   let prev = null;
   for (const job of jobs) {
     let r = S.rows.get(job.id);
-    if (!r) { r = makeRow(job, animateNew && S.seen && !S.seen.has(job.id)); S.rows.set(job.id, r); }
+    if (!r) { r = makeRow(job); S.rows.set(job.id, r); }
     patchRow(r, job);
     const want = prev ? prev.el.nextElementSibling : list.firstElementChild;
     if (want !== r.el) list.insertBefore(r.el, want);
     prev = r;
   }
-  let empty = document.getElementById("empty");
-  if (!jobs.length && !empty) list.append(h("p", { class: "empty", id: "empty", text: T("no_jobs") }));
-  else if (jobs.length && empty) empty.remove();
-  else if (empty) setText(empty, T("no_jobs"));
+  const empty = document.getElementById("empty");
+  if (jobs.length) { empty?.remove(); return; }
+  const otherJobs = S.jobs.some(j => onShift(j) && live(j));
+  const finished = story && S.jobs.some(j => onShift(j) && j.status === "closed" && forMe(j));
+  const kind = S.synced ? (otherJobs ? "other" : finished ? "finished" : "empty") : (S.offline ? "offline" : "loading");
+  if (empty?.dataset.kind === kind) return;
+  const placeholder = S.synced ? view.empty(kind)
+    : h("p", { id: "empty", class: "empty", text: S.offline ? T("unavailable") : T("loading") });
+  placeholder.dataset.kind = kind;
+  empty?.remove();
+  list.append(placeholder);
 }
 
 function render() {
   document.documentElement.lang = S.lang;
-  document.title = "TravelSathi Crew";
+  document.documentElement.classList.toggle("story", story);
+  document.getElementById("languages").replaceChildren(langButtons());
+  document.getElementById("mode").textContent = T("crew") + " · " + T(replay ? "replay" : "simulation");
+  if (story) document.getElementById("brand").removeAttribute("href");
   hideBanner();
-  if (!S.me) renderPicker(); else renderMain();
+  S.rows.clear();
+  app.replaceChildren(S.me ? view.queue(alertsBlock()) : view.picker());
+  if (S.me) paintList();
 }
 
 // ---- banner
@@ -250,13 +277,13 @@ function hideBanner() { bannerEl.hidden = true; clearTimeout(S.bannerTimer); }
 // ---- what is new since the last poll
 function changes(jobs) {
   const out = [];
-  const trip = jobs.filter((j) => j.trip_id === S.me.trip_id && live(j));
+  const trip = jobs.filter(inQueue).sort(cmp);
   if (S.seen) {
     for (const j of trip) {
       const old = S.seen.get(j.id);
-      if (!old) out.push({ kind: j.urgent ? "urgent" : "new", job: j });
-      else if (j.reopened > old.reopened) out.push({ kind: "again", job: j });
-      else if (j.urgent && (!old.urgent || j.reports.length > old.reports)) out.push({ kind: "urgent", job: j });
+      if (!old && j.status !== "fixed") out.push({ kind: j.urgent ? "urgent" : "new", job: j });
+      else if (old && j.reopened > old.reopened) out.push({ kind: "again", job: j });
+      else if (old && j.urgent && (!old.urgent || j.reports.length > old.reports)) out.push({ kind: "urgent", job: j });
     }
   }
   S.seen = new Map(trip.map((j) => [j.id, { reopened: j.reopened, urgent: j.urgent, reports: j.reports.length }]));
@@ -264,11 +291,15 @@ function changes(jobs) {
 }
 
 async function announce(list) {
-  if (!list.length) return;
-  const lines = list.map(({ kind, job }) => ({ kind, job, text: T(kind === "new" ? "ban_new" : kind === "again" ? "ban_again" : "ban_urgent", { unit: job.unit, what: what(job) }) }));
+  const lines = list.map(({ kind, job }) => {
+    const rail = S.content.trips[job.trip_id].mode === "rail";
+    const key = !rail ? "flight_alert" : kind === "new" ? "ban_new" : kind === "again" ? "ban_again" : "ban_urgent";
+    return { kind, job, text: T(key, { unit: job.unit, what: what(job) }) };
+  });
   const first = lines[0];
   const extra = lines.length > 1 ? ` (+${lines.length - 1})` : "";
   showBanner(first.text + extra, lines.some((l) => l.kind !== "new"));
+  if (!systemAlerts) return;
   buzz();
   beep();
   for (const l of lines.slice(0, 3)) {
@@ -277,30 +308,33 @@ async function announce(list) {
 }
 
 // ---- polling: one setTimeout chain, also while the tab is hidden
-let busy = false;
+let request = 0;
 let timer = 0;
-async function poll(now) {
-  if (busy) return;
-  busy = true;
+async function poll() {
+  const id = ++request;
   clearTimeout(timer);
+  if (!S.me) return;
+  const refresh = document.getElementById("refresh");
+  refresh.setAttribute("aria-busy", "true");
   try {
-    if (S.me) {
-      let jobs = null;
-      try { jobs = (await api("/api/jobs")).jobs; } catch { /* keep the last list */ }
-      const was = S.offline;
-      S.offline = !jobs;
-      if (jobs) {
-        const ch = S.me ? changes(jobs) : [];
-        S.jobs = jobs;
-        paintList(true);
-        await announce(ch);
-      }
-      const net = document.getElementById("net");
-      if (net && was !== S.offline) net.hidden = !S.offline;
-    }
+    let jobs = null;
+    try { jobs = (await api("/api/jobs")).jobs; } catch { /* retain the last successful snapshot */ }
+    if (id !== request) return;
+    S.offline = !jobs;
+    document.getElementById("net").hidden = !S.offline || !S.synced;
+    if (!jobs) { paintList(); return; }
+    const closed = jobs.find(j => onShift(j) && !live(j) && S.rows.has(j.id));
+    const previous = S.seen;
+    const ch = changes(jobs);
+    S.jobs = jobs;
+    S.synced = new Date();
+    paintList();
+    for (const { job } of ch) if (!previous?.has(job.id)) S.rows.get(job.id)?.el.classList.add("fresh");
+    if (ch.length) void announce(ch);
+    else if (closed) showBanner(closed.unit + " · " + T("resolved"), false);
   } finally {
-    busy = false;
-    timer = setTimeout(poll, POLL_MS);
+    refresh.removeAttribute("aria-busy");
+    if (id === request) timer = setTimeout(poll, POLL_MS);
   }
 }
 
@@ -317,17 +351,21 @@ function setupTips() {
 }
 
 async function start() {
-  setupUnlock();
+  if (systemAlerts) setupUnlock();
   setupTips();
-  registerWorker();
+  if (systemAlerts) registerWorker();
   [S.content, { staff: S.staff }] = await Promise.all([api("/api/content"), api("/api/staff")]);
-  const saved = store.get("lang");
+  const saved = story ? "en" : store.get("lang");
   S.lang = ["en", "hi", "ta", "te"].includes(saved) ? saved : "en";
-  S.allDesks = store.get("desks") === "all";
+  S.allDesks = !story && store.get("desks") === "all";
   const wanted = new URLSearchParams(location.search).get("staff") || store.get("staff");
   S.me = S.staff.find((p) => p.id === wanted && p.trip_id) || null;
+  S.tripId = S.me?.trip_id;
   render();
-  document.addEventListener("visibilitychange", () => { if (!document.hidden) poll(true); });
-  await poll(true);
+  document.addEventListener("visibilitychange", () => { if (!document.hidden) poll(); });
+  await poll();
 }
-start();
+start().catch(() => {
+  app.replaceChildren(h("section", { class: "empty" }, h("p", { role: "alert", text: T("unavailable") }),
+    h("button", { class: "see-all", type: "button", onclick: () => location.reload(), text: T("refresh") })));
+});

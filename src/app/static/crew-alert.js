@@ -23,7 +23,8 @@ export async function askPermission() {
 export async function notify(title, body, tag) {
   if (permission() !== "granted") return false;
   try {
-    const reg = registration || (await navigator.serviceWorker.ready);
+    if (!registration) return false;
+    const reg = await navigator.serviceWorker.ready;
     await reg.showNotification(title, { body, tag, renotify: true, icon: "/static/icon.svg", vibrate: [200, 100, 200] });
     return true;
   } catch { return false; }
