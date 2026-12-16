@@ -67,36 +67,52 @@ export function line() {
 }
 
 // A Try again button right after the one that was tapped, where the passenger is looking.
-export function offerRetry(btn, again) {
+// spot: a place of its own for the message, for buttons in a grid (the picture buttons).
+export function offerRetry(btn, again, spot) {
+  const again2 = h("button", { class: "btn ghost retry", type: "button", text: tr("retry"), onclick: (e) => again(e.currentTarget) });
+  if (spot) { spot.replaceChildren(again2); return; }
   btn.parentNode.querySelector(".retry")?.remove();
   btn.hidden = btn.classList.contains("me-too");      // one tap target for one problem
-  btn.after(h("button", { class: "btn ghost retry", type: "button", text: tr("retry"), onclick: (e) => again(e.currentTarget) }));
+  btn.after(again2);
 }
 
 // Send one report from a button; its job screen opens when the server has it.
-export function send(report, btn) {
+// opts.spot: where Try again and errors go. opts.hold: the shortest time (ms) the tapped button shows before the screen changes.
+export function send(report, btn, opts = {}) {
   if (nav.sending) return;
   nav.sending = true;
   const t = nav.count;
   const here = () => t === nav.count;
-  const box = btn.parentNode;
+  const { spot, hold = 0 } = opts;
+  const box = spot || btn.parentNode;
+  const tapped = Date.now();
   setBusy(btn, true);
   box.querySelector(".err")?.remove();
   const item = outbox.submit(report);
   const stop = () => { nav.sending = false; setBusy(btn, false); };
+  const open = (res) => show({ name: "job", id: res.job_id, item, people: res.people, fresh: true });
   watch.set(item.client_id, {
-    sent: (res) => here() && (show({ name: "job", id: res.job_id, item, people: res.people, fresh: true }), true),
+    sent: (res) => {
+      if (!here()) return false;
+      const wait = hold - (Date.now() - tapped);
+      if (wait <= 0) { open(res); return true; }
+      setTimeout(() => (here() ? open(res) : flash(saved(res.people))), wait);
+      return true;
+    },
     queued: () => {
       if (!here()) return;
       stop();
-      if (!btn.classList.contains("retry")) offerRetry(btn, (b) => send(item, b));
+      if (!btn.classList.contains("retry")) offerRetry(btn, (b) => send(item, b, spot ? { spot } : {}), spot);
     },
     dropped: () => {
       if (!here()) return false;
       stop();
+      btn.classList.remove("picked");
+      for (const el of spot?.parentNode?.querySelectorAll(".picked") || []) el.classList.remove("picked");
       box.querySelector(".retry")?.remove();
       box.querySelector(".me-too")?.removeAttribute("hidden");
-      (btn.isConnected ? btn : box.lastElementChild).after(h("p", { class: "err", role: "alert", text: tr("failed") }));
+      const err = h("p", { class: "err", role: "alert", text: tr("failed") });
+      if (spot) spot.replaceChildren(err); else (btn.isConnected ? btn : box.lastElementChild).after(err);
       return true;
     },
   });

@@ -1,26 +1,31 @@
-// Home: what needs an answer, what is open in this coach, and the box for something new.
+// Home: what needs an answer, what is already reported in this coach (with Me too), the picture buttons, then the box
+// for writing, then this phone's other reports. Every own report shows the four-step strip.
 import { api, h } from "./api.js";
-import { $, app, boardNames, cardOf, intent, isRail, issue, people, say, setBusy, stateWords, tr } from "./core.js";
-import { nameboard } from "./board.js";
-import { lamp, signal } from "./signal.js";
+import { $, app, cardOf, intent, isRail, issue, people, say, setBusy, stateWords, tr } from "./core.js";
+import { cardIcon, disc, icon, PICTURES } from "./icons.js";
+import { steps, statusIcon } from "./steps.js";
 import { keepPlace, nav, show } from "./nav.js";
 import { offerRetry, outbox, send } from "./sending.js";
+import { goUrgent } from "./urgent.js";
 import * as coach from "./coach.js";
 import * as updates from "./updates.js";
 
 const WAIT_MS = 1200;        // how long the first paint waits for the lists, so the page does not jump
+const HOLD_MS = 450;         // a tapped picture shows its tick at least this long before the job screen
 const openJob = (id) => show({ name: "job", id });
 
 export function home(screen) {
   const asks = h("section", { class: "asks", hidden: true });
-  const near = h("section", { class: "near", hidden: true }, h("h1", { text: tr(isRail() ? "coach_now" : "flight_now", { unit: app.unit }) }));
+  const near = h("section", { class: "near", hidden: true }, h("h2", { class: "label", text: tr(isRail() ? "coach_now" : "flight_now", { unit: app.unit }) }));
   const wait = h("p", { class: "soft", text: "…" });
-  const form = compose();
+  const pics = pictures();
+  const form = h("div", { class: "fresh" }, pics, compose());
   const rest = h("section", { class: "others", hidden: true });
   screen.append(wait, asks, near, form, rest);
   const rows = new Map();
   const t = nav.count;
   let shown = false;
+  let late = false;
 
   const paint = () => {
     if (t !== nav.count || !shown) return;
@@ -31,14 +36,14 @@ export function home(screen) {
     const open = mine.filter(updates.needsAnswer);
     list(asks, open, true);
     list(rest, mine.filter((j) => !open.includes(j) && !rows.has(j.job_id)), false);
-    form.querySelector("label").textContent = tr(rows.size ? "something_new" : "tell_us");
+    if (!late) pics.querySelector("h1").textContent = tr(rows.size ? "something_new" : "tell_us");
   };
   const first = () => {
     if (shown || t !== nav.count) return;
     shown = true;
     wait.remove();
     form.hidden = false;
-    if (!coach.jobs()) form.after(asks, near);                 // the lists are late: they go below, so the box stays put
+    if (!coach.jobs()) { late = true; form.after(asks, near); }  // the lists are late: they go below, so the box stays put
     paint();
   };
   const update = () => keepPlace(paint);
@@ -67,41 +72,110 @@ function paintNear(near, rows, typing) {
   else if (rows.size && clear) clear.remove();
 }
 
-// One open problem: nameboard, signal with words, and "Me too" unless this phone has reported it.
-function problem(job) {
-  const id = `nb-${job.job_id}`;
-  const board = nameboard({ unit: app.unit, names: boardNames(job) });
-  board.id = id;
-  const light = signal();
+// A status with its icon and words; the colour comes from data-s. Its tooltip says what the state means.
+function status() {
+  const ic = h("span", { class: "si" });
   const words = h("span", { class: "state-words" });
-  const count = h("span", { class: "count" });
-  const facts = h("div", { class: "facts" }, light.el, h("div", {}, words, count));
-  const open = h("button", { class: "open-job", type: "button", "aria-describedby": id, onclick: () => openJob(job.job_id) });
-  const btn = h("button", { class: "btn me-too", type: "button", text: tr("me_too"), "aria-describedby": id,
-    onclick: (e) => send(intent("", job.card_id, false), e.currentTarget) });
-  const el = h("article", { class: "problem" }, board, facts, btn);
-  const waiting = outbox.items().find((x) => x.text === "" && x.card_id === job.card_id && x.unit === app.unit && x.trip_id === app.tripId);
-  if (waiting) offerRetry(btn, (b) => send(waiting, b));
-  return { el, paint(now) {
-    const mine = updates.get(now.job_id);
-    const j = mine || now;
-    light.set(j.status);
-    if (words.textContent !== stateWords(j)) words.textContent = stateWords(j);
-    if (count.textContent !== people(j.people)) count.textContent = people(j.people);
-    if (mine && !open.isConnected) { facts.replaceWith(open); open.append(facts); btn.remove(); el.querySelector(".retry")?.remove(); }
+  const el = h("span", { class: "stat", tabindex: "0" }, ic, words);
+  return { el, set(j) {
+    const s = j.status === "open" && j.reopened ? "reopened" : j.status;
+    if (el.dataset.s === s && words.textContent === stateWords(j)) return;
+    el.dataset.s = s;
+    ic.replaceChildren(icon(statusIcon(j)));
+    words.textContent = stateWords(j);
+    el.dataset.tip = s === "reopened" ? tr("st_reopened") : tr(`tip_${{ open: "sent", accepted: "coming", fixed: "fixed", closed: "done" }[s]}`);
   } };
 }
 
-// Compact rows for this phone's own reports: lamp, state or question, and which problem it is.
+const counter = () => h("span", { class: "count", tabindex: "0", "data-tip": tr("tip_people") });
+
+// One open problem in this coach: its picture and name, state and count, and "Me too" unless this phone has reported it.
+function problem(job) {
+  const id = `nb-${job.job_id}`;
+  const stat = status();
+  const count = counter();
+  const info = h("div", { class: "info" }, h("h3", { class: "issue", id, text: issue(job) }), h("div", { class: "facts" }, stat.el, count));
+  const open = h("button", { class: "open-job", type: "button", "aria-describedby": id, onclick: () => openJob(job.job_id) });
+  const btn = h("button", { class: "btn me-too", type: "button", "aria-describedby": id, "data-tip": tr("tip_me_too"),
+    onclick: (e) => send(intent("", job.card_id, false), e.currentTarget) }, icon("check"), h("span", { text: tr("me_too") }));
+  const el = h("article", { class: "problem" }, disc(cardIcon(job.card_id)), info, btn);
+  const waiting = outbox.items().find((x) => x.text === "" && x.card_id === job.card_id && x.unit === app.unit && x.trip_id === app.tripId);
+  if (waiting) offerRetry(btn, (b) => send(waiting, b));
+  let strip = null;                                            // this phone's own report also shows its four steps
+  return { el, paint(now) {
+    const mine = updates.get(now.job_id);
+    const j = mine || now;
+    stat.set(j);
+    if (mine && !strip) { strip = steps(true); el.append(strip.el); }
+    if (strip) { strip.set(j); strip.el.hidden = updates.needsAnswer(j); }   // the question above already shows it
+    const n = people(j.people);
+    if (count.textContent !== n) count.replaceChildren(icon("people"), n);
+    if (mine && !open.isConnected) {
+      info.replaceWith(open);
+      open.append(info, icon("chev", "ic chev"));
+      btn.remove();
+      el.querySelector(".retry")?.remove();
+    }
+  } };
+}
+
+// This phone's own reports: picture, question or state, the strip, and on a fixed job the two answers right here.
 function list(box, jobs, asking) {
   box.hidden = !jobs.length;
-  const sig = JSON.stringify(jobs.map((j) => [j.job_id, j.status, j.reopened]));
+  const sig = JSON.stringify([app.lang, jobs.map((j) => [j.job_id, j.status, j.reopened, updates.myAnswer(j)])]);
   if (box.dataset.sig === sig) return;
   box.dataset.sig = sig;
-  box.replaceChildren(h("h2", { text: tr("your_reports") }), ...jobs.map((j) =>
-    h("button", { class: "mine", type: "button", onclick: () => openJob(j.job_id) },
-      h("span", { class: "dot" }, lamp(j.status)),
-      h("span", {}, h("b", { text: asking ? tr("is_it_fixed") : stateWords(j) }), h("span", { text: `${j.unit}, ${issue(j)}` })))));
+  box.replaceChildren(h("h2", { class: "label", text: tr("your_reports") }), ...jobs.map((j) => {
+    const strip = steps(true);
+    strip.set(j);
+    const where = `${isRail(j.trip_id) ? tr("coach") + " " : ""}${j.unit}, ${issue(j)}`;
+    return h("article", { class: asking ? "report asking" : "report" },
+      h("button", { class: "mine", type: "button", onclick: () => openJob(j.job_id) },
+        disc(cardIcon(j.card_id, j.urgent)),
+        h("span", { class: "txt" }, h("b", { text: asking ? tr("is_it_fixed") : stateWords(j) }), h("span", { class: "sub", text: where })),
+        icon("chev", "ic chev")),
+      strip.el,
+      asking && h("div", { class: "two thumbs" },
+        h("button", { class: "btn thumb yes", type: "button", "data-fixed": "true", onclick: () => updates.answer(j.job_id, true) },
+          icon("up"), h("span", { text: tr("yes_fixed") })),
+        h("button", { class: "btn thumb no", type: "button", "data-fixed": "false", onclick: () => updates.answer(j.job_id, false) },
+          icon("down"), h("span", { text: tr("still_broken") }))));
+  }));
+}
+
+// Six pictures and "Something else". A picture sends its card with no text; the safety picture takes the urgent path.
+function pictures() {
+  const mode = isRail() ? "rail" : "air";
+  const spot = h("div", { class: "pics-msg", "aria-live": "polite" });
+  const shown = PICTURES.map((p) => [p, p[mode] && cardOf(p[mode])]).filter(([, card]) => card);
+  const tap = (card) => (e) => {
+    const btn = e.currentTarget;
+    if (card.urgent) { goUrgent(intent(app.draft.text.trim() || say(card.label), card.id, true)); return; }
+    if (nav.sending) return;
+    btn.classList.add("picked");
+    send(intent("", card.id, false), btn, { spot, hold: HOLD_MS });
+  };
+  const pic = ([p, card]) => h("button", { class: card.urgent ? "pic urgent" : "pic", type: "button", "data-card": card.id,
+    "data-tip": say(card.label), "aria-label": `${tr(`pic_${p.key}`)}: ${say(card.label)}`, onclick: tap(card) },
+    h("span", { class: "disc", "aria-hidden": "true" }, icon(p.icon)),
+    h("span", { class: "tick", "aria-hidden": "true" }, icon("check")),
+    h("b", { text: tr(`pic_${p.key}`) }));
+  const other = h("button", { class: "btn ghost else", type: "button", "data-tip": tr("tip_more"), onclick: () => show({ name: "cards" }) },
+    icon("more", "ic dots"), h("span", { text: tr("something_else") }), icon("chev", "ic chev"));
+  return h("section", { class: "pictures" }, h("h1", { text: tr("tell_us") }), h("div", { class: "pics" }, shown.map(pic)), other, spot);
+}
+
+// Every card of this trip's mode as a picture row, for "Something else".
+export function cards(screen) {
+  const mode = isRail() ? "rail" : "air";
+  const spot = h("div", { class: "pics-msg", "aria-live": "polite" });
+  const row = (c) => h("button", { class: c.urgent ? "btn ghost left card-row urgent" : "btn ghost left card-row", type: "button",
+    onclick: (e) => (c.urgent ? goUrgent(intent(app.draft.text.trim() || say(c.label), c.id, true))
+      : send(intent("", c.id, false), e.currentTarget, { spot })) },
+    disc(cardIcon(c.id), "disc sm"), h("span", { text: say(c.label) }), c.urgent && icon("danger", "ic warn"));
+  screen.append(h("h1", { text: tr("something_else") }),
+    h("div", { class: "more cards" }, app.C.cards.filter((c) => c.mode === mode).map(row)), spot,
+    h("button", { class: "btn quiet", type: "button", text: tr("or_write"), onclick: () => { history.back(); } }));
 }
 
 function compose() {
@@ -110,9 +184,12 @@ function compose() {
   box.value = app.draft.text;
   const mode = isRail() ? "rail" : "air";
   const samples = app.C.cards.filter((c) => c.mode === mode && app.C.strings["sample_" + c.id]);
-  const go = h("button", { class: "btn", type: "button", text: tr("send"), onclick: (e) => suggest(e.currentTarget, box) });
+  const go = h("button", { class: "btn", type: "button", onclick: (e) => suggest(e.currentTarget, box) }, h("span", { text: tr("send") }), icon("send"));
   return h("section", { class: "compose" },
-    h("h2", {}, h("label", { for: "text", text: tr("tell_us") })), box, h("div", { id: "actions" }, go),
+    h("h2", {}, h("label", { for: "text", text: tr("or_write") })), box,
+    h("p", { class: "hint" }, h("span", { class: "mic", tabindex: "0", "data-tip": tr("mic_tip") }, icon("keys"), icon("mic")),
+      h("span", { text: tr("mic_hint") })),
+    h("div", { id: "actions" }, go),
     h("div", { class: "samples" }, samples.map((c) => h("button", { class: "sample", type: "button",
       onclick: () => { box.value = app.draft.text = say(app.C.strings["sample_" + c.id]); box.focus(); } },
       h("span", { class: "tag", text: tr("sample") }), " ", h("span", { class: "lbl", text: say(c.label) })))));

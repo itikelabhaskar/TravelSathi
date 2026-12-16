@@ -4,13 +4,14 @@ import { $, app, intent, issue, params, stateWords, store, tr } from "./core.js"
 import * as nav from "./nav.js";
 import { flash, line, outbox } from "./sending.js";
 import * as updates from "./updates.js";
-import { home } from "./home.js";
+import { cards, home } from "./home.js";
 import { choose, urgentQuestion } from "./choose.js";
 import { goUrgent, urgent } from "./urgent.js";
 import { job } from "./job.js";
 import { pickTrip, rights, setTrip } from "./more.js";
+import { startTips } from "./tips.js";
 
-nav.register({ home, choose, urgentq: urgentQuestion, urgent, job, rights, trip: pickTrip });
+nav.register({ home, cards, choose, urgentq: urgentQuestion, urgent, job, rights, trip: pickTrip });
 
 function pickLang() {
   const ok = (l) => l && app.C.languages[l];
@@ -21,7 +22,7 @@ function pickLang() {
 function setLang(l) {
   app.lang = l;
   document.documentElement.lang = l;
-  $("lang").value = l;
+  for (const b of $("lang").querySelectorAll("[data-lang]")) b.setAttribute("aria-pressed", String(b.dataset.lang === l));
   store.set("lang", l);
 }
 
@@ -46,7 +47,11 @@ async function start() {
   try { app.C = await api("/api/content"); } catch { $("screen").textContent = "…"; return; }
   setLang(pickLang());
   firstTrip();
-  $("lang").addEventListener("change", (e) => { setLang(e.target.value); nav.render(); line(); });
+  $("lang").addEventListener("click", (e) => {
+    const l = e.target.closest("[data-lang]")?.dataset.lang;
+    if (l && l !== app.lang) { setLang(l); nav.render(); line(); }
+  });
+  startTips();
   $("urgent").addEventListener("click", () => goUrgent(intent(app.draft.text.trim() || tr("urgent_button"), null, true)));
   $("tripbar").addEventListener("click", () => nav.current()?.name === "trip" || nav.show({ name: "trip" }));
   updates.start();

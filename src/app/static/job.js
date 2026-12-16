@@ -1,9 +1,9 @@
-// One job as its reporter sees it: nameboard, signal, times, the question, refund steps and the record to share.
+// One job as its reporter sees it: picture and name, the four-step strip, times, the question, refund help and the record to share.
 // It is built once and patched in place, so an update never moves focus or restarts a refund question.
 import { h } from "./api.js";
-import { app, boardNames, clock, people, say, stateWords, tr } from "./core.js";
-import { nameboard } from "./board.js";
-import { signal } from "./signal.js";
+import { app, clock, isRail, issue, people, say, stateWords, tr } from "./core.js";
+import { cardIcon, disc, icon } from "./icons.js";
+import { steps } from "./steps.js";
 import { home, keepPlace, nav } from "./nav.js";
 import { rulesOf, saved } from "./sending.js";
 import { mountRule } from "./rule-card.js";
@@ -20,37 +20,49 @@ const setText = (el, s) => { if (el.textContent !== s) el.textContent = s; };
 export const times = (j) => [["first_reported", j.first_at], ["accepted_at", j.accepted_at], ["fixed_at", j.fixed_at]]
   .filter(([, at]) => at).map(([key, at]) => tr(key, { time: clock(at) }));
 
+// The job's picture, its name in the passenger's language, and where: the English name below helps when showing staff.
+function head(about, heading) {
+  const names = [...new Set([issue(about), issue(about, "en")])];
+  const where = `${isRail(about.trip_id) ? tr("coach") + " " : ""}${about.unit}`;
+  return h("div", { class: "head" }, disc(cardIcon(about.card_id, about.urgent), "disc big"),
+    h("div", {}, h(heading, { class: "issue", text: names[0] }),
+      h("p", { class: "where" }, h("b", { text: where }), names[1] ? h("span", { lang: "en", text: `, ${names[1]}` }) : null)));
+}
+
 // view: {id, item, people, fresh}. item is the report just sent, used until the first update arrives.
 export function jobPanel(host, view) {
   const known = updates.get(view.id);
   if (!known && !view.item) { host.replaceChildren(h("p", { class: "soft", text: "…" })); nav.live = () => updates.get(view.id) && jobPanel(host, view); return; }
   const about = known || view.item;
-  const light = signal(true);
+  const strip = steps();
   const words = h("p", { class: "state-words", tabindex: "-1" });
-  const count = h("p", { class: "count" });
+  const count = h("p", { class: "count", tabindex: "0", "data-tip": tr("tip_people") });
   const when = h("ul", { class: "times" });
   const ask = h("section", { class: "ask", hidden: true });
-  const note = view.fresh && h("h1", { class: "saved", text: saved(view.people) });
+  const noteText = h("span");
+  const note = view.fresh && h("h1", { class: "saved" }, h("span", { class: "ok-disc", "aria-hidden": "true" }, icon("check")), noteText);
   const done = h("p", { class: "copied", role: "status" });
-  const share = h("button", { class: "btn ghost", type: "button", text: tr("share_record"), disabled: !known, onclick: async () => {
+  const share = h("button", { class: "btn ghost", type: "button", disabled: !known, onclick: async () => {
     done.textContent = "";
     if (await shareRecord(updates.get(view.id)) === "copied") done.textContent = tr("copied");
-  } });
+  } }, icon("share"), h("span", { text: tr("share_record") }));
   const refunds = h("div", { class: "refunds" });
   host.className = "jobview";
-  host.replaceChildren(...[note, nameboard({ unit: about.unit, names: boardNames(about), big: true, heading: note ? "h2" : "h1" }),
-    h("div", { class: "facts" }, light.el, h("div", {}, words, count, when)), ask, refunds,
+  host.replaceChildren(...[note, head(about, note ? "h2" : "h1"),
+    h("section", { class: "progress" }, strip.el, h("div", { class: "now" }, words, count), when), ask, refunds,
     h("section", { class: "record" }, share, done, h("p", { class: "soft", text: tr("record_note") })),
     h("button", { class: "btn quiet", type: "button", text: tr("back"), onclick: home })].filter(Boolean));
+  if (note) setText(noteText, saved(view.people));
   mountRefunds(refunds, view.id, about.urgent);
 
   const paint = () => {
     const j = updates.get(view.id);
-    if (!j) { light.set(null); setText(words, "…"); setText(count, people(view.people)); return; }
-    if (note) { if (j.status === "open" && !j.reopened) setText(note, saved(Math.max(j.people, view.people))); else note.hidden = true; }
-    light.set(j.status);
+    if (!j) { strip.set(null); setText(words, "…"); setText(count, people(view.people)); return; }
+    if (note) { if (j.status === "open" && !j.reopened) setText(noteText, saved(Math.max(j.people, view.people))); else note.hidden = true; }
+    strip.set(j);
+    words.dataset.s = j.status === "open" && j.reopened ? "reopened" : j.status;
     setText(words, stateWords(j));
-    setText(count, people(j.people));
+    if (count.textContent !== people(j.people)) count.replaceChildren(icon("people"), people(j.people));
     if (when.textContent !== times(j).join("")) when.replaceChildren(...times(j).map((text) => h("li", { text })));
     share.disabled = false;
     paintAsk(ask, j, words);
@@ -59,7 +71,8 @@ export function jobPanel(host, view) {
   paint();
 }
 
-// The question while staff say it is fixed. The answer stays changeable; a confirmed job keeps only "Still broken".
+// The question while staff say it is fixed: thumbs up and thumbs down, with words. The answer stays changeable;
+// a confirmed job keeps only "Still broken".
 function paintAsk(box, j, words) {
   const mine = updates.myAnswer(j);
   const sig = `${j.status} ${mine}`;
@@ -68,25 +81,27 @@ function paintAsk(box, j, words) {
   box.dataset.sig = sig;
   box.hidden = j.status !== "fixed" && j.status !== "closed";
   if (box.hidden) { box.replaceChildren(); if (had) words.focus({ preventScroll: true }); return; }
-  const choice = (key, fixed, kind = "ghost") => h("button", { class: `btn ${kind}`, type: "button", "data-fixed": String(fixed), text: tr(key),
-    "aria-pressed": String(mine === fixed), onclick: () => updates.answer(j.job_id, fixed) });
+  const choice = (key, fixed, kind) => h("button", { class: `btn ${kind}`, type: "button", "data-fixed": String(fixed),
+    "aria-pressed": String(mine === fixed), onclick: () => updates.answer(j.job_id, fixed) },
+  icon(fixed ? "up" : "down"), h("span", { text: tr(key) }));
   const fixedNow = j.status === "fixed";
   box.classList.toggle("settled", !fixedNow);
   box.replaceChildren(...(fixedNow ? [h("h2", { text: tr("is_it_fixed") }),
-    h("div", { class: "two" }, choice("yes_fixed", true), choice("still_broken", false)),
+    h("div", { class: "two thumbs" }, choice("yes_fixed", true, "thumb yes"), choice("still_broken", false, "thumb no")),
     mine != null && h("p", { class: "soft", role: "status", text: tr("thanks_answer") })] : [choice("still_broken", false, "quiet")]).filter(Boolean));
   if (had) (box.querySelector(`[data-fixed="${had}"]`) || words).focus({ preventScroll: true });
 }
 
+// Refund help: each linked rule asks its missing facts, then shows the next step and the form to use.
 function mountRefunds(box, id, urgent) {
   const ids = rulesOf(id);
-  if (!ids.length && !urgent) box.append(h("p", { class: "soft", text: tr("no_rule") }));
-  for (const ruleId of ids) {
-    const rule = app.C.rules.find((r) => r.id === ruleId);
-    if (!rule) continue;
+  if (!ids.length && !urgent) { box.append(h("p", { class: "soft", text: tr("no_rule") })); return; }
+  const rules = ids.map((ruleId) => app.C.rules.find((r) => r.id === ruleId)).filter(Boolean);
+  if (rules.length) box.append(h("h2", { class: "refund-head" }, icon("rupee"), h("span", { text: tr("refund_help") })));
+  for (const rule of rules) {
     const host = h("section", { "aria-label": say(rule.title) });
     box.append(host);
     // For the AC rule the passenger has already told us the first two facts.
-    mountRule(host, { rule, content: app.C, lang: app.lang, prefill: ruleId === "R-AC" ? { ac_failed_on_my_trip: true, still_on_train: true } : {} });
+    mountRule(host, { rule, content: app.C, lang: app.lang, prefill: rule.id === "R-AC" ? { ac_failed_on_my_trip: true, still_on_train: true } : {} });
   }
 }

@@ -1,6 +1,7 @@
 // Urgent: the helpline shows first and stays; the report goes out behind it and its job follows below.
 import { h } from "./api.js";
 import { isRail, tr } from "./core.js";
+import { icon } from "./icons.js";
 import { current, nav, show } from "./nav.js";
 import { outbox, watchFor } from "./sending.js";
 import { jobPanel } from "./job.js";
@@ -14,9 +15,12 @@ function callable(text) {
   return text.split(/\b(139|112)\b/).map((part) => (/^(139|112)$/.test(part) ? h("a", { href: `tel:${part}`, text: part }) : part));
 }
 
+// The helpline first, as one big call button, then the same words with every number callable.
 export function urgent(screen, view) {
   const status = h("div", { class: "status" });
-  screen.append(h("h1", { text: tr("urgent_button") }),
+  const n = isRail() ? "139" : "112";
+  screen.append(h("h1", { class: "urgent-head" }, icon("danger"), h("span", { text: tr("urgent_button") })),
+    h("a", { class: "btn call", href: `tel:${n}` }, icon("phone"), h("span", { text: tr("call_n", { n }) })),
     h("p", { class: "urgent-block", role: "alert" }, callable(tr(isRail() ? "urgent_rail" : "urgent_air"))), status);
   view.paint = () => paint(view, status);
   if (view.started) view.paint(); else send(view);

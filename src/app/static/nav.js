@@ -1,6 +1,7 @@
 // Navigation: each screen is a history entry, so Back moves between screens. Also the bars around the screen.
 import { h } from "./api.js";
 import { $, app, isRail, tr, trip } from "./core.js";
+import { icon } from "./icons.js";
 
 const views = [];
 const screens = {};
@@ -64,17 +65,24 @@ function firstSeen(screen) {
 
 export const home = () => show({ name: "home" });
 
+// The bars around the screen: trip and coach, the danger button and the two tabs. The language buttons keep their own script.
 function bars(view) {
   const t = trip();
-  $("urgent").textContent = tr("urgent_button");
+  const rail = isRail();
+  $("urgent").replaceChildren(icon("danger"), h("span", { class: "big", text: tr("danger") }),
+    h("span", { class: "small", text: tr("call_n", { n: rail ? "139" : "112" }) }));
+  $("urgent").dataset.tip = tr("tip_danger");
   const bar = $("tripbar");
-  bar.replaceChildren(h("span", { class: "name", text: t.name }), h("span", { class: "unit", text: app.unit }),
-    h("span", { class: "chev", "aria-hidden": "true" }));
-  bar.setAttribute("aria-label", `${tr("trip")}: ${t.name}, ${tr(isRail() ? "coach" : "place")}: ${app.unit}`);
+  bar.replaceChildren(icon(rail ? "train" : "plane"), h("span", { class: "name", text: t.name }), h("span", { class: "unit", text: app.unit }),
+    icon("chev", "ic chev"));
+  bar.setAttribute("aria-label", `${tr("trip")}: ${t.name}, ${tr(rail ? "coach" : "place")}: ${app.unit}`);
+  bar.dataset.tip = tr("tip_trip");
   const rights = view.name === "rights";
   $("tabs").replaceChildren(
-    h("button", { class: "tab", type: "button", text: tr("tab_report"), "aria-current": !rights && "page", onclick: () => view.name === "home" || home() }),
-    h("button", { class: "tab", type: "button", text: tr("ask_rights"), "aria-current": rights && "page", onclick: () => rights || show({ name: "rights" }) }));
+    h("button", { class: "tab", type: "button", "aria-current": !rights && "page", onclick: () => view.name === "home" || home() },
+      icon("doc"), h("span", { text: tr("tab_report") })),
+    h("button", { class: "tab", type: "button", "aria-current": rights && "page", onclick: () => rights || show({ name: "rights" }) },
+      icon("rupee"), h("span", { text: tr("refund_help") })));
 }
 
 export function start() {

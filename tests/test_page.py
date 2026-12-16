@@ -254,7 +254,7 @@ def test_layout(browser, base, content, size, lang):
 
     check("report")
     if (width, height) == (360, 640):
-        for sel in ("#urgent", "#actions .btn"):
+        for sel in ("#urgent", ".pic"):
             box = p.locator(sel).first.bounding_box()
             assert box and box["y"] >= 0 and box["y"] + box["height"] <= height
     sample(p, content, "rail-no-cooling", lang)
@@ -704,11 +704,9 @@ def test_me_too_from_a_second_phone_is_one_job_with_two_people(browser, base, co
     report(base, text="ஏசி குளிரல", lang="ta")
     p = phone(browser, base, "hi", query=at_b3("p2"))
     near = p.locator(".near")
-    assert near.locator("h1").inner_text() == words(content, "coach_now", "hi", unit="B3")
-    board = near.locator(".nb")
-    assert board.locator(".nb-code").inner_text() == "B3"
-    assert board.locator(".issue").inner_text() == card_name(content, "rail-no-cooling", "hi")
-    assert card_name(content, "rail-no-cooling", "en") in board.inner_text()
+    assert near.locator("h2").inner_text() == words(content, "coach_now", "hi", unit="B3")
+    row = near.locator(".problem")
+    assert row.locator(".issue").inner_text() == card_name(content, "rail-no-cooling", "hi")
     assert words(content, "one_person", "hi") in near.inner_text()
     assert words(content, "st_open", "hi") in near.inner_text()         # the lamp never stands without words
     assert "ஏசி குளிரல" not in visible(p)                                # another passenger's words are never shown
@@ -717,7 +715,7 @@ def test_me_too_from_a_second_phone_is_one_job_with_two_people(browser, base, co
     jobs = call(base, "/api/jobs")["jobs"]
     assert len(jobs) == 1 and jobs[0]["people"] == 2 and jobs[0]["reports"][1]["text"] == ""
     p.locator(".tab").first.click()                                      # back home: its state, no second "Me too"
-    p.locator(".near .nb").wait_for()
+    p.locator(".near .problem").wait_for()
     assert p.locator(".me-too:visible").count() == 0
     p.locator(".near .open-job").click()
     p.wait_for_selector(".jobview")
@@ -780,7 +778,7 @@ def test_home_puts_the_question_first(browser, base, content):
     p = phone(browser, base, "en", query=at_b3("p1"))
     assert p.locator(".asks").is_hidden()
     staff_says(base, job, "fixed")
-    ask = p.locator(".asks button")
+    ask = p.locator(".asks .mine")
     ask.wait_for(**FIVE_S)
     assert words(content, "is_it_fixed") in ask.inner_text()
     assert words(content, "your_reports") in p.locator(".asks").inner_text()
@@ -891,18 +889,19 @@ def test_an_urgent_job_follows_the_same_states(browser, base, content):
     assert p.locator(".urgent-block").is_visible()
     assert p.locator(".urgent-block a[href='tel:139']").count() == 1
     other = phone(browser, base, "en", query=at_b3("p2"))
-    assert other.locator(".near .nb").count() == 0                        # never listed for the coach
+    assert other.locator(".near .problem").count() == 0                   # never listed for the coach
 
 
 @pytest.mark.parametrize("lang", LANGS)
-def test_report_box_is_in_view_below_one_open_problem(browser, base, content, lang):
+def test_pictures_are_in_view_below_one_open_problem(browser, base, content, lang):
     report(base, card="rail-dirty-toilet", rid="p9")                      # the longest common label
     p = phone(browser, base, lang, 360, 740, query=at_b3("p1"))
-    p.locator(".near .nb").wait_for()
+    p.locator(".near .problem").wait_for()
     assert p.evaluate("document.getElementById('screen').scrollTop") == 0
-    tabs = p.locator("#tabs").bounding_box()["y"]
-    assert p.locator("#text").bounding_box()["y"] + 56 <= tabs            # heading and the first line of the box
-    assert p.locator(".compose h2").inner_text() == words(content, "something_new", lang)
+    bottom = p.evaluate("document.getElementById('screen').getBoundingClientRect().bottom")
+    first = p.locator(".pic").first.bounding_box()
+    assert first["y"] + first["height"] / 2 <= bottom                    # the first row of pictures can be seen and tapped
+    assert p.locator(".pictures h1").inner_text() == words(content, "something_new", lang)
     assert p.evaluate("window.__cls") < 0.05
 
 
@@ -929,9 +928,9 @@ def test_loop_screens_fit_in_every_language(browser, base, content, lang, width)
         assert not [b for b in ("{", "}", "null", "undefined", "NaN") if b in text], (where, text[:300])
         assert p.evaluate(YELLOW) == [], where
 
-    p.locator(".asks button").wait_for()
+    p.locator(".asks .mine").wait_for()
     check("home")
-    p.locator(".asks button").click()
+    p.locator(".asks .mine").click()
     p.locator(".jobview .ask").wait_for()
     check("job, fixed")
     p.locator(".jobview .ask .btn").first.click()
@@ -1040,15 +1039,16 @@ def test_staff_nameboard_speaks_the_reporters_languages(browser, base, content):
     assert page.evaluate(YELLOW) == []
 
 
-def test_signal_does_not_animate_under_reduced_motion(browser, base, content):
+def test_status_does_not_animate_under_reduced_motion(browser, base, content):
     report(base)
+    longest = "(e) => Math.max(...getComputedStyle(e).%s.split(',').map(parseFloat))"
     for mode, still in (("reduce", True), ("no-preference", False)):
         page = browser.new_context(viewport={"width": 390, "height": 844}, reduced_motion=mode).new_page()
         page.goto(base + "/?lang=en" + at_b3("p1"))
-        lamp = page.locator(".near .signal i").first
-        lamp.wait_for()
-        longest = lamp.evaluate("(e) => Math.max(...getComputedStyle(e).transitionDuration.split(',').map(parseFloat))")
-        assert (longest == 0) is still, (mode, longest)
+        stat = page.locator(".near .stat").first
+        stat.wait_for()
+        assert (stat.evaluate(longest % "transitionDuration") == 0) is still, mode
+        assert (page.locator(".pic").first.evaluate(longest % "animationDuration") == 0) is still, mode
 
 
 SLOW_COACH = """
@@ -1062,7 +1062,7 @@ def test_late_lists_do_not_push_the_report_box(browser, base, content):
     staff_says(base, job, "fixed")
     p = phone(browser, base, "ta", 360, 740, query=at_b3("p1"), init=INIT + SLOW_COACH)
     top = p.locator("#text").bounding_box()["y"]
-    p.locator(".near .nb").wait_for()
+    p.locator(".near .problem").wait_for()
     settle(p)
     assert p.locator("#text").bounding_box()["y"] == top
     assert p.evaluate("window.__cls") < 0.05
@@ -1075,3 +1075,88 @@ def test_staff_board_does_not_jump_on_load(browser, base, content, width):
     page.wait_for_function("!document.body.classList.contains('loading')")
     page.wait_for_timeout(500)
     assert page.evaluate("window.__cls") < 0.05
+
+
+# ---- passenger pictures, Me too first, and the four-step strip ----
+
+def test_a_picture_sends_its_card_with_no_text(browser, base, content):
+    p = phone(browser, base, "ta", query=at_b3("p1"))
+    pic = p.locator(".pic[data-card='rail-no-water']")
+    assert pic.locator("b").inner_text() == words(content, "pic_water", "ta")
+    pic.click()
+    assert "picked" in pic.get_attribute("class")                        # the tick shows before the job screen
+    p.wait_for_selector(".jobview")
+    assert words(content, "sent_first", "ta") in p.locator(".saved").inner_text()
+    jobs = call(base, "/api/jobs")["jobs"]
+    assert len(jobs) == 1 and jobs[0]["card_id"] == "rail-no-water" and not jobs[0]["urgent"]
+    assert [r["text"] for r in jobs[0]["reports"]] == [""]
+    assert not p.watch.errors and not p.watch.foreign
+
+
+def test_the_safety_picture_takes_the_urgent_path(browser, base, content):
+    p = phone(browser, base, "en", query=at_b3("p1"))
+    p.locator(".pic[data-card='rail-security']").click()
+    p.wait_for_selector(".urgent-block")
+    assert p.locator("a.call[href='tel:139']").is_visible()
+    p.get_by_text(words(content, "sent_first")).wait_for()
+    job = call(base, "/api/jobs")["jobs"][0]
+    assert job["urgent"] and job["card_id"] == "rail-security"
+    assert job["reports"][0]["text"] == card_name(content, "rail-security", "en")
+
+
+def test_a_flight_shows_only_pictures_it_has_cards_for(browser, base, content):
+    p = phone(browser, base, "en", query="&trip=DA214-2026-12-17&unit=On%20board")
+    cards = [e.get_attribute("data-card") for e in p.locator(".pic").all()]
+    assert cards == ["air-cabin-hot", "air-security", "air-delay"]
+    assert "112" in p.locator("#urgent").inner_text()
+
+
+def test_something_else_lists_every_card(browser, base, content):
+    p = phone(browser, base, "en", query=at_b3("p1"))
+    p.locator(".btn.else").click()
+    rows = p.locator(".cards .card-row")
+    rows.first.wait_for()
+    assert rows.count() == len([c for c in content["cards"] if c["mode"] == "rail"])
+    rows.filter(has_text=card_name(content, "rail-power", "en")).click()
+    p.wait_for_selector(".jobview")
+    assert call(base, "/api/jobs")["jobs"][0]["card_id"] == "rail-power"
+
+
+def test_already_reported_comes_first_with_me_too(browser, base, content):
+    report(base, rid="p9")
+    p = phone(browser, base, "en", query=at_b3("p1"))
+    me = p.locator(".near .me-too")
+    me.wait_for()
+    order = p.evaluate("""() => ['.near', '.pictures', '.compose'].map((s) => document.querySelector(s).getBoundingClientRect().top)""")
+    assert order == sorted(order), order
+    box = me.bounding_box()
+    assert box["y"] + box["height"] <= p.evaluate("document.getElementById('screen').getBoundingClientRect().bottom")
+
+
+def test_the_step_strip_follows_my_report(browser, base, content):
+    job = report(base, rid="p1", lang="en")["job_id"]
+    p = phone(browser, base, "hi", query=at_b3("p1"))
+    strip = p.locator(".near .steps")                                    # my report is also the coach's open problem
+    strip.wait_for()
+
+    def at(state):
+        p.locator(f".steps[data-state='{state}']").first.wait_for(**FIVE_S)
+
+    at("open")
+    assert strip.locator(".step").all_inner_texts() == [words(content, k, "hi") for k in ("step_sent", "step_coming", "step_fixed", "step_done")]
+    assert strip.locator(".step.done").count() == 1 and strip.locator(".step[aria-current=step]").get_attribute("data-key") == "sent"
+    assert strip.locator(".step").first.get_attribute("data-tip") == words(content, "tip_sent", "hi")
+    staff_says(base, job, "accepted")
+    at("accepted")
+    assert strip.locator(".step.done").count() == 2
+    staff_says(base, job, "fixed")
+    yes = p.locator(".asks .thumb.yes")
+    yes.wait_for(**FIVE_S)                                                # the question and both answers sit on the home screen
+    assert p.locator(".asks .steps .step[aria-current=step]").get_attribute("data-key") == "fixed"
+    yes.click()
+    p.locator(".others .steps[data-state='closed']").wait_for(**FIVE_S)
+    assert p.locator(".others .steps .step.done").count() == 4
+    assert call(base, "/api/jobs")["jobs"][0]["status"] == "closed"
+    p.locator(".others .mine").click()
+    p.locator(".jobview .steps[data-state='closed'][data-lit='green']").wait_for()
+    assert not p.watch.errors

@@ -1,6 +1,7 @@
-// After writing: is someone in danger, and which problem is it?
+// After writing: is someone in danger, and which problem is it? Param 2's two best cards come back as picture cards.
 import { h } from "./api.js";
 import { app, cardOf, intent, isRail, say, tr } from "./core.js";
+import { cardIcon, disc, icon } from "./icons.js";
 import { show } from "./nav.js";
 import { send } from "./sending.js";
 import { goUrgent } from "./urgent.js";
@@ -19,13 +20,15 @@ export function urgentQuestion(screen, view) {
 export function choose(screen, view) {
   const { s } = view;
   const pick = (id) => (e) => send(intent(app.draft.text, id, false), e.currentTarget);
-  const row = (id, kind) => h("button", { class: `btn ghost left ${kind}`, type: "button", text: say(cardOf(id).label), onclick: pick(id) });
-  screen.append(h("h1", { text: tr("which_one") }), quote(s.text));
+  const row = (id, kind) => h("button", { class: `btn ghost left ${kind}`, type: "button", onclick: pick(id) },
+    disc(cardIcon(id), kind ? "disc" : "disc sm"), h("span", { text: say(cardOf(id).label) }));
+  screen.append(h("h1", { text: tr(view.all ? "which_one" : "is_it_this") }), quote(s.text));
   if (view.offline) screen.append(h("p", { class: "note", text: tr("offline_pick") }));
   if (!s.sure) screen.append(h("p", { class: "note", text: tr("not_sure") }));
   if (!view.all) {
     screen.append(h("div", { id: "actions" }, s.suggestions.map((x) => row(x.card_id, "pick")),
-      h("button", { class: "btn quiet", type: "button", text: tr("something_else"), onclick: () => show({ ...view, all: true }, true) })));
+      h("button", { class: "btn quiet", type: "button", onclick: () => show({ ...view, all: true }, true) },
+        h("span", { text: tr("something_else") }), icon("chev"))));
     return;
   }
   const mode = isRail() ? "rail" : "air";

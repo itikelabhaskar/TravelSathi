@@ -80,7 +80,8 @@ def test_shell_and_content_open_offline(browser, base, content):
     p.context.set_offline(True)
     p.reload()
     p.wait_for_selector("textarea")
-    assert p.locator("#urgent").inner_text() == s(content, "urgent_button", "ta")
+    assert s(content, "danger", "ta") in p.locator("#urgent").inner_text()
+    assert p.locator(".pic").count() == 6
     assert p.locator(".sample").count() > 0 and not p.watch.foreign
 
 
@@ -494,7 +495,7 @@ def test_an_answer_given_offline_is_sent_later(browser, base, content):
     job = report(base, rid="r1")["job_id"]
     staff_says(base, job, "fixed")
     p = phone(browser, base, "en", query=at_b3("r1"))
-    p.locator(".asks button").click()
+    p.locator(".asks .mine").click()
     yes = p.get_by_role("button", name=s(content, "yes_fixed"))
     yes.wait_for()
     p.context.set_offline(True)
@@ -515,5 +516,22 @@ def test_home_opened_offline_still_lists_the_last_known_problem(browser, base, c
     p.locator(".me-too").wait_for()
     p.context.set_offline(True)
     p.reload()
-    p.locator(".near .nb").wait_for()
+    p.locator(".near .problem").wait_for()
     assert p.locator("#text").is_visible() and p.locator(".me-too").is_visible()
+
+
+def test_a_picture_tapped_offline_is_queued_with_its_tick_then_sent(browser, base, content):
+    p = phone(browser, base, "en", query=QUERY)
+    ready(p)
+    p.context.set_offline(True)
+    pic = p.locator(".pic[data-card='rail-dirty-toilet']")
+    pic.click()
+    p.get_by_text(s(content, "unsent")).wait_for()
+    assert "picked" in pic.get_attribute("class")
+    assert p.locator(".pics-msg .retry").count() == 1                   # Try again sits under the pictures, not inside the grid
+    assert [(x["card_id"], x["text"], x["urgent"]) for x in queued(p)] == [("rail-dirty-toilet", "", False)]
+    pic.click()                                                         # a second tap does not add a second report
+    assert len(queued(p)) == 1
+    go_online(p)
+    wait_empty(p)
+    assert [r["text"] for r in stored_reports(base)] == [""]

@@ -3,25 +3,25 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<meta name="theme-color" content="#123c7c">
+<meta name="theme-color" content="#ffffff">
 <title>TravelSathi</title>
 <link rel="manifest" href="/manifest.webmanifest">
 <link rel="icon" href="/static/icon.svg" type="image/svg+xml">
 <link rel="stylesheet" href="/static/base.css">
-<link rel="stylesheet" href="/static/rail.css">
 <link rel="stylesheet" href="/static/passenger.css">
 <link rel="preload" href="/api/content" as="fetch" crossorigin>
 <link rel="preload" href="/static/fonts/anek-latin.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="modulepreload" href="/static/api.js">
 <link rel="modulepreload" href="/static/core.js">
+<link rel="modulepreload" href="/static/icons.js">
 <link rel="modulepreload" href="/static/nav.js">
 <link rel="modulepreload" href="/static/sending.js">
 <link rel="modulepreload" href="/static/outbox.js">
 <link rel="modulepreload" href="/static/updates.js">
+<link rel="modulepreload" href="/static/steps.js">
+<link rel="modulepreload" href="/static/tips.js">
 <link rel="modulepreload" href="/static/home.js">
 <link rel="modulepreload" href="/static/coach.js">
-<link rel="modulepreload" href="/static/board.js">
-<link rel="modulepreload" href="/static/signal.js">
 <link rel="modulepreload" href="/static/choose.js">
 <link rel="modulepreload" href="/static/urgent.js">
 <link rel="modulepreload" href="/static/job.js">
@@ -32,18 +32,21 @@
 </head>
 <body>
 <div id="app">
-  <header class="bar on-coach">
+  <header class="bar">
     <div class="row">
       <span class="brand">TravelSathi</span>
-      <select id="lang" aria-label="Language">
-        <option value="en">English</option><option value="hi">हिन्दी</option><option value="ta">தமிழ்</option><option value="te">తెలుగు</option>
-      </select>
-      <button id="urgent" class="btn danger urgent" type="button"></button>
+      <button id="tripbar" class="tripbar" type="button"></button>
     </div>
-    <button id="tripbar" class="tripbar" type="button"></button>
+    <div id="lang" class="langs" role="group" aria-label="Language">
+      <button class="lg" type="button" data-lang="en" lang="en" aria-pressed="false">English</button>
+      <button class="lg" type="button" data-lang="hi" lang="hi" aria-pressed="false">हिन्दी</button>
+      <button class="lg" type="button" data-lang="ta" lang="ta" aria-pressed="false">தமிழ்</button>
+      <button class="lg" type="button" data-lang="te" lang="te" aria-pressed="false">తెలుగు</button>
+    </div>
   </header>
   <main id="screen" tabindex="-1"></main>
   <div id="outline" class="outline" role="status" hidden></div>
+  <div class="foot"><button id="urgent" class="danger-btn" type="button"></button></div>
   <nav id="tabs" class="tabs"></nav>
   <div id="live" class="sr" aria-live="polite"></div>
 </div>
