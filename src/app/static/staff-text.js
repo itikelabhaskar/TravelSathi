@@ -24,6 +24,16 @@ export const TEXT = {
   ready: { en: "Model ready: {model}, {backend}, {calls} calls", hi: "मॉडल तैयार: {model}, {backend}, {calls} कॉल", ta: "மாடல் தயார்: {model}, {backend}, {calls} அழைப்புகள்", te: "మోడల్ సిద్ధం: {model}, {backend}, {calls} కాల్స్" },
   no_model: { en: "Model not available", hi: "मॉडल उपलब्ध नहीं", ta: "மாடல் கிடைக்கவில்லை", te: "మోడల్ అందుబాటులో లేదు" },
   no_server: { en: "Server not reachable", hi: "सर्वर से संपर्क नहीं", ta: "சர்வரை அணுக முடியவில்லை", te: "సర్వర్ అందుబాటులో లేదు" },
+  closed: { en: "Passengers confirmed", hi: "यात्रियों ने पुष्टि की", ta: "பயணிகள் உறுதிசெய்தனர்", te: "ప్రయాణికులు నిర్ధారించారు" },
+  waiting: { en: "Asking passengers: {yes} say fixed, {no} say still broken", hi: "यात्रियों से पूछ रहे हैं: {yes} ने कहा ठीक, {no} ने कहा ख़राब", ta: "பயணிகளிடம் கேட்கிறோம்: {yes} பேர் சரி, {no} பேர் சரியில்லை", te: "ప్రయాణికులను అడుగుతున్నాం: {yes} మంది బాగైంది, {no} మంది బాగవలేదు" },
+  reopened: { en: "Reopened: passengers say it is still broken", hi: "फिर खुला: यात्रियों के अनुसार अभी भी ख़राब", ta: "மீண்டும் திறந்தது: இன்னும் சரியில்லை என்கிறார்கள் பயணிகள்", te: "మళ్లీ తెరిచాం: ఇంకా బాగవలేదని ప్రయాణికులు చెప్పారు" },
+  open: { en: "Reported", hi: "दर्ज हुई", ta: "பதிவானது", te: "నమోదైంది" },
+  search: { en: "Search reports in any language", hi: "किसी भी भाषा में शिकायतें खोजें", ta: "எந்த மொழியிலும் புகார்களைத் தேடுங்கள்", te: "ఏ భాషలోనైనా ఫిర్యాదులు వెతకండి" },
+  search_btn: { en: "Search", hi: "खोजें", ta: "தேடு", te: "వెతుకు" },
+  closest: { en: "Closest reports first", hi: "सबसे मिलती शिकायतें पहले", ta: "மிக நெருங்கிய புகார்கள் முதலில்", te: "దగ్గరి ఫిర్యాదులు ముందు" },
+  no_reports: { en: "No reports to search yet.", hi: "खोजने के लिए अभी कोई शिकायत नहीं।", ta: "தேட இன்னும் புகார்கள் இல்லை.", te: "వెతకడానికి ఇంకా ఫిర్యాదులు లేవు." },
+  clear: { en: "Show all jobs", hi: "सभी काम दिखाएँ", ta: "எல்லாப் பணிகளையும் காட்டு", te: "అన్ని పనులు చూపించు" },
+  me_too: { en: "Tapped \"Me too\"", hi: "\"मुझे भी\" दबाया", ta: "\"எனக்கும்\" தட்டினார்", te: "\"నాకు కూడా\" నొక్కారు" },
 };
 
 export const DESKS = {
