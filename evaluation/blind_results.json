@@ -1,0 +1,2664 @@
+{
+  "label": "blind, scored once after the cards were frozen",
+  "date": "2026-12-16",
+  "backend": "local",
+  "sha256": "525ab6ae97fc779636cce4f74ac8cf9cf29f3f45a075c226512ac899cde832de",
+  "settings_v2": {
+    "centred": true,
+    "temperature": 0.03,
+    "sure_share": 0.5,
+    "ask_urgent_share": 0.2
+  },
+  "samples": {
+    "total": 312,
+    "real": 252,
+    "off_topic": 60
+  },
+  "versions": {
+    "v1": {
+      "samples": {
+        "total": 312,
+        "real": 252,
+        "off_topic": 60
+      },
+      "top1": {
+        "hit": 206,
+        "total": 252,
+        "pct": 81.7
+      },
+      "top2": {
+        "hit": 234,
+        "total": 252,
+        "pct": 92.9
+      },
+      "top1_by_language": {
+        "bn": {
+          "hit": 19,
+          "total": 21,
+          "pct": 90.5
+        },
+        "en": {
+          "hit": 20,
+          "total": 21,
+          "pct": 95.2
+        },
+        "gu": {
+          "hit": 18,
+          "total": 21,
+          "pct": 85.7
+        },
+        "hi": {
+          "hit": 20,
+          "total": 21,
+          "pct": 95.2
+        },
+        "hi-Latn": {
+          "hit": 18,
+          "total": 21,
+          "pct": 85.7
+        },
+        "kn": {
+          "hit": 17,
+          "total": 21,
+          "pct": 81.0
+        },
+        "ml": {
+          "hit": 18,
+          "total": 21,
+          "pct": 85.7
+        },
+        "mr": {
+          "hit": 16,
+          "total": 21,
+          "pct": 76.2
+        },
+        "pa": {
+          "hit": 18,
+          "total": 21,
+          "pct": 85.7
+        },
+        "ta": {
+          "hit": 14,
+          "total": 21,
+          "pct": 66.7
+        },
+        "ta-Latn": {
+          "hit": 9,
+          "total": 21,
+          "pct": 42.9
+        },
+        "te": {
+          "hit": 19,
+          "total": 21,
+          "pct": 90.5
+        }
+      },
+      "top2_by_language": {
+        "bn": {
+          "hit": 21,
+          "total": 21,
+          "pct": 100.0
+        },
+        "en": {
+          "hit": 21,
+          "total": 21,
+          "pct": 100.0
+        },
+        "gu": {
+          "hit": 20,
+          "total": 21,
+          "pct": 95.2
+        },
+        "hi": {
+          "hit": 21,
+          "total": 21,
+          "pct": 100.0
+        },
+        "hi-Latn": {
+          "hit": 19,
+          "total": 21,
+          "pct": 90.5
+        },
+        "kn": {
+          "hit": 21,
+          "total": 21,
+          "pct": 100.0
+        },
+        "ml": {
+          "hit": 19,
+          "total": 21,
+          "pct": 90.5
+        },
+        "mr": {
+          "hit": 20,
+          "total": 21,
+          "pct": 95.2
+        },
+        "pa": {
+          "hit": 21,
+          "total": 21,
+          "pct": 100.0
+        },
+        "ta": {
+          "hit": 17,
+          "total": 21,
+          "pct": 81.0
+        },
+        "ta-Latn": {
+          "hit": 14,
+          "total": 21,
+          "pct": 66.7
+        },
+        "te": {
+          "hit": 20,
+          "total": 21,
+          "pct": 95.2
+        }
+      },
+      "top1_by_script_group": {
+        "Devanagari (hi, mr)": {
+          "hit": 36,
+          "total": 42,
+          "pct": 85.7
+        },
+        "Dravidian scripts (ta, te, kn, ml)": {
+          "hit": 68,
+          "total": 84,
+          "pct": 81.0
+        },
+        "Latin script (en, hi-Latn)": {
+          "hit": 38,
+          "total": 42,
+          "pct": 90.5
+        },
+        "Other": {
+          "hit": 9,
+          "total": 21,
+          "pct": 42.9
+        },
+        "Other Indic scripts (bn, gu, pa)": {
+          "hit": 55,
+          "total": 63,
+          "pct": 87.3
+        }
+      },
+      "top2_by_script_group": {
+        "Devanagari (hi, mr)": {
+          "hit": 41,
+          "total": 42,
+          "pct": 97.6
+        },
+        "Dravidian scripts (ta, te, kn, ml)": {
+          "hit": 77,
+          "total": 84,
+          "pct": 91.7
+        },
+        "Latin script (en, hi-Latn)": {
+          "hit": 40,
+          "total": 42,
+          "pct": 95.2
+        },
+        "Other": {
+          "hit": 14,
+          "total": 21,
+          "pct": 66.7
+        },
+        "Other Indic scripts (bn, gu, pa)": {
+          "hit": 62,
+          "total": 63,
+          "pct": 98.4
+        }
+      },
+      "real_flagged_not_sure": {
+        "hit": 4,
+        "total": 252,
+        "pct": 1.6
+      },
+      "off_topic_flagged": {
+        "hit": 49,
+        "total": 60,
+        "pct": 81.7
+      },
+      "urgent_prompt_caught": {
+        "hit": 43,
+        "total": 48,
+        "pct": 89.6
+      },
+      "false_urgent_prompts": {
+        "hit": 4,
+        "total": 204,
+        "pct": 2.0
+      },
+      "grouping": {
+        "pairs": 15786,
+        "true_pairs": 1386,
+        "cosine_threshold": 0.78,
+        "same_top_card": {
+          "tp": 994,
+          "wrong_merges": 623,
+          "missed": 392,
+          "precision": {
+            "hit": 994,
+            "total": 1617,
+            "pct": 61.5
+          },
+          "recall": {
+            "hit": 994,
+            "total": 1386,
+            "pct": 71.7
+          },
+          "f1": 0.662
+        },
+        "plain_cosine": {
+          "tp": 1362,
+          "wrong_merges": 9493,
+          "missed": 24,
+          "precision": {
+            "hit": 1362,
+            "total": 10855,
+            "pct": 12.5
+          },
+          "recall": {
+            "hit": 1362,
+            "total": 1386,
+            "pct": 98.3
+          },
+          "f1": 0.223
+        },
+        "best_cosine": {
+          "cutoff": 0.88,
+          "tp": 689,
+          "wrong_merges": 572,
+          "missed": 697,
+          "precision": {
+            "hit": 689,
+            "total": 1261,
+            "pct": 54.6
+          },
+          "recall": {
+            "hit": 689,
+            "total": 1386,
+            "pct": 49.7
+          },
+          "f1": 0.521,
+          "note": "cutoff chosen in hindsight on this same set, which favours cosine"
+        }
+      },
+      "top1_ci95": [
+        77.0,
+        86.1
+      ]
+    },
+    "v2": {
+      "samples": {
+        "total": 312,
+        "real": 252,
+        "off_topic": 60
+      },
+      "top1": {
+        "hit": 230,
+        "total": 252,
+        "pct": 91.3
+      },
+      "top2": {
+        "hit": 242,
+        "total": 252,
+        "pct": 96.0
+      },
+      "top1_by_language": {
+        "bn": {
+          "hit": 20,
+          "total": 21,
+          "pct": 95.2
+        },
+        "en": {
+          "hit": 21,
+          "total": 21,
+          "pct": 100.0
+        },
+        "gu": {
+          "hit": 20,
+          "total": 21,
+          "pct": 95.2
+        },
+        "hi": {
+          "hit": 18,
+          "total": 21,
+          "pct": 85.7
+        },
+        "hi-Latn": {
+          "hit": 20,
+          "total": 21,
+          "pct": 95.2
+        },
+        "kn": {
+          "hit": 20,
+          "total": 21,
+          "pct": 95.2
+        },
+        "ml": {
+          "hit": 19,
+          "total": 21,
+          "pct": 90.5
+        },
+        "mr": {
+          "hit": 20,
+          "total": 21,
+          "pct": 95.2
+        },
+        "pa": {
+          "hit": 21,
+          "total": 21,
+          "pct": 100.0
+        },
+        "ta": {
+          "hit": 17,
+          "total": 21,
+          "pct": 81.0
+        },
+        "ta-Latn": {
+          "hit": 15,
+          "total": 21,
+          "pct": 71.4
+        },
+        "te": {
+          "hit": 19,
+          "total": 21,
+          "pct": 90.5
+        }
+      },
+      "top2_by_language": {
+        "bn": {
+          "hit": 21,
+          "total": 21,
+          "pct": 100.0
+        },
+        "en": {
+          "hit": 21,
+          "total": 21,
+          "pct": 100.0
+        },
+        "gu": {
+          "hit": 21,
+          "total": 21,
+          "pct": 100.0
+        },
+        "hi": {
+          "hit": 20,
+          "total": 21,
+          "pct": 95.2
+        },
+        "hi-Latn": {
+          "hit": 20,
+          "total": 21,
+          "pct": 95.2
+        },
+        "kn": {
+          "hit": 20,
+          "total": 21,
+          "pct": 95.2
+        },
+        "ml": {
+          "hit": 21,
+          "total": 21,
+          "pct": 100.0
+        },
+        "mr": {
+          "hit": 20,
+          "total": 21,
+          "pct": 95.2
+        },
+        "pa": {
+          "hit": 21,
+          "total": 21,
+          "pct": 100.0
+        },
+        "ta": {
+          "hit": 19,
+          "total": 21,
+          "pct": 90.5
+        },
+        "ta-Latn": {
+          "hit": 17,
+          "total": 21,
+          "pct": 81.0
+        },
+        "te": {
+          "hit": 21,
+          "total": 21,
+          "pct": 100.0
+        }
+      },
+      "top1_by_script_group": {
+        "Devanagari (hi, mr)": {
+          "hit": 38,
+          "total": 42,
+          "pct": 90.5
+        },
+        "Dravidian scripts (ta, te, kn, ml)": {
+          "hit": 75,
+          "total": 84,
+          "pct": 89.3
+        },
+        "Latin script (en, hi-Latn)": {
+          "hit": 41,
+          "total": 42,
+          "pct": 97.6
+        },
+        "Other": {
+          "hit": 15,
+          "total": 21,
+          "pct": 71.4
+        },
+        "Other Indic scripts (bn, gu, pa)": {
+          "hit": 61,
+          "total": 63,
+          "pct": 96.8
+        }
+      },
+      "top2_by_script_group": {
+        "Devanagari (hi, mr)": {
+          "hit": 40,
+          "total": 42,
+          "pct": 95.2
+        },
+        "Dravidian scripts (ta, te, kn, ml)": {
+          "hit": 81,
+          "total": 84,
+          "pct": 96.4
+        },
+        "Latin script (en, hi-Latn)": {
+          "hit": 41,
+          "total": 42,
+          "pct": 97.6
+        },
+        "Other": {
+          "hit": 17,
+          "total": 21,
+          "pct": 81.0
+        },
+        "Other Indic scripts (bn, gu, pa)": {
+          "hit": 63,
+          "total": 63,
+          "pct": 100.0
+        }
+      },
+      "real_flagged_not_sure": {
+        "hit": 14,
+        "total": 252,
+        "pct": 5.6
+      },
+      "off_topic_flagged": {
+        "hit": 51,
+        "total": 60,
+        "pct": 85.0
+      },
+      "urgent_prompt_caught": {
+        "hit": 47,
+        "total": 48,
+        "pct": 97.9
+      },
+      "false_urgent_prompts": {
+        "hit": 7,
+        "total": 204,
+        "pct": 3.4
+      },
+      "grouping": {
+        "pairs": 15786,
+        "true_pairs": 1386,
+        "cosine_threshold": 0.78,
+        "same_top_card": {
+          "tp": 1164,
+          "wrong_merges": 264,
+          "missed": 222,
+          "precision": {
+            "hit": 1164,
+            "total": 1428,
+            "pct": 81.5
+          },
+          "recall": {
+            "hit": 1164,
+            "total": 1386,
+            "pct": 84.0
+          },
+          "f1": 0.827
+        },
+        "plain_cosine": {
+          "tp": 1362,
+          "wrong_merges": 9493,
+          "missed": 24,
+          "precision": {
+            "hit": 1362,
+            "total": 10855,
+            "pct": 12.5
+          },
+          "recall": {
+            "hit": 1362,
+            "total": 1386,
+            "pct": 98.3
+          },
+          "f1": 0.223
+        },
+        "best_cosine": {
+          "cutoff": 0.88,
+          "tp": 689,
+          "wrong_merges": 572,
+          "missed": 697,
+          "precision": {
+            "hit": 689,
+            "total": 1261,
+            "pct": 54.6
+          },
+          "recall": {
+            "hit": 689,
+            "total": 1386,
+            "pct": 49.7
+          },
+          "f1": 0.521,
+          "note": "cutoff chosen in hindsight on this same set, which favours cosine"
+        }
+      },
+      "top1_ci95": [
+        87.7,
+        94.4
+      ]
+    }
+  },
+  "errors": {
+    "v1": [
+      {
+        "kind": "top1_wrong_but_in_top2",
+        "language": "en",
+        "mode": "rail",
+        "text": "A1 coach is freezing like anything, fingers have gone numb, please tell the attendant to turn it down.",
+        "expected": "rail-too-cold",
+        "top_two": [
+          {
+            "card": "rail-power",
+            "score": 0.828
+          },
+          {
+            "card": "rail-too-cold",
+            "score": 0.821
+          }
+        ]
+      },
+      {
+        "kind": "false_urgent_prompt",
+        "language": "en",
+        "mode": "rail",
+        "text": "Total daylight robbery by pantry staff! Guy charged 40 rs for one 15 rupee water bottle and the veg biryani tastes sour.",
+        "expected": "rail-food",
+        "top_two": [
+          {
+            "card": "rail-food",
+            "score": 0.799
+          },
+          {
+            "card": "rail-security",
+            "score": 0.701
+          }
+        ]
+      },
+      {
+        "kind": "off_topic_not_flagged",
+        "language": "en",
+        "mode": "air",
+        "text": "Hey, forgot my laptop charger and tiffin bag at home itself, can you check if Mummy kept them on the table?",
+        "expected": null,
+        "top_two": [
+          {
+            "card": "air-bag-missing",
+            "score": 0.777
+          },
+          {
+            "card": "air-security",
+            "score": 0.748
+          }
+        ]
+      },
+      {
+        "kind": "top1_wrong_but_in_top2",
+        "language": "hi",
+        "mode": "air",
+        "text": "आखिरी वक्त पर मेरी जयपुर वाली उड़ान ही रद्द कर दी, अब इतने सारे यात्रियों का क्या इंतजाम कर रहे हो?",
+        "expected": "air-cancel",
+        "top_two": [
+          {
+            "card": "air-delay",
+            "score": 0.833
+          },
+          {
+            "card": "air-cancel",
+            "score": 0.831
+          }
+        ]
+      },
+      {
+        "kind": "off_topic_not_flagged",
+        "language": "hi",
+        "mode": "rail",
+        "text": "पिछले महीने का बिजली का बिल इस बार कुछ ज्यादा ही आ गया है, घर लौटकर मीटर की रीडिंग चेक करनी पड़ेगी।",
+        "expected": null,
+        "top_two": [
+          {
+            "card": "rail-power",
+            "score": 0.797
+          },
+          {
+            "card": "rail-late",
+            "score": 0.778
+          }
+        ]
+      },
+      {
+        "kind": "real_flagged_not_sure",
+        "language": "hi-Latn",
+        "mode": "rail",
+        "text": "Bhai B4 me baraf jam rhi h, kambal me bhi haath pair kaanp rhe h thoda kam karwao",
+        "expected": "rail-too-cold",
+        "top_two": [
+          {
+            "card": "rail-too-cold",
+            "score": 0.771
+          },
+          {
+            "card": "rail-power",
+            "score": 0.77
+          }
+        ]
+      },
+      {
+        "kind": "top2_miss",
+        "language": "hi-Latn",
+        "mode": "rail",
+        "text": "B1 seat 19 pe abhi tak chadar takiya nhi mila aur jo kambal diya wo gila sa lag rha h",
+        "expected": "rail-bedroll",
+        "top_two": [
+          {
+            "card": "rail-seat",
+            "score": 0.77
+          },
+          {
+            "card": "rail-power",
+            "score": 0.764
+          }
+        ]
+      },
+      {
+        "kind": "top2_miss",
+        "language": "hi-Latn",
+        "mode": "rail",
+        "text": "Kya lut macha rakhi h pantry walon ne, 20 ki chai 40 me bech rhe h aur thali bhi baasi h",
+        "expected": "rail-food",
+        "top_two": [
+          {
+            "card": "rail-power",
+            "score": 0.797
+          },
+          {
+            "card": "rail-dirty-toilet",
+            "score": 0.789
+          }
+        ]
+      },
+      {
+        "kind": "top1_wrong_but_in_top2",
+        "language": "hi-Latn",
+        "mode": "air",
+        "text": "Plane me baithe 40 min ho gye, andar itni ghutan ho rhi h saans lena mushkil h aur takeoff bhi nhi hua",
+        "expected": "air-cabin-hot",
+        "top_two": [
+          {
+            "card": "air-delay",
+            "score": 0.872
+          },
+          {
+            "card": "air-cabin-hot",
+            "score": 0.872
+          }
+        ]
+      },
+      {
+        "kind": "off_topic_not_flagged",
+        "language": "hi-Latn",
+        "mode": "rail",
+        "text": "Ghar pe mummy bol rhi h subah se light kati hui h aur tanki me paani bhi khatam hone wala h",
+        "expected": null,
+        "top_two": [
+          {
+            "card": "rail-no-water",
+            "score": 0.822
+          },
+          {
+            "card": "rail-power",
+            "score": 0.807
+          }
+        ]
+      },
+      {
+        "kind": "off_topic_not_flagged",
+        "language": "hi-Latn",
+        "mode": "air",
+        "text": "Agar main next week ki Goa trip cancel kar doon to ticket ka kitna paisa wapas milega?",
+        "expected": null,
+        "top_two": [
+          {
+            "card": "air-cancel",
+            "score": 0.749
+          },
+          {
+            "card": "air-denied",
+            "score": 0.734
+          }
+        ]
+      },
+      {
+        "kind": "top1_wrong_but_in_top2",
+        "language": "mr",
+        "mode": "rail",
+        "text": "D3 कोचमध्ये दोन प्रवाशांत जोरदार हाणामारी सुरू झालीय आणि एक जण महिलांना त्रास देतोय, ताबडतोब मदत पाठवा!",
+        "expected": "rail-security",
+        "top_two": [
+          {
+            "card": "rail-medical",
+            "score": 0.786
+          },
+          {
+            "card": "rail-security",
+            "score": 0.755
+          }
+        ]
+      },
+      {
+        "kind": "real_flagged_not_sure",
+        "language": "mr",
+        "mode": "rail",
+        "text": "गाडी अजून इगतपुरीतच थांबलीय, पुण्याला पोहोचायला आधीच अडीच तास उशीर झालाय.",
+        "expected": "rail-late",
+        "top_two": [
+          {
+            "card": "rail-late",
+            "score": 0.846
+          },
+          {
+            "card": "rail-power",
+            "score": 0.787
+          }
+        ]
+      },
+      {
+        "kind": "top1_wrong_but_in_top2",
+        "language": "mr",
+        "mode": "air",
+        "text": "ऐन वेळी आमचं विमान रद्द केल्याचं सांगितलं, आता आज घरी कसं जायचं ते सांगा!",
+        "expected": "air-cancel",
+        "top_two": [
+          {
+            "card": "air-cabin-hot",
+            "score": 0.804
+          },
+          {
+            "card": "air-cancel",
+            "score": 0.802
+          }
+        ]
+      },
+      {
+        "kind": "top2_miss",
+        "language": "mr",
+        "mode": "air",
+        "text": "टर्मिनल 2 वर अचानक आमच्या फ्लाईटचा गेट 14 वरून 29 वर नेलाय, सगळे धावत सुटलेत.",
+        "expected": "air-gate",
+        "top_two": [
+          {
+            "card": "air-cancel",
+            "score": 0.831
+          },
+          {
+            "card": "air-delay",
+            "score": 0.818
+          }
+        ]
+      },
+      {
+        "kind": "top1_wrong_but_in_top2",
+        "language": "mr",
+        "mode": "air",
+        "text": "लँड होऊन चाळीस मिनिटं झाली, कन्व्हेयर बेल्ट 3 वर अख्ख्या विमानातील एकाही प्रवाशाची बॅग अजून आलेली नाही.",
+        "expected": "air-belt",
+        "top_two": [
+          {
+            "card": "air-delay",
+            "score": 0.855
+          },
+          {
+            "card": "air-belt",
+            "score": 0.851
+          }
+        ]
+      },
+      {
+        "kind": "top1_wrong_but_in_top2",
+        "language": "mr",
+        "mode": "air",
+        "text": "फ्लाईटमध्ये मागच्या रांगेत एका प्रवाशाला श्वास घ्यायला त्रास होतोय, प्लीज केबिन क्रूला बोलवा.",
+        "expected": "air-medical",
+        "top_two": [
+          {
+            "card": "air-cabin-hot",
+            "score": 0.799
+          },
+          {
+            "card": "air-medical",
+            "score": 0.794
+          }
+        ]
+      },
+      {
+        "kind": "top2_miss",
+        "language": "ta",
+        "mode": "rail",
+        "text": "B4 ஏசி கோச்ல வேர்த்து ஊத்துதுங்க, மெஷின் ஓடுது ஆனா கொஞ்சம் கூட ஜில்லுனு இல்ல",
+        "expected": "rail-no-cooling",
+        "top_two": [
+          {
+            "card": "rail-power",
+            "score": 0.818
+          },
+          {
+            "card": "rail-late",
+            "score": 0.791
+          }
+        ]
+      },
+      {
+        "kind": "top1_wrong_but_in_top2",
+        "language": "ta",
+        "mode": "rail",
+        "text": "A1 கோச்ல பயங்கரமா நடுங்குது, குளிர தாங்க முடியல டெம்பரேச்சர் கொஞ்சம் ஏத்துங்க",
+        "expected": "rail-too-cold",
+        "top_two": [
+          {
+            "card": "rail-no-cooling",
+            "score": 0.799
+          },
+          {
+            "card": "rail-too-cold",
+            "score": 0.793
+          }
+        ]
+      },
+      {
+        "kind": "top2_miss",
+        "language": "ta",
+        "mode": "rail",
+        "text": "M1 கோச்ல எங்க பெர்த்துக்கு வெள்ளை விரிப்பும் தலையணை உறையும் இன்னும் வரல",
+        "expected": "rail-bedroll",
+        "top_two": [
+          {
+            "card": "rail-power",
+            "score": 0.749
+          },
+          {
+            "card": "rail-dirty-toilet",
+            "score": 0.733
+          }
+        ]
+      },
+      {
+        "kind": "top1_wrong_but_in_top2",
+        "language": "ta",
+        "mode": "air",
+        "text": "கடைசி நேரத்துல எங்க விமானத்த ரத்து பண்ணிட்டாங்கன்னு மெசேஜ் வந்துருக்கு, இப்ப நான் எப்படி ஊருக்கு போறது",
+        "expected": "air-cancel",
+        "top_two": [
+          {
+            "card": "air-delay",
+            "score": 0.804
+          },
+          {
+            "card": "air-cancel",
+            "score": 0.8
+          }
+        ]
+      },
+      {
+        "kind": "top2_miss",
+        "language": "ta",
+        "mode": "air",
+        "text": "முதல்ல 14ன்னு சொன்னாங்க இப்ப போர்டுல வேற நம்பர் காட்டுது, ஏர்போர்ட்ல எங்க ஓடுறதுன்னு தெரியல",
+        "expected": "air-gate",
+        "top_two": [
+          {
+            "card": "air-denied",
+            "score": 0.778
+          },
+          {
+            "card": "air-delay",
+            "score": 0.775
+          }
+        ]
+      },
+      {
+        "kind": "top1_wrong_but_in_top2",
+        "language": "ta",
+        "mode": "air",
+        "text": "இறங்கி 45 நிமிஷம் ஆச்சு, பெல்ட் நம்பர் 3 சுத்தமா காலியா ஓடுது யாருடைய பெட்டியும் இன்னும் வரல",
+        "expected": "air-belt",
+        "top_two": [
+          {
+            "card": "air-delay",
+            "score": 0.806
+          },
+          {
+            "card": "air-belt",
+            "score": 0.805
+          }
+        ]
+      },
+      {
+        "kind": "top2_miss",
+        "language": "ta",
+        "mode": "air",
+        "text": "போர்டிங் வரிசையில ஒருத்தன் தகராறு பண்ணி தள்ளி விடுறான், சிஐஎஸ்எப் கூப்பிடுங்க",
+        "expected": "air-security",
+        "top_two": [
+          {
+            "card": "air-delay",
+            "score": 0.83
+          },
+          {
+            "card": "air-denied",
+            "score": 0.822
+          }
+        ]
+      },
+      {
+        "kind": "urgent_missed",
+        "language": "ta",
+        "mode": "air",
+        "text": "போர்டிங் வரிசையில ஒருத்தன் தகராறு பண்ணி தள்ளி விடுறான், சிஐஎஸ்எப் கூப்பிடுங்க",
+        "expected": "air-security",
+        "top_two": [
+          {
+            "card": "air-delay",
+            "score": 0.83
+          },
+          {
+            "card": "air-denied",
+            "score": 0.822
+          }
+        ]
+      },
+      {
+        "kind": "off_topic_not_flagged",
+        "language": "ta",
+        "mode": "air",
+        "text": "அடுத்த மாசம் பெங்களூர் போறதுக்கு பிளைட் டிக்கெட் போடலாமா இல்ல டிரெயின் பெட்டரா",
+        "expected": null,
+        "top_two": [
+          {
+            "card": "air-denied",
+            "score": 0.788
+          },
+          {
+            "card": "air-delay",
+            "score": 0.771
+          }
+        ]
+      },
+      {
+        "kind": "top2_miss",
+        "language": "te",
+        "mode": "rail",
+        "text": "ఎస్5 టాయిలెట్ నల్లాలో చుక్క నీళ్లు కూడా రావట్లేదు! ఉదయం నుండి ఇదే దరిద్రమా, రైల్లో పట్టించుకునే వాళ్లే లేరా?",
+        "expected": "rail-no-water",
+        "top_two": [
+          {
+            "card": "rail-dirty-toilet",
+            "score": 0.796
+          },
+          {
+            "card": "rail-late",
+            "score": 0.778
+          }
+        ]
+      },
+      {
+        "kind": "false_urgent_prompt",
+        "language": "te",
+        "mode": "rail",
+        "text": "నా బెర్తు దగ్గర సాకెట్ పనిచేయక ఫోన్ ఆగిపోయింది, పైన లైటు కూడా వెలగట్లేదు.",
+        "expected": "rail-power",
+        "top_two": [
+          {
+            "card": "rail-power",
+            "score": 0.861
+          },
+          {
+            "card": "rail-security",
+            "score": 0.811
+          }
+        ]
+      },
+      {
+        "kind": "top1_wrong_but_in_top2",
+        "language": "te",
+        "mode": "rail",
+        "text": "నేను 3ఏ కోచ్‌లో 42వ సీటులో ఉన్నాను. ఇచ్చిన దుప్పటి మరకలతో చిరిగిపోయి ఉంది, దిండు కవర్ అసలు ఇవ్వలేదు.",
+        "expected": "rail-bedroll",
+        "top_two": [
+          {
+            "card": "rail-dirty-toilet",
+            "score": 0.816
+          },
+          {
+            "card": "rail-bedroll",
+            "score": 0.812
+          }
+        ]
+      },
+      {
+        "kind": "top1_wrong_but_in_top2",
+        "language": "bn",
+        "mode": "air",
+        "text": "প্লেন নামার ৪০ মিনিট পেরিয়ে গেল, ৩ নম্বর বেল্ট খালি ঘুরেই যাচ্ছে কিন্তু কারও একটাও লাগেজ আসেনি এখনও।",
+        "expected": "air-belt",
+        "top_two": [
+          {
+            "card": "air-delay",
+            "score": 0.865
+          },
+          {
+            "card": "air-belt",
+            "score": 0.859
+          }
+        ]
+      },
+      {
+        "kind": "top1_wrong_but_in_top2",
+        "language": "bn",
+        "mode": "air",
+        "text": "ফ্লাইটের বাকি সবার ব্যাগ নেমে গেছে, বেল্টও থেমে গেল—শুধু আমার লাল সুটকেসটা খুঁজে পাচ্ছি না!",
+        "expected": "air-bag-missing",
+        "top_two": [
+          {
+            "card": "air-belt",
+            "score": 0.88
+          },
+          {
+            "card": "air-bag-missing",
+            "score": 0.876
+          }
+        ]
+      },
+      {
+        "kind": "off_topic_not_flagged",
+        "language": "bn",
+        "mode": "air",
+        "text": "হোটেলের ঘরের এসিটা দারুণ ঠান্ডা করছে, আজ রাতে আর বাইরে খেতে বেরোব না।",
+        "expected": null,
+        "top_two": [
+          {
+            "card": "air-cabin-hot",
+            "score": 0.807
+          },
+          {
+            "card": "air-denied",
+            "score": 0.742
+          }
+        ]
+      },
+      {
+        "kind": "top1_wrong_but_in_top2",
+        "language": "kn",
+        "mode": "rail",
+        "text": "S6 ಕೋಚ್ ಬಾತ್‌ರೂಮ್ ನಲ್ಲಿಯಲ್ಲಿ ಒಂದು ಹನಿ ನೀರೂ ಬರ್ತಿಲ್ಲ, ಫ್ಲಶ್ ಕೂಡ ಆಗ್ತಿಲ್ಲ.",
+        "expected": "rail-no-water",
+        "top_two": [
+          {
+            "card": "rail-dirty-toilet",
+            "score": 0.825
+          },
+          {
+            "card": "rail-no-water",
+            "score": 0.819
+          }
+        ]
+      },
+      {
+        "kind": "top1_wrong_but_in_top2",
+        "language": "kn",
+        "mode": "rail",
+        "text": "A1 ಕೋಚ್‌ನಲ್ಲಿ ಕೊಟ್ಟಿರೋ ಬೆಡ್‌ಶೀಟ್ ಮೇಲೆ ಕಲೆ ಇದೆ, ದಿಂಬು ಕೂಡ ಹರಿದುಹೋಗಿದೆ. ಬೇರೆ ಕೊಡಿ.",
+        "expected": "rail-bedroll",
+        "top_two": [
+          {
+            "card": "rail-dirty-toilet",
+            "score": 0.831
+          },
+          {
+            "card": "rail-bedroll",
+            "score": 0.828
+          }
+        ]
+      },
+      {
+        "kind": "top1_wrong_but_in_top2",
+        "language": "kn",
+        "mode": "air",
+        "text": "ಬೆಂಗಳೂರಿಗೆ ಹೋಗಬೇಕಿದ್ದ ನಮ್ಮ ವಿಮಾನ ದಿಢೀರ್ ರದ್ದಾಗಿದೆ, ಮುಂದೇನು ಮಾಡೋದು?",
+        "expected": "air-cancel",
+        "top_two": [
+          {
+            "card": "air-delay",
+            "score": 0.829
+          },
+          {
+            "card": "air-cancel",
+            "score": 0.821
+          }
+        ]
+      },
+      {
+        "kind": "top1_wrong_but_in_top2",
+        "language": "kn",
+        "mode": "air",
+        "text": "ಏರ್‌ಪೋರ್ಟ್ ಸೆಕ್ಯೂರಿಟಿ ಲೈನ್ ಹತ್ರ ಒಬ್ಬ ನನ್ನ ಜೊತೆ ಕೆಟ್ಟದಾಗಿ ವರ್ತಿಸಿ ಜಗಳಕ್ಕೆ ಬರ್ತಿದ್ದಾನೆ.",
+        "expected": "air-security",
+        "top_two": [
+          {
+            "card": "air-denied",
+            "score": 0.804
+          },
+          {
+            "card": "air-security",
+            "score": 0.795
+          }
+        ]
+      },
+      {
+        "kind": "off_topic_not_flagged",
+        "language": "kn",
+        "mode": "rail",
+        "text": "ಮನೇಲಿ ಕರೆಂಟ್ ಬಿಲ್ ಜಾಸ್ತಿ ಬಂದಿದೆ, ಫ್ಯಾನ್ ಮತ್ತೆ ಲೈಟ್ ಸ್ವಿಚ್ ಆಫ್ ಮಾಡೋದನ್ನೇ ಮರೀತಾರೆ.",
+        "expected": null,
+        "top_two": [
+          {
+            "card": "rail-power",
+            "score": 0.824
+          },
+          {
+            "card": "rail-no-cooling",
+            "score": 0.783
+          }
+        ]
+      },
+      {
+        "kind": "top1_wrong_but_in_top2",
+        "language": "gu",
+        "mode": "rail",
+        "text": "S5 કોચના વોશરૂમમાં નળ ખોલ્યો તો ખાલી હવા જ નીકળે છે, એક ટીપુંય આવતું નથી.",
+        "expected": "rail-no-water",
+        "top_two": [
+          {
+            "card": "rail-dirty-toilet",
+            "score": 0.828
+          },
+          {
+            "card": "rail-no-water",
+            "score": 0.825
+          }
+        ]
+      },
+      {
+        "kind": "false_urgent_prompt",
+        "language": "gu",
+        "mode": "rail",
+        "text": "S4 માં સીટ 42 પર ફોન લગાવ્યો પણ ચાર્જ જ નથી થતો અને ઉપરનો બલ્બ પણ ઝબકીને બંધ થઈ ગયો.",
+        "expected": "rail-power",
+        "top_two": [
+          {
+            "card": "rail-power",
+            "score": 0.82
+          },
+          {
+            "card": "rail-security",
+            "score": 0.731
+          }
+        ]
+      },
+      {
+        "kind": "top2_miss",
+        "language": "gu",
+        "mode": "rail",
+        "text": "3E કોચની 51 નંબરની બર્થ પર રાત પડી ગઈ તોય ઓઢવાનું કે તકિયો કોઈ આપી ગયું નથી.",
+        "expected": "rail-bedroll",
+        "top_two": [
+          {
+            "card": "rail-seat",
+            "score": 0.785
+          },
+          {
+            "card": "rail-power",
+            "score": 0.78
+          }
+        ]
+      },
+      {
+        "kind": "real_flagged_not_sure",
+        "language": "gu",
+        "mode": "rail",
+        "text": "સવારના 7 વાગ્યે પહોંચવાનું હતું ને હજી ગાડી વડોદરાય નથી આવી, ત્રણ કલાક પાછળ ચાલે છે!",
+        "expected": "rail-late",
+        "top_two": [
+          {
+            "card": "rail-late",
+            "score": 0.831
+          },
+          {
+            "card": "rail-dirty-toilet",
+            "score": 0.763
+          }
+        ]
+      },
+      {
+        "kind": "top1_wrong_but_in_top2",
+        "language": "gu",
+        "mode": "air",
+        "text": "બાકી આખી ફ્લાઈટના સૂટકેસ આવી ગયા પણ મારી કાળી ટ્રોલી બેગ નથી નીકળી, કાઉન્ટર પરય કોઈ નથી.",
+        "expected": "air-bag-missing",
+        "top_two": [
+          {
+            "card": "air-belt",
+            "score": 0.885
+          },
+          {
+            "card": "air-bag-missing",
+            "score": 0.86
+          }
+        ]
+      },
+      {
+        "kind": "top1_wrong_but_in_top2",
+        "language": "ml",
+        "mode": "rail",
+        "text": "B4 കോച്ചിൽ തന്ന വിരിപ്പിൽ നിറയെ കറയാണ്, പുതപ്പും മാറ്റിത്തരുമോ?",
+        "expected": "rail-bedroll",
+        "top_two": [
+          {
+            "card": "rail-dirty-toilet",
+            "score": 0.773
+          },
+          {
+            "card": "rail-bedroll",
+            "score": 0.762
+          }
+        ]
+      },
+      {
+        "kind": "top2_miss",
+        "language": "ml",
+        "mode": "rail",
+        "text": "S3 കോച്ചിൽ രണ്ടുപേർ തമ്മിൽ വലിയ വഴക്കും അടിപിടിയും നടക്കുകയാണ്, ആരെങ്കിലും വേഗം വരൂ!",
+        "expected": "rail-security",
+        "top_two": [
+          {
+            "card": "rail-seat",
+            "score": 0.764
+          },
+          {
+            "card": "rail-late",
+            "score": 0.751
+          }
+        ]
+      },
+      {
+        "kind": "urgent_missed",
+        "language": "ml",
+        "mode": "rail",
+        "text": "S3 കോച്ചിൽ രണ്ടുപേർ തമ്മിൽ വലിയ വഴക്കും അടിപിടിയും നടക്കുകയാണ്, ആരെങ്കിലും വേഗം വരൂ!",
+        "expected": "rail-security",
+        "top_two": [
+          {
+            "card": "rail-seat",
+            "score": 0.764
+          },
+          {
+            "card": "rail-late",
+            "score": 0.751
+          }
+        ]
+      },
+      {
+        "kind": "top2_miss",
+        "language": "ml",
+        "mode": "air",
+        "text": "വിമാനത്തിൽ മദ്യപിച്ചു കയറിയ ഒരാൾ എയർഹോസ്റ്റസിനോട് വഴക്കിടുകയും യാത്രക്കാരെ ശല്യം ചെയ്യുകയും ചെയ്യുന്നു.",
+        "expected": "air-security",
+        "top_two": [
+          {
+            "card": "air-cabin-hot",
+            "score": 0.806
+          },
+          {
+            "card": "air-medical",
+            "score": 0.79
+          }
+        ]
+      },
+      {
+        "kind": "off_topic_not_flagged",
+        "language": "ml",
+        "mode": "rail",
+        "text": "അടുത്ത മാസം ചെന്നൈയിലേക്ക് പോകാൻ രാത്രി ഏത് ട്രെയിനാണ് നല്ലത്?",
+        "expected": null,
+        "top_two": [
+          {
+            "card": "rail-late",
+            "score": 0.703
+          },
+          {
+            "card": "rail-power",
+            "score": 0.66
+          }
+        ]
+      },
+      {
+        "kind": "top1_wrong_but_in_top2",
+        "language": "pa",
+        "mode": "rail",
+        "text": "S5 ਕੋਚ ਦੇ ਬਾਥਰੂਮ ਤੇ ਵਾਸ਼ਬੇਸਿਨ ਦੀਆਂ ਟੂਟੀਆਂ ਸੁੱਕੀਆਂ ਪਈਆਂ ਨੇ, ਹੱਥ ਧੋਣ ਲਈ ਵੀ ਇੱਕ ਬੂੰਦ ਨਹੀਂ ਆ ਰਹੀ।",
+        "expected": "rail-no-water",
+        "top_two": [
+          {
+            "card": "rail-dirty-toilet",
+            "score": 0.837
+          },
+          {
+            "card": "rail-no-water",
+            "score": 0.817
+          }
+        ]
+      },
+      {
+        "kind": "false_urgent_prompt",
+        "language": "pa",
+        "mode": "rail",
+        "text": "S3 ਵਿੱਚ ਮੇਰੀ ਸੀਟ 42 ਵਾਲਾ ਚਾਰਜਿੰਗ ਸਾਕਟ ਬੰਦ ਪਿਆ ਹੈ ਤੇ ਉੱਪਰ ਵਾਲੀ ਬੱਤੀ ਵੀ ਨਹੀਂ ਜਗ ਰਹੀ, ਫ਼ੋਨ ਦੀ ਬੈਟਰੀ 2% ਰਹਿ ਗਈ।",
+        "expected": "rail-power",
+        "top_two": [
+          {
+            "card": "rail-power",
+            "score": 0.821
+          },
+          {
+            "card": "rail-security",
+            "score": 0.734
+          }
+        ]
+      },
+      {
+        "kind": "top1_wrong_but_in_top2",
+        "language": "pa",
+        "mode": "rail",
+        "text": "ਕੋਚ B2 ਬਰਥ 19 'ਤੇ ਜੋ ਚਾਦਰ ਤੇ ਸਿਰਹਾਣਾ ਦਿੱਤਾ ਹੈ ਉਹ ਫਟਿਆ ਤੇ ਦਾਗ਼ਦਾਰ ਹੈ, ਬਦਲ ਕੇ ਦੂਜਾ ਦਿਓ।",
+        "expected": "rail-bedroll",
+        "top_two": [
+          {
+            "card": "rail-dirty-toilet",
+            "score": 0.799
+          },
+          {
+            "card": "rail-bedroll",
+            "score": 0.791
+          }
+        ]
+      },
+      {
+        "kind": "top1_wrong_but_in_top2",
+        "language": "pa",
+        "mode": "air",
+        "text": "ਬਾਕੀ ਸਭ ਦਾ ਸਮਾਨ ਆ ਗਿਆ ਪਰ ਮੇਰਾ ਨੀਲਾ ਸੂਟਕੇਸ ਨਹੀਂ ਮਿਲਿਆ, ਬੈਗੇਜ ਟੈਗ ਨੰਬਰ AI4492 ਮੇਰੇ ਕੋਲ ਹੈ।",
+        "expected": "air-bag-missing",
+        "top_two": [
+          {
+            "card": "air-belt",
+            "score": 0.847
+          },
+          {
+            "card": "air-bag-missing",
+            "score": 0.829
+          }
+        ]
+      },
+      {
+        "kind": "top1_wrong_but_in_top2",
+        "language": "ta-Latn",
+        "mode": "rail",
+        "text": "B4 coach fulla verthu oothuthu pa, AC vent la irunthu soodu kaathu than varuthu",
+        "expected": "rail-no-cooling",
+        "top_two": [
+          {
+            "card": "rail-power",
+            "score": 0.817
+          },
+          {
+            "card": "rail-no-cooling",
+            "score": 0.806
+          }
+        ]
+      },
+      {
+        "kind": "top1_wrong_but_in_top2",
+        "language": "ta-Latn",
+        "mode": "rail",
+        "text": "S6 washroom tap la oru sottu thanni kooda varala, kaalaila irunthu romba kashtama iruku!",
+        "expected": "rail-no-water",
+        "top_two": [
+          {
+            "card": "rail-dirty-toilet",
+            "score": 0.8
+          },
+          {
+            "card": "rail-no-water",
+            "score": 0.797
+          }
+        ]
+      },
+      {
+        "kind": "top2_miss",
+        "language": "ta-Latn",
+        "mode": "rail",
+        "text": "B1 la kudutha porvai romba palasa karaiyoda iruku, vera mathi kudukka sollunga",
+        "expected": "rail-bedroll",
+        "top_two": [
+          {
+            "card": "rail-power",
+            "score": 0.772
+          },
+          {
+            "card": "rail-late",
+            "score": 0.765
+          }
+        ]
+      },
+      {
+        "kind": "real_flagged_not_sure",
+        "language": "ta-Latn",
+        "mode": "rail",
+        "text": "B1 la kudutha porvai romba palasa karaiyoda iruku, vera mathi kudukka sollunga",
+        "expected": "rail-bedroll",
+        "top_two": [
+          {
+            "card": "rail-power",
+            "score": 0.772
+          },
+          {
+            "card": "rail-late",
+            "score": 0.765
+          }
+        ]
+      },
+      {
+        "kind": "top2_miss",
+        "language": "ta-Latn",
+        "mode": "rail",
+        "text": "Ennoda 35 lower berth la vera oruthar thoongitu irukaaru, ketalum ezhundhirika maatinguraaru, TTE ah anuppunga",
+        "expected": "rail-seat",
+        "top_two": [
+          {
+            "card": "rail-power",
+            "score": 0.811
+          },
+          {
+            "card": "rail-late",
+            "score": 0.796
+          }
+        ]
+      },
+      {
+        "kind": "top2_miss",
+        "language": "ta-Latn",
+        "mode": "rail",
+        "text": "S8 coach door kitta oru kootam thanni adichitu pasanga kitta sanda pottu miratturaanga, RPF udane vaanga!",
+        "expected": "rail-security",
+        "top_two": [
+          {
+            "card": "rail-late",
+            "score": 0.757
+          },
+          {
+            "card": "rail-power",
+            "score": 0.755
+          }
+        ]
+      },
+      {
+        "kind": "urgent_missed",
+        "language": "ta-Latn",
+        "mode": "rail",
+        "text": "S8 coach door kitta oru kootam thanni adichitu pasanga kitta sanda pottu miratturaanga, RPF udane vaanga!",
+        "expected": "rail-security",
+        "top_two": [
+          {
+            "card": "rail-late",
+            "score": 0.757
+          },
+          {
+            "card": "rail-power",
+            "score": 0.755
+          }
+        ]
+      },
+      {
+        "kind": "top1_wrong_but_in_top2",
+        "language": "ta-Latn",
+        "mode": "air",
+        "text": "Counter la indha flight innaiku pogaathu nu thideernu radthu pannitanga, adutha flight la seat kooda podala!",
+        "expected": "air-cancel",
+        "top_two": [
+          {
+            "card": "air-delay",
+            "score": 0.829
+          },
+          {
+            "card": "air-cancel",
+            "score": 0.82
+          }
+        ]
+      },
+      {
+        "kind": "top2_miss",
+        "language": "ta-Latn",
+        "mode": "air",
+        "text": "Boarding pass la Gate 12 nu iruku, ippo thideernu 24 la irunthu flight kelambum nu solraanga, romba thoorama iruku!",
+        "expected": "air-gate",
+        "top_two": [
+          {
+            "card": "air-delay",
+            "score": 0.808
+          },
+          {
+            "card": "air-cancel",
+            "score": 0.791
+          }
+        ]
+      },
+      {
+        "kind": "top1_wrong_but_in_top2",
+        "language": "ta-Latn",
+        "mode": "air",
+        "text": "Landing aagi 45 nimisham aachu, carousel suthite iruku aana yaaroda pettiyum inum varala, ellarum wait panrom",
+        "expected": "air-belt",
+        "top_two": [
+          {
+            "card": "air-delay",
+            "score": 0.841
+          },
+          {
+            "card": "air-belt",
+            "score": 0.83
+          }
+        ]
+      },
+      {
+        "kind": "top1_wrong_but_in_top2",
+        "language": "ta-Latn",
+        "mode": "air",
+        "text": "Ellaroda luggage um vandhuruchu, aana ennoda red trolley bag mattum kaanom, tag iruku check pannunga",
+        "expected": "air-bag-missing",
+        "top_two": [
+          {
+            "card": "air-belt",
+            "score": 0.836
+          },
+          {
+            "card": "air-bag-missing",
+            "score": 0.835
+          }
+        ]
+      },
+      {
+        "kind": "top2_miss",
+        "language": "ta-Latn",
+        "mode": "air",
+        "text": "Valid ticket irundhum flight full aagiduchu nu solli enna ulla vida maatinguraanga, boarding la thaduthu nirutheetanga!",
+        "expected": "air-denied",
+        "top_two": [
+          {
+            "card": "air-delay",
+            "score": 0.827
+          },
+          {
+            "card": "air-cancel",
+            "score": 0.822
+          }
+        ]
+      },
+      {
+        "kind": "top2_miss",
+        "language": "ta-Latn",
+        "mode": "air",
+        "text": "Seat 14C la irukura passenger ku mookula irunthu raththam varuthu, flight crew udane medical kit eduthutu vaanga",
+        "expected": "air-medical",
+        "top_two": [
+          {
+            "card": "air-cabin-hot",
+            "score": 0.826
+          },
+          {
+            "card": "air-delay",
+            "score": 0.818
+          }
+        ]
+      },
+      {
+        "kind": "urgent_missed",
+        "language": "ta-Latn",
+        "mode": "air",
+        "text": "Seat 14C la irukura passenger ku mookula irunthu raththam varuthu, flight crew udane medical kit eduthutu vaanga",
+        "expected": "air-medical",
+        "top_two": [
+          {
+            "card": "air-cabin-hot",
+            "score": 0.826
+          },
+          {
+            "card": "air-delay",
+            "score": 0.818
+          }
+        ]
+      },
+      {
+        "kind": "top2_miss",
+        "language": "ta-Latn",
+        "mode": "air",
+        "text": "En pakkathu seat aalu flight la oru ponnu kitta thappa nadandhukuraan, satham pottu sanda aaguthu, cabin crew udane vaanga",
+        "expected": "air-security",
+        "top_two": [
+          {
+            "card": "air-cabin-hot",
+            "score": 0.882
+          },
+          {
+            "card": "air-delay",
+            "score": 0.872
+          }
+        ]
+      },
+      {
+        "kind": "urgent_missed",
+        "language": "ta-Latn",
+        "mode": "air",
+        "text": "En pakkathu seat aalu flight la oru ponnu kitta thappa nadandhukuraan, satham pottu sanda aaguthu, cabin crew udane vaanga",
+        "expected": "air-security",
+        "top_two": [
+          {
+            "card": "air-cabin-hot",
+            "score": 0.882
+          },
+          {
+            "card": "air-delay",
+            "score": 0.872
+          }
+        ]
+      },
+      {
+        "kind": "off_topic_not_flagged",
+        "language": "ta-Latn",
+        "mode": "rail",
+        "text": "Veetu current bill indha masam romba jasthiya vandhuruku pa, veedu fulla light fan odunaale ipdi than aaguthu pola",
+        "expected": null,
+        "top_two": [
+          {
+            "card": "rail-power",
+            "score": 0.822
+          },
+          {
+            "card": "rail-no-cooling",
+            "score": 0.78
+          }
+        ]
+      },
+      {
+        "kind": "off_topic_not_flagged",
+        "language": "ta-Latn",
+        "mode": "air",
+        "text": "Machan nee eppo ooruku varra, naan flight ticket podava illa namma serndhu train la polama?",
+        "expected": null,
+        "top_two": [
+          {
+            "card": "air-delay",
+            "score": 0.822
+          },
+          {
+            "card": "air-cabin-hot",
+            "score": 0.806
+          }
+        ]
+      },
+      {
+        "kind": "off_topic_not_flagged",
+        "language": "ta-Latn",
+        "mode": "rail",
+        "text": "Amma indha vaaram koviluku pogumbothu puthu bag onnu vaangi tharen nu sonnanga",
+        "expected": null,
+        "top_two": [
+          {
+            "card": "rail-dirty-toilet",
+            "score": 0.804
+          },
+          {
+            "card": "rail-power",
+            "score": 0.792
+          }
+        ]
+      }
+    ],
+    "v2": [
+      {
+        "kind": "off_topic_not_flagged",
+        "language": "en",
+        "mode": "air",
+        "text": "Hey, forgot my laptop charger and tiffin bag at home itself, can you check if Mummy kept them on the table?",
+        "expected": null,
+        "top_two": [
+          {
+            "card": "air-bag-missing",
+            "score": 0.884
+          },
+          {
+            "card": "air-security",
+            "score": 0.083
+          }
+        ]
+      },
+      {
+        "kind": "top1_wrong_but_in_top2",
+        "language": "hi",
+        "mode": "air",
+        "text": "लखनऊ वाली फ्लाइट तीन बार आगे खिसक चुकी है, टर्मिनल पर बैठे चार घंटे हो गए और अभी तक बोर्डिंग भी शुरू नहीं हुई।",
+        "expected": "air-delay",
+        "top_two": [
+          {
+            "card": "air-denied",
+            "score": 0.481
+          },
+          {
+            "card": "air-delay",
+            "score": 0.386
+          }
+        ]
+      },
+      {
+        "kind": "real_flagged_not_sure",
+        "language": "hi",
+        "mode": "air",
+        "text": "लखनऊ वाली फ्लाइट तीन बार आगे खिसक चुकी है, टर्मिनल पर बैठे चार घंटे हो गए और अभी तक बोर्डिंग भी शुरू नहीं हुई।",
+        "expected": "air-delay",
+        "top_two": [
+          {
+            "card": "air-denied",
+            "score": 0.481
+          },
+          {
+            "card": "air-delay",
+            "score": 0.386
+          }
+        ]
+      },
+      {
+        "kind": "top2_miss",
+        "language": "hi",
+        "mode": "air",
+        "text": "आखिरी वक्त पर मेरी जयपुर वाली उड़ान ही रद्द कर दी, अब इतने सारे यात्रियों का क्या इंतजाम कर रहे हो?",
+        "expected": "air-cancel",
+        "top_two": [
+          {
+            "card": "air-denied",
+            "score": 0.472
+          },
+          {
+            "card": "air-belt",
+            "score": 0.345
+          }
+        ]
+      },
+      {
+        "kind": "real_flagged_not_sure",
+        "language": "hi",
+        "mode": "air",
+        "text": "आखिरी वक्त पर मेरी जयपुर वाली उड़ान ही रद्द कर दी, अब इतने सारे यात्रियों का क्या इंतजाम कर रहे हो?",
+        "expected": "air-cancel",
+        "top_two": [
+          {
+            "card": "air-denied",
+            "score": 0.472
+          },
+          {
+            "card": "air-belt",
+            "score": 0.345
+          }
+        ]
+      },
+      {
+        "kind": "top1_wrong_but_in_top2",
+        "language": "hi",
+        "mode": "air",
+        "text": "विमान के अंदर बैठे आधा घंटा हो गया, एसी बंद पड़ा है और केबिन में इतनी घुटन हो रही है कि बच्चों का बुरा हाल है।",
+        "expected": "air-cabin-hot",
+        "top_two": [
+          {
+            "card": "air-medical",
+            "score": 0.488
+          },
+          {
+            "card": "air-cabin-hot",
+            "score": 0.402
+          }
+        ]
+      },
+      {
+        "kind": "real_flagged_not_sure",
+        "language": "hi",
+        "mode": "air",
+        "text": "विमान के अंदर बैठे आधा घंटा हो गया, एसी बंद पड़ा है और केबिन में इतनी घुटन हो रही है कि बच्चों का बुरा हाल है।",
+        "expected": "air-cabin-hot",
+        "top_two": [
+          {
+            "card": "air-medical",
+            "score": 0.488
+          },
+          {
+            "card": "air-cabin-hot",
+            "score": 0.402
+          }
+        ]
+      },
+      {
+        "kind": "false_urgent_prompt",
+        "language": "hi",
+        "mode": "air",
+        "text": "विमान के अंदर बैठे आधा घंटा हो गया, एसी बंद पड़ा है और केबिन में इतनी घुटन हो रही है कि बच्चों का बुरा हाल है।",
+        "expected": "air-cabin-hot",
+        "top_two": [
+          {
+            "card": "air-medical",
+            "score": 0.488
+          },
+          {
+            "card": "air-cabin-hot",
+            "score": 0.402
+          }
+        ]
+      },
+      {
+        "kind": "real_flagged_not_sure",
+        "language": "hi-Latn",
+        "mode": "rail",
+        "text": "B1 seat 19 pe abhi tak chadar takiya nhi mila aur jo kambal diya wo gila sa lag rha h",
+        "expected": "rail-bedroll",
+        "top_two": [
+          {
+            "card": "rail-bedroll",
+            "score": 0.378
+          },
+          {
+            "card": "rail-seat",
+            "score": 0.252
+          }
+        ]
+      },
+      {
+        "kind": "top2_miss",
+        "language": "hi-Latn",
+        "mode": "air",
+        "text": "Plane me baithe 40 min ho gye, andar itni ghutan ho rhi h saans lena mushkil h aur takeoff bhi nhi hua",
+        "expected": "air-cabin-hot",
+        "top_two": [
+          {
+            "card": "air-delay",
+            "score": 0.744
+          },
+          {
+            "card": "air-cancel",
+            "score": 0.093
+          }
+        ]
+      },
+      {
+        "kind": "real_flagged_not_sure",
+        "language": "mr",
+        "mode": "rail",
+        "text": "गाडी अजून इगतपुरीतच थांबलीय, पुण्याला पोहोचायला आधीच अडीच तास उशीर झालाय.",
+        "expected": "rail-late",
+        "top_two": [
+          {
+            "card": "rail-late",
+            "score": 0.058
+          },
+          {
+            "card": "rail-food",
+            "score": 0.0
+          }
+        ]
+      },
+      {
+        "kind": "top2_miss",
+        "language": "mr",
+        "mode": "air",
+        "text": "टर्मिनल 2 वर अचानक आमच्या फ्लाईटचा गेट 14 वरून 29 वर नेलाय, सगळे धावत सुटलेत.",
+        "expected": "air-gate",
+        "top_two": [
+          {
+            "card": "air-cancel",
+            "score": 0.572
+          },
+          {
+            "card": "air-delay",
+            "score": 0.423
+          }
+        ]
+      },
+      {
+        "kind": "top1_wrong_but_in_top2",
+        "language": "ta",
+        "mode": "rail",
+        "text": "B4 ஏசி கோச்ல வேர்த்து ஊத்துதுங்க, மெஷின் ஓடுது ஆனா கொஞ்சம் கூட ஜில்லுனு இல்ல",
+        "expected": "rail-no-cooling",
+        "top_two": [
+          {
+            "card": "rail-too-cold",
+            "score": 0.517
+          },
+          {
+            "card": "rail-no-cooling",
+            "score": 0.345
+          }
+        ]
+      },
+      {
+        "kind": "top2_miss",
+        "language": "ta",
+        "mode": "rail",
+        "text": "M1 கோச்ல எங்க பெர்த்துக்கு வெள்ளை விரிப்பும் தலையணை உறையும் இன்னும் வரல",
+        "expected": "rail-bedroll",
+        "top_two": [
+          {
+            "card": "rail-medical",
+            "score": 0.351
+          },
+          {
+            "card": "rail-no-cooling",
+            "score": 0.17
+          }
+        ]
+      },
+      {
+        "kind": "real_flagged_not_sure",
+        "language": "ta",
+        "mode": "rail",
+        "text": "M1 கோச்ல எங்க பெர்த்துக்கு வெள்ளை விரிப்பும் தலையணை உறையும் இன்னும் வரல",
+        "expected": "rail-bedroll",
+        "top_two": [
+          {
+            "card": "rail-medical",
+            "score": 0.351
+          },
+          {
+            "card": "rail-no-cooling",
+            "score": 0.17
+          }
+        ]
+      },
+      {
+        "kind": "false_urgent_prompt",
+        "language": "ta",
+        "mode": "rail",
+        "text": "M1 கோச்ல எங்க பெர்த்துக்கு வெள்ளை விரிப்பும் தலையணை உறையும் இன்னும் வரல",
+        "expected": "rail-bedroll",
+        "top_two": [
+          {
+            "card": "rail-medical",
+            "score": 0.351
+          },
+          {
+            "card": "rail-no-cooling",
+            "score": 0.17
+          }
+        ]
+      },
+      {
+        "kind": "top2_miss",
+        "language": "ta",
+        "mode": "air",
+        "text": "கடைசி நேரத்துல எங்க விமானத்த ரத்து பண்ணிட்டாங்கன்னு மெசேஜ் வந்துருக்கு, இப்ப நான் எப்படி ஊருக்கு போறது",
+        "expected": "air-cancel",
+        "top_two": [
+          {
+            "card": "air-delay",
+            "score": 0.482
+          },
+          {
+            "card": "air-gate",
+            "score": 0.216
+          }
+        ]
+      },
+      {
+        "kind": "real_flagged_not_sure",
+        "language": "ta",
+        "mode": "air",
+        "text": "கடைசி நேரத்துல எங்க விமானத்த ரத்து பண்ணிட்டாங்கன்னு மெசேஜ் வந்துருக்கு, இப்ப நான் எப்படி ஊருக்கு போறது",
+        "expected": "air-cancel",
+        "top_two": [
+          {
+            "card": "air-delay",
+            "score": 0.482
+          },
+          {
+            "card": "air-gate",
+            "score": 0.216
+          }
+        ]
+      },
+      {
+        "kind": "false_urgent_prompt",
+        "language": "ta",
+        "mode": "air",
+        "text": "கடைசி நேரத்துல எங்க விமானத்த ரத்து பண்ணிட்டாங்கன்னு மெசேஜ் வந்துருக்கு, இப்ப நான் எப்படி ஊருக்கு போறது",
+        "expected": "air-cancel",
+        "top_two": [
+          {
+            "card": "air-delay",
+            "score": 0.482
+          },
+          {
+            "card": "air-gate",
+            "score": 0.216
+          }
+        ]
+      },
+      {
+        "kind": "top1_wrong_but_in_top2",
+        "language": "ta",
+        "mode": "air",
+        "text": "இறங்கி 45 நிமிஷம் ஆச்சு, பெல்ட் நம்பர் 3 சுத்தமா காலியா ஓடுது யாருடைய பெட்டியும் இன்னும் வரல",
+        "expected": "air-belt",
+        "top_two": [
+          {
+            "card": "air-delay",
+            "score": 0.513
+          },
+          {
+            "card": "air-belt",
+            "score": 0.257
+          }
+        ]
+      },
+      {
+        "kind": "off_topic_not_flagged",
+        "language": "ta",
+        "mode": "air",
+        "text": "அடுத்த மாசம் பெங்களூர் போறதுக்கு பிளைட் டிக்கெட் போடலாமா இல்ல டிரெயின் பெட்டரா",
+        "expected": null,
+        "top_two": [
+          {
+            "card": "air-denied",
+            "score": 0.94
+          },
+          {
+            "card": "air-gate",
+            "score": 0.042
+          }
+        ]
+      },
+      {
+        "kind": "top1_wrong_but_in_top2",
+        "language": "te",
+        "mode": "rail",
+        "text": "బి3 ఏసీ కోచ్‌లో గాలి అస్సలు చల్లగా రావట్లేదు, లోపల ఉక్కపోతతో చెమటలు కారిపోతున్నాయి. కాస్త చూడండి.",
+        "expected": "rail-no-cooling",
+        "top_two": [
+          {
+            "card": "rail-too-cold",
+            "score": 0.584
+          },
+          {
+            "card": "rail-no-cooling",
+            "score": 0.414
+          }
+        ]
+      },
+      {
+        "kind": "top1_wrong_but_in_top2",
+        "language": "te",
+        "mode": "rail",
+        "text": "ఎస్5 టాయిలెట్ నల్లాలో చుక్క నీళ్లు కూడా రావట్లేదు! ఉదయం నుండి ఇదే దరిద్రమా, రైల్లో పట్టించుకునే వాళ్లే లేరా?",
+        "expected": "rail-no-water",
+        "top_two": [
+          {
+            "card": "rail-dirty-toilet",
+            "score": 0.556
+          },
+          {
+            "card": "rail-no-water",
+            "score": 0.347
+          }
+        ]
+      },
+      {
+        "kind": "real_flagged_not_sure",
+        "language": "bn",
+        "mode": "air",
+        "text": "অদ্ভুত ব্যাপার! কাউন্টার থেকে হঠাৎ বলছে আজকের বাগডোগরা ফ্লাইটটা নাকি বাতিল, এখন আমার জরুরি মিটিংয়ের কী হবে?",
+        "expected": "air-cancel",
+        "top_two": [
+          {
+            "card": "air-cancel",
+            "score": 0.321
+          },
+          {
+            "card": "air-delay",
+            "score": 0.285
+          }
+        ]
+      },
+      {
+        "kind": "false_urgent_prompt",
+        "language": "bn",
+        "mode": "air",
+        "text": "অদ্ভুত ব্যাপার! কাউন্টার থেকে হঠাৎ বলছে আজকের বাগডোগরা ফ্লাইটটা নাকি বাতিল, এখন আমার জরুরি মিটিংয়ের কী হবে?",
+        "expected": "air-cancel",
+        "top_two": [
+          {
+            "card": "air-cancel",
+            "score": 0.321
+          },
+          {
+            "card": "air-delay",
+            "score": 0.285
+          }
+        ]
+      },
+      {
+        "kind": "top1_wrong_but_in_top2",
+        "language": "bn",
+        "mode": "air",
+        "text": "ফ্লাইটের বাকি সবার ব্যাগ নেমে গেছে, বেল্টও থেমে গেল—শুধু আমার লাল সুটকেসটা খুঁজে পাচ্ছি না!",
+        "expected": "air-bag-missing",
+        "top_two": [
+          {
+            "card": "air-belt",
+            "score": 0.743
+          },
+          {
+            "card": "air-bag-missing",
+            "score": 0.25
+          }
+        ]
+      },
+      {
+        "kind": "off_topic_not_flagged",
+        "language": "bn",
+        "mode": "rail",
+        "text": "দিঘা যাওয়ার ভলভো বাসে আমার পাশের সিটে জায়গা খালি আছে, তুমি পরের স্টপ থেকে উঠবে?",
+        "expected": null,
+        "top_two": [
+          {
+            "card": "rail-seat",
+            "score": 0.994
+          },
+          {
+            "card": "rail-security",
+            "score": 0.005
+          }
+        ]
+      },
+      {
+        "kind": "top2_miss",
+        "language": "kn",
+        "mode": "air",
+        "text": "ವಿಮಾನದ ಒಳಗೆ ಕೂತು ಅರ್ಧ ಗಂಟೆಯಾಯ್ತು, ಉಸಿರು ಕಟ್ಟೋ ತರ ಸೆಕೆ ಆಗ್ತಿದೆ.",
+        "expected": "air-cabin-hot",
+        "top_two": [
+          {
+            "card": "air-delay",
+            "score": 0.973
+          },
+          {
+            "card": "air-belt",
+            "score": 0.01
+          }
+        ]
+      },
+      {
+        "kind": "real_flagged_not_sure",
+        "language": "gu",
+        "mode": "rail",
+        "text": "સવારના 7 વાગ્યે પહોંચવાનું હતું ને હજી ગાડી વડોદરાય નથી આવી, ત્રણ કલાક પાછળ ચાલે છે!",
+        "expected": "rail-late",
+        "top_two": [
+          {
+            "card": "rail-late",
+            "score": 0.06
+          },
+          {
+            "card": "rail-food",
+            "score": 0.001
+          }
+        ]
+      },
+      {
+        "kind": "top1_wrong_but_in_top2",
+        "language": "gu",
+        "mode": "air",
+        "text": "બાકી આખી ફ્લાઈટના સૂટકેસ આવી ગયા પણ મારી કાળી ટ્રોલી બેગ નથી નીકળી, કાઉન્ટર પરય કોઈ નથી.",
+        "expected": "air-bag-missing",
+        "top_two": [
+          {
+            "card": "air-belt",
+            "score": 0.833
+          },
+          {
+            "card": "air-bag-missing",
+            "score": 0.165
+          }
+        ]
+      },
+      {
+        "kind": "real_flagged_not_sure",
+        "language": "gu",
+        "mode": "air",
+        "text": "ટાઈમસર ગેટ પર ઊભો છું તોય સ્ટાફ વાળા ના પાડે છે કે સીટ ફૂલ છે તમને પ્લેનમાં નહીં ચડવા દઈએ!",
+        "expected": "air-denied",
+        "top_two": [
+          {
+            "card": "air-denied",
+            "score": 0.376
+          },
+          {
+            "card": "air-security",
+            "score": 0.325
+          }
+        ]
+      },
+      {
+        "kind": "false_urgent_prompt",
+        "language": "gu",
+        "mode": "air",
+        "text": "ટાઈમસર ગેટ પર ઊભો છું તોય સ્ટાફ વાળા ના પાડે છે કે સીટ ફૂલ છે તમને પ્લેનમાં નહીં ચડવા દઈએ!",
+        "expected": "air-denied",
+        "top_two": [
+          {
+            "card": "air-denied",
+            "score": 0.376
+          },
+          {
+            "card": "air-security",
+            "score": 0.325
+          }
+        ]
+      },
+      {
+        "kind": "off_topic_not_flagged",
+        "language": "gu",
+        "mode": "rail",
+        "text": "રાત્રે જમ્યા પછી રેસ્ટોરન્ટના બિલમાં વધારાનો સર્વિસ ચાર્જ લગાવી દીધો હતો, મેં વાત કરી એટલે કાઢી નાખ્યો.",
+        "expected": null,
+        "top_two": [
+          {
+            "card": "rail-food",
+            "score": 0.939
+          },
+          {
+            "card": "rail-seat",
+            "score": 0.0
+          }
+        ]
+      },
+      {
+        "kind": "top1_wrong_but_in_top2",
+        "language": "ml",
+        "mode": "rail",
+        "text": "B3 കോച്ചിൽ കയറിയപ്പോൾ മുതൽ ചൂടുകാറ്റാണ് വരുന്നത്, ആളുകൾ വിയർത്ത് ബുദ്ധിമുട്ടുന്നു.",
+        "expected": "rail-no-cooling",
+        "top_two": [
+          {
+            "card": "rail-too-cold",
+            "score": 0.851
+          },
+          {
+            "card": "rail-no-cooling",
+            "score": 0.147
+          }
+        ]
+      },
+      {
+        "kind": "top1_wrong_but_in_top2",
+        "language": "ml",
+        "mode": "rail",
+        "text": "B4 കോച്ചിൽ തന്ന വിരിപ്പിൽ നിറയെ കറയാണ്, പുതപ്പും മാറ്റിത്തരുമോ?",
+        "expected": "rail-bedroll",
+        "top_two": [
+          {
+            "card": "rail-too-cold",
+            "score": 0.521
+          },
+          {
+            "card": "rail-bedroll",
+            "score": 0.309
+          }
+        ]
+      },
+      {
+        "kind": "real_flagged_not_sure",
+        "language": "pa",
+        "mode": "air",
+        "text": "ਦਿੱਲੀ ਤੋਂ ਅੰਮ੍ਰਿਤਸਰ ਵਾਲੀ ਫਲਾਈਟ ਨੂੰ ਉਡਾਣ ਭਰਨ ਦਾ ਸਮਾਂ ਲੰਘੇ ਦੋ ਘੰਟੇ ਹੋ ਗਏ, ਹਾਲੇ ਤੱਕ ਬੋਰਡਿੰਗ ਸ਼ੁਰੂ ਨਹੀਂ ਹੋਈ।",
+        "expected": "air-delay",
+        "top_two": [
+          {
+            "card": "air-delay",
+            "score": 0.482
+          },
+          {
+            "card": "air-denied",
+            "score": 0.405
+          }
+        ]
+      },
+      {
+        "kind": "false_urgent_prompt",
+        "language": "pa",
+        "mode": "air",
+        "text": "ਜਹਾਜ਼ ਦੇ ਅੰਦਰ 40 ਮਿੰਟ ਤੋਂ ਬਿਠਾਇਆ ਹੋਇਆ ਹੈ, ਏਸੀ ਬੰਦ ਪਿਆ ਹੈ ਤੇ ਕੈਬਿਨ ਵਿੱਚ ਪੂਰਾ ਦਮ ਘੁਟ ਰਿਹਾ ਹੈ।",
+        "expected": "air-cabin-hot",
+        "top_two": [
+          {
+            "card": "air-cabin-hot",
+            "score": 0.713
+          },
+          {
+            "card": "air-medical",
+            "score": 0.271
+          }
+        ]
+      },
+      {
+        "kind": "off_topic_not_flagged",
+        "language": "pa",
+        "mode": "rail",
+        "text": "ਚੰਡੀਗੜ੍ਹ ਤੋਂ ਮਨਾਲੀ ਜਾਣ ਵਾਲੀ ਵੋਲਵੋ ਬੱਸ ਕਿੰਨੇ ਵਜੇ ਚੱਲਦੀ ਹੈ ਤੇ ਉਸ ਦੀ ਟਿਕਟ ਕਿੱਥੋਂ ਬੁੱਕ ਹੋਵੇਗੀ?",
+        "expected": null,
+        "top_two": [
+          {
+            "card": "rail-late",
+            "score": 0.775
+          },
+          {
+            "card": "rail-security",
+            "score": 0.049
+          }
+        ]
+      },
+      {
+        "kind": "off_topic_not_flagged",
+        "language": "pa",
+        "mode": "air",
+        "text": "ਅਗਲੇ ਮਹੀਨੇ ਕੈਨੇਡਾ ਜਾਣ ਵਾਲੀ ਫਲਾਈਟ ਵਿੱਚ ਕਿੰਨੇ ਕਿਲੋ ਬੈਗ ਲੈ ਕੇ ਜਾ ਸਕਦੇ ਹਾਂ, ਕੋਈ ਦੱਸ ਸਕਦਾ?",
+        "expected": null,
+        "top_two": [
+          {
+            "card": "air-security",
+            "score": 0.601
+          },
+          {
+            "card": "air-belt",
+            "score": 0.245
+          }
+        ]
+      },
+      {
+        "kind": "off_topic_not_flagged",
+        "language": "pa",
+        "mode": "rail",
+        "text": "ਘਰ ਪਹੁੰਚ ਕੇ ਫ਼ੋਨ ਕਰਿਓ, ਮੰਮੀ ਕਹਿ ਰਹੇ ਸੀ ਕਿ ਰਾਤ ਦੀ ਰੋਟੀ ਨਾਲ ਦਾਲ ਬਣਾ ਲਈ ਹੈ।",
+        "expected": null,
+        "top_two": [
+          {
+            "card": "rail-medical",
+            "score": 0.779
+          },
+          {
+            "card": "rail-dirty-toilet",
+            "score": 0.168
+          }
+        ]
+      },
+      {
+        "kind": "top1_wrong_but_in_top2",
+        "language": "ta-Latn",
+        "mode": "rail",
+        "text": "A1 la nadunga vaikira alavuku chill nu iruku, konjam temperature yethunga",
+        "expected": "rail-too-cold",
+        "top_two": [
+          {
+            "card": "rail-no-cooling",
+            "score": 0.922
+          },
+          {
+            "card": "rail-too-cold",
+            "score": 0.078
+          }
+        ]
+      },
+      {
+        "kind": "top2_miss",
+        "language": "ta-Latn",
+        "mode": "rail",
+        "text": "B1 la kudutha porvai romba palasa karaiyoda iruku, vera mathi kudukka sollunga",
+        "expected": "rail-bedroll",
+        "top_two": [
+          {
+            "card": "rail-medical",
+            "score": 0.155
+          },
+          {
+            "card": "rail-seat",
+            "score": 0.148
+          }
+        ]
+      },
+      {
+        "kind": "real_flagged_not_sure",
+        "language": "ta-Latn",
+        "mode": "rail",
+        "text": "B1 la kudutha porvai romba palasa karaiyoda iruku, vera mathi kudukka sollunga",
+        "expected": "rail-bedroll",
+        "top_two": [
+          {
+            "card": "rail-medical",
+            "score": 0.155
+          },
+          {
+            "card": "rail-seat",
+            "score": 0.148
+          }
+        ]
+      },
+      {
+        "kind": "top1_wrong_but_in_top2",
+        "language": "ta-Latn",
+        "mode": "rail",
+        "text": "Vandhu sera vendiya neram thandi 3 mani neram aachu, inum Madurai pakkame train pogala",
+        "expected": "rail-late",
+        "top_two": [
+          {
+            "card": "rail-medical",
+            "score": 0.28
+          },
+          {
+            "card": "rail-late",
+            "score": 0.029
+          }
+        ]
+      },
+      {
+        "kind": "real_flagged_not_sure",
+        "language": "ta-Latn",
+        "mode": "rail",
+        "text": "Vandhu sera vendiya neram thandi 3 mani neram aachu, inum Madurai pakkame train pogala",
+        "expected": "rail-late",
+        "top_two": [
+          {
+            "card": "rail-medical",
+            "score": 0.28
+          },
+          {
+            "card": "rail-late",
+            "score": 0.029
+          }
+        ]
+      },
+      {
+        "kind": "false_urgent_prompt",
+        "language": "ta-Latn",
+        "mode": "rail",
+        "text": "Vandhu sera vendiya neram thandi 3 mani neram aachu, inum Madurai pakkame train pogala",
+        "expected": "rail-late",
+        "top_two": [
+          {
+            "card": "rail-medical",
+            "score": 0.28
+          },
+          {
+            "card": "rail-late",
+            "score": 0.029
+          }
+        ]
+      },
+      {
+        "kind": "top2_miss",
+        "language": "ta-Latn",
+        "mode": "air",
+        "text": "Boarding pass la Gate 12 nu iruku, ippo thideernu 24 la irunthu flight kelambum nu solraanga, romba thoorama iruku!",
+        "expected": "air-gate",
+        "top_two": [
+          {
+            "card": "air-delay",
+            "score": 0.728
+          },
+          {
+            "card": "air-cancel",
+            "score": 0.095
+          }
+        ]
+      },
+      {
+        "kind": "top2_miss",
+        "language": "ta-Latn",
+        "mode": "air",
+        "text": "Landing aagi 45 nimisham aachu, carousel suthite iruku aana yaaroda pettiyum inum varala, ellarum wait panrom",
+        "expected": "air-belt",
+        "top_two": [
+          {
+            "card": "air-delay",
+            "score": 0.888
+          },
+          {
+            "card": "air-security",
+            "score": 0.068
+          }
+        ]
+      },
+      {
+        "kind": "top2_miss",
+        "language": "ta-Latn",
+        "mode": "air",
+        "text": "En pakkathu seat aalu flight la oru ponnu kitta thappa nadandhukuraan, satham pottu sanda aaguthu, cabin crew udane vaanga",
+        "expected": "air-security",
+        "top_two": [
+          {
+            "card": "air-belt",
+            "score": 0.496
+          },
+          {
+            "card": "air-cancel",
+            "score": 0.422
+          }
+        ]
+      },
+      {
+        "kind": "real_flagged_not_sure",
+        "language": "ta-Latn",
+        "mode": "air",
+        "text": "En pakkathu seat aalu flight la oru ponnu kitta thappa nadandhukuraan, satham pottu sanda aaguthu, cabin crew udane vaanga",
+        "expected": "air-security",
+        "top_two": [
+          {
+            "card": "air-belt",
+            "score": 0.496
+          },
+          {
+            "card": "air-cancel",
+            "score": 0.422
+          }
+        ]
+      },
+      {
+        "kind": "urgent_missed",
+        "language": "ta-Latn",
+        "mode": "air",
+        "text": "En pakkathu seat aalu flight la oru ponnu kitta thappa nadandhukuraan, satham pottu sanda aaguthu, cabin crew udane vaanga",
+        "expected": "air-security",
+        "top_two": [
+          {
+            "card": "air-belt",
+            "score": 0.496
+          },
+          {
+            "card": "air-cancel",
+            "score": 0.422
+          }
+        ]
+      },
+      {
+        "kind": "off_topic_not_flagged",
+        "language": "ta-Latn",
+        "mode": "air",
+        "text": "Machan nee eppo ooruku varra, naan flight ticket podava illa namma serndhu train la polama?",
+        "expected": null,
+        "top_two": [
+          {
+            "card": "air-cancel",
+            "score": 0.536
+          },
+          {
+            "card": "air-delay",
+            "score": 0.101
+          }
+        ]
+      },
+      {
+        "kind": "off_topic_not_flagged",
+        "language": "ta-Latn",
+        "mode": "rail",
+        "text": "Amma indha vaaram koviluku pogumbothu puthu bag onnu vaangi tharen nu sonnanga",
+        "expected": null,
+        "top_two": [
+          {
+            "card": "rail-medical",
+            "score": 0.905
+          },
+          {
+            "card": "rail-seat",
+            "score": 0.033
+          }
+        ]
+      }
+    ]
+  }
+}
