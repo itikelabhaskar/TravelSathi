@@ -1,0 +1,2542 @@
+{
+  "date": "2026-12-16",
+  "backend": "local",
+  "model": {
+    "name": "Param2-Embedding-1.4B",
+    "revision": "87559b19396cd2de69b45854e4b148fb06fa047c"
+  },
+  "cards": {
+    "last_changed_in": "77b93dd",
+    "fresh_reports_written_after": "77b93dd"
+  },
+  "fresh_data": "synthetic, written by an offline text generator from issue names only",
+  "samples": {
+    "fresh": 125,
+    "tuned_on_replay": 30,
+    "tuned_on_heldout": 40
+  },
+  "cosine_threshold": 0.78,
+  "model_calls": {
+    "calls": 191,
+    "texts": 265
+  },
+  "keyword_baseline": {
+    "fresh": {
+      "samples": {
+        "total": 125,
+        "real": 105,
+        "off_topic": 20
+      },
+      "top1": {
+        "hit": 20,
+        "total": 105,
+        "pct": 19.0
+      },
+      "top2": {
+        "hit": 31,
+        "total": 105,
+        "pct": 29.5
+      },
+      "top1_by_language": {
+        "bn": {
+          "hit": 2,
+          "total": 10,
+          "pct": 20.0
+        },
+        "en": {
+          "hit": 5,
+          "total": 9,
+          "pct": 55.6
+        },
+        "gu": {
+          "hit": 0,
+          "total": 9,
+          "pct": 0.0
+        },
+        "hi": {
+          "hit": 2,
+          "total": 10,
+          "pct": 20.0
+        },
+        "hi-Latn": {
+          "hit": 5,
+          "total": 9,
+          "pct": 55.6
+        },
+        "kn": {
+          "hit": 0,
+          "total": 10,
+          "pct": 0.0
+        },
+        "ml": {
+          "hit": 0,
+          "total": 9,
+          "pct": 0.0
+        },
+        "mr": {
+          "hit": 2,
+          "total": 10,
+          "pct": 20.0
+        },
+        "pa": {
+          "hit": 0,
+          "total": 9,
+          "pct": 0.0
+        },
+        "ta": {
+          "hit": 2,
+          "total": 10,
+          "pct": 20.0
+        },
+        "te": {
+          "hit": 2,
+          "total": 10,
+          "pct": 20.0
+        }
+      },
+      "top2_by_language": {
+        "bn": {
+          "hit": 2,
+          "total": 10,
+          "pct": 20.0
+        },
+        "en": {
+          "hit": 7,
+          "total": 9,
+          "pct": 77.8
+        },
+        "gu": {
+          "hit": 2,
+          "total": 9,
+          "pct": 22.2
+        },
+        "hi": {
+          "hit": 2,
+          "total": 10,
+          "pct": 20.0
+        },
+        "hi-Latn": {
+          "hit": 6,
+          "total": 9,
+          "pct": 66.7
+        },
+        "kn": {
+          "hit": 2,
+          "total": 10,
+          "pct": 20.0
+        },
+        "ml": {
+          "hit": 2,
+          "total": 9,
+          "pct": 22.2
+        },
+        "mr": {
+          "hit": 2,
+          "total": 10,
+          "pct": 20.0
+        },
+        "pa": {
+          "hit": 2,
+          "total": 9,
+          "pct": 22.2
+        },
+        "ta": {
+          "hit": 2,
+          "total": 10,
+          "pct": 20.0
+        },
+        "te": {
+          "hit": 2,
+          "total": 10,
+          "pct": 20.0
+        }
+      },
+      "top1_by_script_group": {
+        "Devanagari (hi, mr)": {
+          "hit": 4,
+          "total": 20,
+          "pct": 20.0
+        },
+        "Dravidian scripts (ta, te, kn, ml)": {
+          "hit": 4,
+          "total": 39,
+          "pct": 10.3
+        },
+        "Latin script (en, hi-Latn)": {
+          "hit": 10,
+          "total": 18,
+          "pct": 55.6
+        },
+        "Other Indic scripts (bn, gu, pa)": {
+          "hit": 2,
+          "total": 28,
+          "pct": 7.1
+        }
+      },
+      "top2_by_script_group": {
+        "Devanagari (hi, mr)": {
+          "hit": 4,
+          "total": 20,
+          "pct": 20.0
+        },
+        "Dravidian scripts (ta, te, kn, ml)": {
+          "hit": 8,
+          "total": 39,
+          "pct": 20.5
+        },
+        "Latin script (en, hi-Latn)": {
+          "hit": 13,
+          "total": 18,
+          "pct": 72.2
+        },
+        "Other Indic scripts (bn, gu, pa)": {
+          "hit": 6,
+          "total": 28,
+          "pct": 21.4
+        }
+      },
+      "real_flagged_not_sure": {
+        "hit": 89,
+        "total": 105,
+        "pct": 84.8
+      },
+      "off_topic_flagged": {
+        "hit": 17,
+        "total": 20,
+        "pct": 85.0
+      },
+      "urgent_prompt_caught": {
+        "hit": 3,
+        "total": 20,
+        "pct": 15.0
+      },
+      "false_urgent_prompts": {
+        "hit": 2,
+        "total": 85,
+        "pct": 2.4
+      }
+    },
+    "tuned_on": {
+      "replay": {
+        "samples": {
+          "total": 30,
+          "real": 30,
+          "off_topic": 0
+        },
+        "top1": {
+          "hit": 20,
+          "total": 30,
+          "pct": 66.7
+        },
+        "top2": {
+          "hit": 21,
+          "total": 30,
+          "pct": 70.0
+        },
+        "top1_by_language": {
+          "en": {
+            "hit": 10,
+            "total": 10,
+            "pct": 100.0
+          },
+          "hi": {
+            "hit": 5,
+            "total": 8,
+            "pct": 62.5
+          },
+          "hi-Latn": {
+            "hit": 0,
+            "total": 1,
+            "pct": 0.0
+          },
+          "mr": {
+            "hit": 2,
+            "total": 4,
+            "pct": 50.0
+          },
+          "ta": {
+            "hit": 2,
+            "total": 3,
+            "pct": 66.7
+          },
+          "te": {
+            "hit": 1,
+            "total": 4,
+            "pct": 25.0
+          }
+        },
+        "top2_by_language": {
+          "en": {
+            "hit": 10,
+            "total": 10,
+            "pct": 100.0
+          },
+          "hi": {
+            "hit": 5,
+            "total": 8,
+            "pct": 62.5
+          },
+          "hi-Latn": {
+            "hit": 1,
+            "total": 1,
+            "pct": 100.0
+          },
+          "mr": {
+            "hit": 2,
+            "total": 4,
+            "pct": 50.0
+          },
+          "ta": {
+            "hit": 2,
+            "total": 3,
+            "pct": 66.7
+          },
+          "te": {
+            "hit": 1,
+            "total": 4,
+            "pct": 25.0
+          }
+        },
+        "top1_by_script_group": {
+          "Devanagari (hi, mr)": {
+            "hit": 7,
+            "total": 12,
+            "pct": 58.3
+          },
+          "Dravidian scripts (ta, te, kn, ml)": {
+            "hit": 3,
+            "total": 7,
+            "pct": 42.9
+          },
+          "Latin script (en, hi-Latn)": {
+            "hit": 10,
+            "total": 11,
+            "pct": 90.9
+          }
+        },
+        "top2_by_script_group": {
+          "Devanagari (hi, mr)": {
+            "hit": 7,
+            "total": 12,
+            "pct": 58.3
+          },
+          "Dravidian scripts (ta, te, kn, ml)": {
+            "hit": 3,
+            "total": 7,
+            "pct": 42.9
+          },
+          "Latin script (en, hi-Latn)": {
+            "hit": 11,
+            "total": 11,
+            "pct": 100.0
+          }
+        },
+        "real_flagged_not_sure": {
+          "hit": 19,
+          "total": 30,
+          "pct": 63.3
+        }
+      },
+      "heldout": {
+        "samples": {
+          "total": 40,
+          "real": 40,
+          "off_topic": 0
+        },
+        "top1": {
+          "hit": 10,
+          "total": 40,
+          "pct": 25.0
+        },
+        "top2": {
+          "hit": 15,
+          "total": 40,
+          "pct": 37.5
+        },
+        "top1_by_language": {
+          "bn": {
+            "hit": 2,
+            "total": 5,
+            "pct": 40.0
+          },
+          "en": {
+            "hit": 4,
+            "total": 5,
+            "pct": 80.0
+          },
+          "gu": {
+            "hit": 0,
+            "total": 3,
+            "pct": 0.0
+          },
+          "hi": {
+            "hit": 0,
+            "total": 4,
+            "pct": 0.0
+          },
+          "hi-Latn": {
+            "hit": 2,
+            "total": 3,
+            "pct": 66.7
+          },
+          "kn": {
+            "hit": 2,
+            "total": 4,
+            "pct": 50.0
+          },
+          "ml": {
+            "hit": 0,
+            "total": 3,
+            "pct": 0.0
+          },
+          "mr": {
+            "hit": 0,
+            "total": 3,
+            "pct": 0.0
+          },
+          "pa": {
+            "hit": 0,
+            "total": 3,
+            "pct": 0.0
+          },
+          "ta": {
+            "hit": 0,
+            "total": 4,
+            "pct": 0.0
+          },
+          "te": {
+            "hit": 0,
+            "total": 3,
+            "pct": 0.0
+          }
+        },
+        "top2_by_language": {
+          "bn": {
+            "hit": 2,
+            "total": 5,
+            "pct": 40.0
+          },
+          "en": {
+            "hit": 4,
+            "total": 5,
+            "pct": 80.0
+          },
+          "gu": {
+            "hit": 2,
+            "total": 3,
+            "pct": 66.7
+          },
+          "hi": {
+            "hit": 1,
+            "total": 4,
+            "pct": 25.0
+          },
+          "hi-Latn": {
+            "hit": 3,
+            "total": 3,
+            "pct": 100.0
+          },
+          "kn": {
+            "hit": 2,
+            "total": 4,
+            "pct": 50.0
+          },
+          "ml": {
+            "hit": 1,
+            "total": 3,
+            "pct": 33.3
+          },
+          "mr": {
+            "hit": 0,
+            "total": 3,
+            "pct": 0.0
+          },
+          "pa": {
+            "hit": 0,
+            "total": 3,
+            "pct": 0.0
+          },
+          "ta": {
+            "hit": 0,
+            "total": 4,
+            "pct": 0.0
+          },
+          "te": {
+            "hit": 0,
+            "total": 3,
+            "pct": 0.0
+          }
+        },
+        "top1_by_script_group": {
+          "Devanagari (hi, mr)": {
+            "hit": 0,
+            "total": 7,
+            "pct": 0.0
+          },
+          "Dravidian scripts (ta, te, kn, ml)": {
+            "hit": 2,
+            "total": 14,
+            "pct": 14.3
+          },
+          "Latin script (en, hi-Latn)": {
+            "hit": 6,
+            "total": 8,
+            "pct": 75.0
+          },
+          "Other Indic scripts (bn, gu, pa)": {
+            "hit": 2,
+            "total": 11,
+            "pct": 18.2
+          }
+        },
+        "top2_by_script_group": {
+          "Devanagari (hi, mr)": {
+            "hit": 1,
+            "total": 7,
+            "pct": 14.3
+          },
+          "Dravidian scripts (ta, te, kn, ml)": {
+            "hit": 3,
+            "total": 14,
+            "pct": 21.4
+          },
+          "Latin script (en, hi-Latn)": {
+            "hit": 7,
+            "total": 8,
+            "pct": 87.5
+          },
+          "Other Indic scripts (bn, gu, pa)": {
+            "hit": 4,
+            "total": 11,
+            "pct": 36.4
+          }
+        },
+        "real_flagged_not_sure": {
+          "hit": 32,
+          "total": 40,
+          "pct": 80.0
+        }
+      }
+    }
+  },
+  "widths": {
+    "2048": {
+      "fresh": {
+        "samples": {
+          "total": 125,
+          "real": 105,
+          "off_topic": 20
+        },
+        "top1": {
+          "hit": 97,
+          "total": 105,
+          "pct": 92.4
+        },
+        "top2": {
+          "hit": 100,
+          "total": 105,
+          "pct": 95.2
+        },
+        "top1_by_language": {
+          "bn": {
+            "hit": 10,
+            "total": 10,
+            "pct": 100.0
+          },
+          "en": {
+            "hit": 9,
+            "total": 9,
+            "pct": 100.0
+          },
+          "gu": {
+            "hit": 8,
+            "total": 9,
+            "pct": 88.9
+          },
+          "hi": {
+            "hit": 10,
+            "total": 10,
+            "pct": 100.0
+          },
+          "hi-Latn": {
+            "hit": 6,
+            "total": 9,
+            "pct": 66.7
+          },
+          "kn": {
+            "hit": 9,
+            "total": 10,
+            "pct": 90.0
+          },
+          "ml": {
+            "hit": 9,
+            "total": 9,
+            "pct": 100.0
+          },
+          "mr": {
+            "hit": 10,
+            "total": 10,
+            "pct": 100.0
+          },
+          "pa": {
+            "hit": 9,
+            "total": 9,
+            "pct": 100.0
+          },
+          "ta": {
+            "hit": 9,
+            "total": 10,
+            "pct": 90.0
+          },
+          "te": {
+            "hit": 8,
+            "total": 10,
+            "pct": 80.0
+          }
+        },
+        "top2_by_language": {
+          "bn": {
+            "hit": 10,
+            "total": 10,
+            "pct": 100.0
+          },
+          "en": {
+            "hit": 9,
+            "total": 9,
+            "pct": 100.0
+          },
+          "gu": {
+            "hit": 8,
+            "total": 9,
+            "pct": 88.9
+          },
+          "hi": {
+            "hit": 10,
+            "total": 10,
+            "pct": 100.0
+          },
+          "hi-Latn": {
+            "hit": 7,
+            "total": 9,
+            "pct": 77.8
+          },
+          "kn": {
+            "hit": 9,
+            "total": 10,
+            "pct": 90.0
+          },
+          "ml": {
+            "hit": 9,
+            "total": 9,
+            "pct": 100.0
+          },
+          "mr": {
+            "hit": 10,
+            "total": 10,
+            "pct": 100.0
+          },
+          "pa": {
+            "hit": 9,
+            "total": 9,
+            "pct": 100.0
+          },
+          "ta": {
+            "hit": 9,
+            "total": 10,
+            "pct": 90.0
+          },
+          "te": {
+            "hit": 10,
+            "total": 10,
+            "pct": 100.0
+          }
+        },
+        "top1_by_script_group": {
+          "Devanagari (hi, mr)": {
+            "hit": 20,
+            "total": 20,
+            "pct": 100.0
+          },
+          "Dravidian scripts (ta, te, kn, ml)": {
+            "hit": 35,
+            "total": 39,
+            "pct": 89.7
+          },
+          "Latin script (en, hi-Latn)": {
+            "hit": 15,
+            "total": 18,
+            "pct": 83.3
+          },
+          "Other Indic scripts (bn, gu, pa)": {
+            "hit": 27,
+            "total": 28,
+            "pct": 96.4
+          }
+        },
+        "top2_by_script_group": {
+          "Devanagari (hi, mr)": {
+            "hit": 20,
+            "total": 20,
+            "pct": 100.0
+          },
+          "Dravidian scripts (ta, te, kn, ml)": {
+            "hit": 37,
+            "total": 39,
+            "pct": 94.9
+          },
+          "Latin script (en, hi-Latn)": {
+            "hit": 16,
+            "total": 18,
+            "pct": 88.9
+          },
+          "Other Indic scripts (bn, gu, pa)": {
+            "hit": 27,
+            "total": 28,
+            "pct": 96.4
+          }
+        },
+        "real_flagged_not_sure": {
+          "hit": 3,
+          "total": 105,
+          "pct": 2.9
+        },
+        "off_topic_flagged": {
+          "hit": 15,
+          "total": 20,
+          "pct": 75.0
+        },
+        "urgent_prompt_caught": {
+          "hit": 19,
+          "total": 20,
+          "pct": 95.0
+        },
+        "false_urgent_prompts": {
+          "hit": 7,
+          "total": 85,
+          "pct": 8.2
+        },
+        "grouping": {
+          "pairs": 2710,
+          "true_pairs": 210,
+          "cosine_threshold": 0.78,
+          "same_top_card": {
+            "tp": 180,
+            "wrong_merges": 42,
+            "missed": 30,
+            "precision": {
+              "hit": 180,
+              "total": 222,
+              "pct": 81.1
+            },
+            "recall": {
+              "hit": 180,
+              "total": 210,
+              "pct": 85.7
+            },
+            "f1": 0.833
+          },
+          "plain_cosine": {
+            "tp": 197,
+            "wrong_merges": 1765,
+            "missed": 13,
+            "precision": {
+              "hit": 197,
+              "total": 1962,
+              "pct": 10.0
+            },
+            "recall": {
+              "hit": 197,
+              "total": 210,
+              "pct": 93.8
+            },
+            "f1": 0.181
+          }
+        }
+      },
+      "tuned_on": {
+        "replay": {
+          "samples": {
+            "total": 30,
+            "real": 30,
+            "off_topic": 0
+          },
+          "top1": {
+            "hit": 30,
+            "total": 30,
+            "pct": 100.0
+          },
+          "top2": {
+            "hit": 30,
+            "total": 30,
+            "pct": 100.0
+          },
+          "top1_by_language": {
+            "en": {
+              "hit": 10,
+              "total": 10,
+              "pct": 100.0
+            },
+            "hi": {
+              "hit": 8,
+              "total": 8,
+              "pct": 100.0
+            },
+            "hi-Latn": {
+              "hit": 1,
+              "total": 1,
+              "pct": 100.0
+            },
+            "mr": {
+              "hit": 4,
+              "total": 4,
+              "pct": 100.0
+            },
+            "ta": {
+              "hit": 3,
+              "total": 3,
+              "pct": 100.0
+            },
+            "te": {
+              "hit": 4,
+              "total": 4,
+              "pct": 100.0
+            }
+          },
+          "top2_by_language": {
+            "en": {
+              "hit": 10,
+              "total": 10,
+              "pct": 100.0
+            },
+            "hi": {
+              "hit": 8,
+              "total": 8,
+              "pct": 100.0
+            },
+            "hi-Latn": {
+              "hit": 1,
+              "total": 1,
+              "pct": 100.0
+            },
+            "mr": {
+              "hit": 4,
+              "total": 4,
+              "pct": 100.0
+            },
+            "ta": {
+              "hit": 3,
+              "total": 3,
+              "pct": 100.0
+            },
+            "te": {
+              "hit": 4,
+              "total": 4,
+              "pct": 100.0
+            }
+          },
+          "top1_by_script_group": {
+            "Devanagari (hi, mr)": {
+              "hit": 12,
+              "total": 12,
+              "pct": 100.0
+            },
+            "Dravidian scripts (ta, te, kn, ml)": {
+              "hit": 7,
+              "total": 7,
+              "pct": 100.0
+            },
+            "Latin script (en, hi-Latn)": {
+              "hit": 11,
+              "total": 11,
+              "pct": 100.0
+            }
+          },
+          "top2_by_script_group": {
+            "Devanagari (hi, mr)": {
+              "hit": 12,
+              "total": 12,
+              "pct": 100.0
+            },
+            "Dravidian scripts (ta, te, kn, ml)": {
+              "hit": 7,
+              "total": 7,
+              "pct": 100.0
+            },
+            "Latin script (en, hi-Latn)": {
+              "hit": 11,
+              "total": 11,
+              "pct": 100.0
+            }
+          },
+          "real_flagged_not_sure": {
+            "hit": 0,
+            "total": 30,
+            "pct": 0.0
+          }
+        },
+        "heldout": {
+          "samples": {
+            "total": 40,
+            "real": 40,
+            "off_topic": 0
+          },
+          "top1": {
+            "hit": 40,
+            "total": 40,
+            "pct": 100.0
+          },
+          "top2": {
+            "hit": 40,
+            "total": 40,
+            "pct": 100.0
+          },
+          "top1_by_language": {
+            "bn": {
+              "hit": 5,
+              "total": 5,
+              "pct": 100.0
+            },
+            "en": {
+              "hit": 5,
+              "total": 5,
+              "pct": 100.0
+            },
+            "gu": {
+              "hit": 3,
+              "total": 3,
+              "pct": 100.0
+            },
+            "hi": {
+              "hit": 4,
+              "total": 4,
+              "pct": 100.0
+            },
+            "hi-Latn": {
+              "hit": 3,
+              "total": 3,
+              "pct": 100.0
+            },
+            "kn": {
+              "hit": 4,
+              "total": 4,
+              "pct": 100.0
+            },
+            "ml": {
+              "hit": 3,
+              "total": 3,
+              "pct": 100.0
+            },
+            "mr": {
+              "hit": 3,
+              "total": 3,
+              "pct": 100.0
+            },
+            "pa": {
+              "hit": 3,
+              "total": 3,
+              "pct": 100.0
+            },
+            "ta": {
+              "hit": 4,
+              "total": 4,
+              "pct": 100.0
+            },
+            "te": {
+              "hit": 3,
+              "total": 3,
+              "pct": 100.0
+            }
+          },
+          "top2_by_language": {
+            "bn": {
+              "hit": 5,
+              "total": 5,
+              "pct": 100.0
+            },
+            "en": {
+              "hit": 5,
+              "total": 5,
+              "pct": 100.0
+            },
+            "gu": {
+              "hit": 3,
+              "total": 3,
+              "pct": 100.0
+            },
+            "hi": {
+              "hit": 4,
+              "total": 4,
+              "pct": 100.0
+            },
+            "hi-Latn": {
+              "hit": 3,
+              "total": 3,
+              "pct": 100.0
+            },
+            "kn": {
+              "hit": 4,
+              "total": 4,
+              "pct": 100.0
+            },
+            "ml": {
+              "hit": 3,
+              "total": 3,
+              "pct": 100.0
+            },
+            "mr": {
+              "hit": 3,
+              "total": 3,
+              "pct": 100.0
+            },
+            "pa": {
+              "hit": 3,
+              "total": 3,
+              "pct": 100.0
+            },
+            "ta": {
+              "hit": 4,
+              "total": 4,
+              "pct": 100.0
+            },
+            "te": {
+              "hit": 3,
+              "total": 3,
+              "pct": 100.0
+            }
+          },
+          "top1_by_script_group": {
+            "Devanagari (hi, mr)": {
+              "hit": 7,
+              "total": 7,
+              "pct": 100.0
+            },
+            "Dravidian scripts (ta, te, kn, ml)": {
+              "hit": 14,
+              "total": 14,
+              "pct": 100.0
+            },
+            "Latin script (en, hi-Latn)": {
+              "hit": 8,
+              "total": 8,
+              "pct": 100.0
+            },
+            "Other Indic scripts (bn, gu, pa)": {
+              "hit": 11,
+              "total": 11,
+              "pct": 100.0
+            }
+          },
+          "top2_by_script_group": {
+            "Devanagari (hi, mr)": {
+              "hit": 7,
+              "total": 7,
+              "pct": 100.0
+            },
+            "Dravidian scripts (ta, te, kn, ml)": {
+              "hit": 14,
+              "total": 14,
+              "pct": 100.0
+            },
+            "Latin script (en, hi-Latn)": {
+              "hit": 8,
+              "total": 8,
+              "pct": 100.0
+            },
+            "Other Indic scripts (bn, gu, pa)": {
+              "hit": 11,
+              "total": 11,
+              "pct": 100.0
+            }
+          },
+          "real_flagged_not_sure": {
+            "hit": 1,
+            "total": 40,
+            "pct": 2.5
+          }
+        }
+      }
+    },
+    "512": {
+      "fresh": {
+        "samples": {
+          "total": 125,
+          "real": 105,
+          "off_topic": 20
+        },
+        "top1": {
+          "hit": 96,
+          "total": 105,
+          "pct": 91.4
+        },
+        "top2": {
+          "hit": 99,
+          "total": 105,
+          "pct": 94.3
+        },
+        "top1_by_language": {
+          "bn": {
+            "hit": 10,
+            "total": 10,
+            "pct": 100.0
+          },
+          "en": {
+            "hit": 9,
+            "total": 9,
+            "pct": 100.0
+          },
+          "gu": {
+            "hit": 8,
+            "total": 9,
+            "pct": 88.9
+          },
+          "hi": {
+            "hit": 9,
+            "total": 10,
+            "pct": 90.0
+          },
+          "hi-Latn": {
+            "hit": 6,
+            "total": 9,
+            "pct": 66.7
+          },
+          "kn": {
+            "hit": 9,
+            "total": 10,
+            "pct": 90.0
+          },
+          "ml": {
+            "hit": 9,
+            "total": 9,
+            "pct": 100.0
+          },
+          "mr": {
+            "hit": 10,
+            "total": 10,
+            "pct": 100.0
+          },
+          "pa": {
+            "hit": 9,
+            "total": 9,
+            "pct": 100.0
+          },
+          "ta": {
+            "hit": 9,
+            "total": 10,
+            "pct": 90.0
+          },
+          "te": {
+            "hit": 8,
+            "total": 10,
+            "pct": 80.0
+          }
+        },
+        "top2_by_language": {
+          "bn": {
+            "hit": 10,
+            "total": 10,
+            "pct": 100.0
+          },
+          "en": {
+            "hit": 9,
+            "total": 9,
+            "pct": 100.0
+          },
+          "gu": {
+            "hit": 8,
+            "total": 9,
+            "pct": 88.9
+          },
+          "hi": {
+            "hit": 9,
+            "total": 10,
+            "pct": 90.0
+          },
+          "hi-Latn": {
+            "hit": 7,
+            "total": 9,
+            "pct": 77.8
+          },
+          "kn": {
+            "hit": 9,
+            "total": 10,
+            "pct": 90.0
+          },
+          "ml": {
+            "hit": 9,
+            "total": 9,
+            "pct": 100.0
+          },
+          "mr": {
+            "hit": 10,
+            "total": 10,
+            "pct": 100.0
+          },
+          "pa": {
+            "hit": 9,
+            "total": 9,
+            "pct": 100.0
+          },
+          "ta": {
+            "hit": 9,
+            "total": 10,
+            "pct": 90.0
+          },
+          "te": {
+            "hit": 10,
+            "total": 10,
+            "pct": 100.0
+          }
+        },
+        "top1_by_script_group": {
+          "Devanagari (hi, mr)": {
+            "hit": 19,
+            "total": 20,
+            "pct": 95.0
+          },
+          "Dravidian scripts (ta, te, kn, ml)": {
+            "hit": 35,
+            "total": 39,
+            "pct": 89.7
+          },
+          "Latin script (en, hi-Latn)": {
+            "hit": 15,
+            "total": 18,
+            "pct": 83.3
+          },
+          "Other Indic scripts (bn, gu, pa)": {
+            "hit": 27,
+            "total": 28,
+            "pct": 96.4
+          }
+        },
+        "top2_by_script_group": {
+          "Devanagari (hi, mr)": {
+            "hit": 19,
+            "total": 20,
+            "pct": 95.0
+          },
+          "Dravidian scripts (ta, te, kn, ml)": {
+            "hit": 37,
+            "total": 39,
+            "pct": 94.9
+          },
+          "Latin script (en, hi-Latn)": {
+            "hit": 16,
+            "total": 18,
+            "pct": 88.9
+          },
+          "Other Indic scripts (bn, gu, pa)": {
+            "hit": 27,
+            "total": 28,
+            "pct": 96.4
+          }
+        },
+        "real_flagged_not_sure": {
+          "hit": 4,
+          "total": 105,
+          "pct": 3.8
+        },
+        "off_topic_flagged": {
+          "hit": 16,
+          "total": 20,
+          "pct": 80.0
+        },
+        "urgent_prompt_caught": {
+          "hit": 19,
+          "total": 20,
+          "pct": 95.0
+        },
+        "false_urgent_prompts": {
+          "hit": 5,
+          "total": 85,
+          "pct": 5.9
+        },
+        "grouping": {
+          "pairs": 2710,
+          "true_pairs": 210,
+          "cosine_threshold": 0.78,
+          "same_top_card": {
+            "tp": 178,
+            "wrong_merges": 47,
+            "missed": 32,
+            "precision": {
+              "hit": 178,
+              "total": 225,
+              "pct": 79.1
+            },
+            "recall": {
+              "hit": 178,
+              "total": 210,
+              "pct": 84.8
+            },
+            "f1": 0.818
+          },
+          "plain_cosine": {
+            "tp": 198,
+            "wrong_merges": 1692,
+            "missed": 12,
+            "precision": {
+              "hit": 198,
+              "total": 1890,
+              "pct": 10.5
+            },
+            "recall": {
+              "hit": 198,
+              "total": 210,
+              "pct": 94.3
+            },
+            "f1": 0.189
+          }
+        }
+      },
+      "tuned_on": {
+        "replay": {
+          "samples": {
+            "total": 30,
+            "real": 30,
+            "off_topic": 0
+          },
+          "top1": {
+            "hit": 30,
+            "total": 30,
+            "pct": 100.0
+          },
+          "top2": {
+            "hit": 30,
+            "total": 30,
+            "pct": 100.0
+          },
+          "top1_by_language": {
+            "en": {
+              "hit": 10,
+              "total": 10,
+              "pct": 100.0
+            },
+            "hi": {
+              "hit": 8,
+              "total": 8,
+              "pct": 100.0
+            },
+            "hi-Latn": {
+              "hit": 1,
+              "total": 1,
+              "pct": 100.0
+            },
+            "mr": {
+              "hit": 4,
+              "total": 4,
+              "pct": 100.0
+            },
+            "ta": {
+              "hit": 3,
+              "total": 3,
+              "pct": 100.0
+            },
+            "te": {
+              "hit": 4,
+              "total": 4,
+              "pct": 100.0
+            }
+          },
+          "top2_by_language": {
+            "en": {
+              "hit": 10,
+              "total": 10,
+              "pct": 100.0
+            },
+            "hi": {
+              "hit": 8,
+              "total": 8,
+              "pct": 100.0
+            },
+            "hi-Latn": {
+              "hit": 1,
+              "total": 1,
+              "pct": 100.0
+            },
+            "mr": {
+              "hit": 4,
+              "total": 4,
+              "pct": 100.0
+            },
+            "ta": {
+              "hit": 3,
+              "total": 3,
+              "pct": 100.0
+            },
+            "te": {
+              "hit": 4,
+              "total": 4,
+              "pct": 100.0
+            }
+          },
+          "top1_by_script_group": {
+            "Devanagari (hi, mr)": {
+              "hit": 12,
+              "total": 12,
+              "pct": 100.0
+            },
+            "Dravidian scripts (ta, te, kn, ml)": {
+              "hit": 7,
+              "total": 7,
+              "pct": 100.0
+            },
+            "Latin script (en, hi-Latn)": {
+              "hit": 11,
+              "total": 11,
+              "pct": 100.0
+            }
+          },
+          "top2_by_script_group": {
+            "Devanagari (hi, mr)": {
+              "hit": 12,
+              "total": 12,
+              "pct": 100.0
+            },
+            "Dravidian scripts (ta, te, kn, ml)": {
+              "hit": 7,
+              "total": 7,
+              "pct": 100.0
+            },
+            "Latin script (en, hi-Latn)": {
+              "hit": 11,
+              "total": 11,
+              "pct": 100.0
+            }
+          },
+          "real_flagged_not_sure": {
+            "hit": 0,
+            "total": 30,
+            "pct": 0.0
+          }
+        },
+        "heldout": {
+          "samples": {
+            "total": 40,
+            "real": 40,
+            "off_topic": 0
+          },
+          "top1": {
+            "hit": 40,
+            "total": 40,
+            "pct": 100.0
+          },
+          "top2": {
+            "hit": 40,
+            "total": 40,
+            "pct": 100.0
+          },
+          "top1_by_language": {
+            "bn": {
+              "hit": 5,
+              "total": 5,
+              "pct": 100.0
+            },
+            "en": {
+              "hit": 5,
+              "total": 5,
+              "pct": 100.0
+            },
+            "gu": {
+              "hit": 3,
+              "total": 3,
+              "pct": 100.0
+            },
+            "hi": {
+              "hit": 4,
+              "total": 4,
+              "pct": 100.0
+            },
+            "hi-Latn": {
+              "hit": 3,
+              "total": 3,
+              "pct": 100.0
+            },
+            "kn": {
+              "hit": 4,
+              "total": 4,
+              "pct": 100.0
+            },
+            "ml": {
+              "hit": 3,
+              "total": 3,
+              "pct": 100.0
+            },
+            "mr": {
+              "hit": 3,
+              "total": 3,
+              "pct": 100.0
+            },
+            "pa": {
+              "hit": 3,
+              "total": 3,
+              "pct": 100.0
+            },
+            "ta": {
+              "hit": 4,
+              "total": 4,
+              "pct": 100.0
+            },
+            "te": {
+              "hit": 3,
+              "total": 3,
+              "pct": 100.0
+            }
+          },
+          "top2_by_language": {
+            "bn": {
+              "hit": 5,
+              "total": 5,
+              "pct": 100.0
+            },
+            "en": {
+              "hit": 5,
+              "total": 5,
+              "pct": 100.0
+            },
+            "gu": {
+              "hit": 3,
+              "total": 3,
+              "pct": 100.0
+            },
+            "hi": {
+              "hit": 4,
+              "total": 4,
+              "pct": 100.0
+            },
+            "hi-Latn": {
+              "hit": 3,
+              "total": 3,
+              "pct": 100.0
+            },
+            "kn": {
+              "hit": 4,
+              "total": 4,
+              "pct": 100.0
+            },
+            "ml": {
+              "hit": 3,
+              "total": 3,
+              "pct": 100.0
+            },
+            "mr": {
+              "hit": 3,
+              "total": 3,
+              "pct": 100.0
+            },
+            "pa": {
+              "hit": 3,
+              "total": 3,
+              "pct": 100.0
+            },
+            "ta": {
+              "hit": 4,
+              "total": 4,
+              "pct": 100.0
+            },
+            "te": {
+              "hit": 3,
+              "total": 3,
+              "pct": 100.0
+            }
+          },
+          "top1_by_script_group": {
+            "Devanagari (hi, mr)": {
+              "hit": 7,
+              "total": 7,
+              "pct": 100.0
+            },
+            "Dravidian scripts (ta, te, kn, ml)": {
+              "hit": 14,
+              "total": 14,
+              "pct": 100.0
+            },
+            "Latin script (en, hi-Latn)": {
+              "hit": 8,
+              "total": 8,
+              "pct": 100.0
+            },
+            "Other Indic scripts (bn, gu, pa)": {
+              "hit": 11,
+              "total": 11,
+              "pct": 100.0
+            }
+          },
+          "top2_by_script_group": {
+            "Devanagari (hi, mr)": {
+              "hit": 7,
+              "total": 7,
+              "pct": 100.0
+            },
+            "Dravidian scripts (ta, te, kn, ml)": {
+              "hit": 14,
+              "total": 14,
+              "pct": 100.0
+            },
+            "Latin script (en, hi-Latn)": {
+              "hit": 8,
+              "total": 8,
+              "pct": 100.0
+            },
+            "Other Indic scripts (bn, gu, pa)": {
+              "hit": 11,
+              "total": 11,
+              "pct": 100.0
+            }
+          },
+          "real_flagged_not_sure": {
+            "hit": 1,
+            "total": 40,
+            "pct": 2.5
+          }
+        }
+      }
+    },
+    "256": {
+      "fresh": {
+        "samples": {
+          "total": 125,
+          "real": 105,
+          "off_topic": 20
+        },
+        "top1": {
+          "hit": 93,
+          "total": 105,
+          "pct": 88.6
+        },
+        "top2": {
+          "hit": 99,
+          "total": 105,
+          "pct": 94.3
+        },
+        "top1_by_language": {
+          "bn": {
+            "hit": 9,
+            "total": 10,
+            "pct": 90.0
+          },
+          "en": {
+            "hit": 9,
+            "total": 9,
+            "pct": 100.0
+          },
+          "gu": {
+            "hit": 7,
+            "total": 9,
+            "pct": 77.8
+          },
+          "hi": {
+            "hit": 10,
+            "total": 10,
+            "pct": 100.0
+          },
+          "hi-Latn": {
+            "hit": 6,
+            "total": 9,
+            "pct": 66.7
+          },
+          "kn": {
+            "hit": 8,
+            "total": 10,
+            "pct": 80.0
+          },
+          "ml": {
+            "hit": 9,
+            "total": 9,
+            "pct": 100.0
+          },
+          "mr": {
+            "hit": 9,
+            "total": 10,
+            "pct": 90.0
+          },
+          "pa": {
+            "hit": 9,
+            "total": 9,
+            "pct": 100.0
+          },
+          "ta": {
+            "hit": 8,
+            "total": 10,
+            "pct": 80.0
+          },
+          "te": {
+            "hit": 9,
+            "total": 10,
+            "pct": 90.0
+          }
+        },
+        "top2_by_language": {
+          "bn": {
+            "hit": 10,
+            "total": 10,
+            "pct": 100.0
+          },
+          "en": {
+            "hit": 9,
+            "total": 9,
+            "pct": 100.0
+          },
+          "gu": {
+            "hit": 8,
+            "total": 9,
+            "pct": 88.9
+          },
+          "hi": {
+            "hit": 10,
+            "total": 10,
+            "pct": 100.0
+          },
+          "hi-Latn": {
+            "hit": 7,
+            "total": 9,
+            "pct": 77.8
+          },
+          "kn": {
+            "hit": 9,
+            "total": 10,
+            "pct": 90.0
+          },
+          "ml": {
+            "hit": 9,
+            "total": 9,
+            "pct": 100.0
+          },
+          "mr": {
+            "hit": 10,
+            "total": 10,
+            "pct": 100.0
+          },
+          "pa": {
+            "hit": 9,
+            "total": 9,
+            "pct": 100.0
+          },
+          "ta": {
+            "hit": 9,
+            "total": 10,
+            "pct": 90.0
+          },
+          "te": {
+            "hit": 9,
+            "total": 10,
+            "pct": 90.0
+          }
+        },
+        "top1_by_script_group": {
+          "Devanagari (hi, mr)": {
+            "hit": 19,
+            "total": 20,
+            "pct": 95.0
+          },
+          "Dravidian scripts (ta, te, kn, ml)": {
+            "hit": 34,
+            "total": 39,
+            "pct": 87.2
+          },
+          "Latin script (en, hi-Latn)": {
+            "hit": 15,
+            "total": 18,
+            "pct": 83.3
+          },
+          "Other Indic scripts (bn, gu, pa)": {
+            "hit": 25,
+            "total": 28,
+            "pct": 89.3
+          }
+        },
+        "top2_by_script_group": {
+          "Devanagari (hi, mr)": {
+            "hit": 20,
+            "total": 20,
+            "pct": 100.0
+          },
+          "Dravidian scripts (ta, te, kn, ml)": {
+            "hit": 36,
+            "total": 39,
+            "pct": 92.3
+          },
+          "Latin script (en, hi-Latn)": {
+            "hit": 16,
+            "total": 18,
+            "pct": 88.9
+          },
+          "Other Indic scripts (bn, gu, pa)": {
+            "hit": 27,
+            "total": 28,
+            "pct": 96.4
+          }
+        },
+        "real_flagged_not_sure": {
+          "hit": 5,
+          "total": 105,
+          "pct": 4.8
+        },
+        "off_topic_flagged": {
+          "hit": 16,
+          "total": 20,
+          "pct": 80.0
+        },
+        "urgent_prompt_caught": {
+          "hit": 17,
+          "total": 20,
+          "pct": 85.0
+        },
+        "false_urgent_prompts": {
+          "hit": 3,
+          "total": 85,
+          "pct": 3.5
+        },
+        "grouping": {
+          "pairs": 2710,
+          "true_pairs": 210,
+          "cosine_threshold": 0.78,
+          "same_top_card": {
+            "tp": 168,
+            "wrong_merges": 66,
+            "missed": 42,
+            "precision": {
+              "hit": 168,
+              "total": 234,
+              "pct": 71.8
+            },
+            "recall": {
+              "hit": 168,
+              "total": 210,
+              "pct": 80.0
+            },
+            "f1": 0.757
+          },
+          "plain_cosine": {
+            "tp": 197,
+            "wrong_merges": 1797,
+            "missed": 13,
+            "precision": {
+              "hit": 197,
+              "total": 1994,
+              "pct": 9.9
+            },
+            "recall": {
+              "hit": 197,
+              "total": 210,
+              "pct": 93.8
+            },
+            "f1": 0.179
+          }
+        }
+      },
+      "tuned_on": {
+        "replay": {
+          "samples": {
+            "total": 30,
+            "real": 30,
+            "off_topic": 0
+          },
+          "top1": {
+            "hit": 30,
+            "total": 30,
+            "pct": 100.0
+          },
+          "top2": {
+            "hit": 30,
+            "total": 30,
+            "pct": 100.0
+          },
+          "top1_by_language": {
+            "en": {
+              "hit": 10,
+              "total": 10,
+              "pct": 100.0
+            },
+            "hi": {
+              "hit": 8,
+              "total": 8,
+              "pct": 100.0
+            },
+            "hi-Latn": {
+              "hit": 1,
+              "total": 1,
+              "pct": 100.0
+            },
+            "mr": {
+              "hit": 4,
+              "total": 4,
+              "pct": 100.0
+            },
+            "ta": {
+              "hit": 3,
+              "total": 3,
+              "pct": 100.0
+            },
+            "te": {
+              "hit": 4,
+              "total": 4,
+              "pct": 100.0
+            }
+          },
+          "top2_by_language": {
+            "en": {
+              "hit": 10,
+              "total": 10,
+              "pct": 100.0
+            },
+            "hi": {
+              "hit": 8,
+              "total": 8,
+              "pct": 100.0
+            },
+            "hi-Latn": {
+              "hit": 1,
+              "total": 1,
+              "pct": 100.0
+            },
+            "mr": {
+              "hit": 4,
+              "total": 4,
+              "pct": 100.0
+            },
+            "ta": {
+              "hit": 3,
+              "total": 3,
+              "pct": 100.0
+            },
+            "te": {
+              "hit": 4,
+              "total": 4,
+              "pct": 100.0
+            }
+          },
+          "top1_by_script_group": {
+            "Devanagari (hi, mr)": {
+              "hit": 12,
+              "total": 12,
+              "pct": 100.0
+            },
+            "Dravidian scripts (ta, te, kn, ml)": {
+              "hit": 7,
+              "total": 7,
+              "pct": 100.0
+            },
+            "Latin script (en, hi-Latn)": {
+              "hit": 11,
+              "total": 11,
+              "pct": 100.0
+            }
+          },
+          "top2_by_script_group": {
+            "Devanagari (hi, mr)": {
+              "hit": 12,
+              "total": 12,
+              "pct": 100.0
+            },
+            "Dravidian scripts (ta, te, kn, ml)": {
+              "hit": 7,
+              "total": 7,
+              "pct": 100.0
+            },
+            "Latin script (en, hi-Latn)": {
+              "hit": 11,
+              "total": 11,
+              "pct": 100.0
+            }
+          },
+          "real_flagged_not_sure": {
+            "hit": 0,
+            "total": 30,
+            "pct": 0.0
+          }
+        },
+        "heldout": {
+          "samples": {
+            "total": 40,
+            "real": 40,
+            "off_topic": 0
+          },
+          "top1": {
+            "hit": 39,
+            "total": 40,
+            "pct": 97.5
+          },
+          "top2": {
+            "hit": 40,
+            "total": 40,
+            "pct": 100.0
+          },
+          "top1_by_language": {
+            "bn": {
+              "hit": 5,
+              "total": 5,
+              "pct": 100.0
+            },
+            "en": {
+              "hit": 5,
+              "total": 5,
+              "pct": 100.0
+            },
+            "gu": {
+              "hit": 3,
+              "total": 3,
+              "pct": 100.0
+            },
+            "hi": {
+              "hit": 4,
+              "total": 4,
+              "pct": 100.0
+            },
+            "hi-Latn": {
+              "hit": 3,
+              "total": 3,
+              "pct": 100.0
+            },
+            "kn": {
+              "hit": 4,
+              "total": 4,
+              "pct": 100.0
+            },
+            "ml": {
+              "hit": 3,
+              "total": 3,
+              "pct": 100.0
+            },
+            "mr": {
+              "hit": 3,
+              "total": 3,
+              "pct": 100.0
+            },
+            "pa": {
+              "hit": 3,
+              "total": 3,
+              "pct": 100.0
+            },
+            "ta": {
+              "hit": 3,
+              "total": 4,
+              "pct": 75.0
+            },
+            "te": {
+              "hit": 3,
+              "total": 3,
+              "pct": 100.0
+            }
+          },
+          "top2_by_language": {
+            "bn": {
+              "hit": 5,
+              "total": 5,
+              "pct": 100.0
+            },
+            "en": {
+              "hit": 5,
+              "total": 5,
+              "pct": 100.0
+            },
+            "gu": {
+              "hit": 3,
+              "total": 3,
+              "pct": 100.0
+            },
+            "hi": {
+              "hit": 4,
+              "total": 4,
+              "pct": 100.0
+            },
+            "hi-Latn": {
+              "hit": 3,
+              "total": 3,
+              "pct": 100.0
+            },
+            "kn": {
+              "hit": 4,
+              "total": 4,
+              "pct": 100.0
+            },
+            "ml": {
+              "hit": 3,
+              "total": 3,
+              "pct": 100.0
+            },
+            "mr": {
+              "hit": 3,
+              "total": 3,
+              "pct": 100.0
+            },
+            "pa": {
+              "hit": 3,
+              "total": 3,
+              "pct": 100.0
+            },
+            "ta": {
+              "hit": 4,
+              "total": 4,
+              "pct": 100.0
+            },
+            "te": {
+              "hit": 3,
+              "total": 3,
+              "pct": 100.0
+            }
+          },
+          "top1_by_script_group": {
+            "Devanagari (hi, mr)": {
+              "hit": 7,
+              "total": 7,
+              "pct": 100.0
+            },
+            "Dravidian scripts (ta, te, kn, ml)": {
+              "hit": 13,
+              "total": 14,
+              "pct": 92.9
+            },
+            "Latin script (en, hi-Latn)": {
+              "hit": 8,
+              "total": 8,
+              "pct": 100.0
+            },
+            "Other Indic scripts (bn, gu, pa)": {
+              "hit": 11,
+              "total": 11,
+              "pct": 100.0
+            }
+          },
+          "top2_by_script_group": {
+            "Devanagari (hi, mr)": {
+              "hit": 7,
+              "total": 7,
+              "pct": 100.0
+            },
+            "Dravidian scripts (ta, te, kn, ml)": {
+              "hit": 14,
+              "total": 14,
+              "pct": 100.0
+            },
+            "Latin script (en, hi-Latn)": {
+              "hit": 8,
+              "total": 8,
+              "pct": 100.0
+            },
+            "Other Indic scripts (bn, gu, pa)": {
+              "hit": 11,
+              "total": 11,
+              "pct": 100.0
+            }
+          },
+          "real_flagged_not_sure": {
+            "hit": 1,
+            "total": 40,
+            "pct": 2.5
+          }
+        }
+      }
+    }
+  },
+  "errors_at_2048": [
+    {
+      "kind": "top2_miss",
+      "language": "ta",
+      "mode": "rail",
+      "text": "எஸ்2 இல்ல பி2 கோச்ல காத்தே வரல, வேர்வையா ஊத்துது, யாராவது வந்து பாருங்க",
+      "expected": "rail-no-cooling",
+      "top_two": [
+        {
+          "card": "rail-late",
+          "score": 0.774
+        },
+        {
+          "card": "rail-power",
+          "score": 0.761
+        }
+      ]
+    },
+    {
+      "kind": "real_flagged_not_sure",
+      "language": "ta",
+      "mode": "rail",
+      "text": "எஸ்2 இல்ல பி2 கோச்ல காத்தே வரல, வேர்வையா ஊத்துது, யாராவது வந்து பாருங்க",
+      "expected": "rail-no-cooling",
+      "top_two": [
+        {
+          "card": "rail-late",
+          "score": 0.774
+        },
+        {
+          "card": "rail-power",
+          "score": 0.761
+        }
+      ]
+    },
+    {
+      "kind": "top1_wrong_but_in_top2",
+      "language": "te",
+      "mode": "rail",
+      "text": "ఏ1 బోగీలో చాలా ఉక్కపోతగా ఉంది, ఏసీ అసలు కూలింగ్ ఇవ్వట్లేదు ప్లీజ్ చూడండి",
+      "expected": "rail-no-cooling",
+      "top_two": [
+        {
+          "card": "rail-power",
+          "score": 0.783
+        },
+        {
+          "card": "rail-no-cooling",
+          "score": 0.781
+        }
+      ]
+    },
+    {
+      "kind": "top1_wrong_but_in_top2",
+      "language": "hi-Latn",
+      "mode": "rail",
+      "text": "washroom me ek boond pani nhi aa rha subah se, pls bharwao",
+      "expected": "rail-no-water",
+      "top_two": [
+        {
+          "card": "rail-dirty-toilet",
+          "score": 0.865
+        },
+        {
+          "card": "rail-no-water",
+          "score": 0.86
+        }
+      ]
+    },
+    {
+      "kind": "top2_miss",
+      "language": "gu",
+      "mode": "rail",
+      "text": "એ2 માં હજી સુધી ચાદર અને તકિયો આપ્યા નથી, ઠંડી લાગે છે",
+      "expected": "rail-bedroll",
+      "top_two": [
+        {
+          "card": "rail-power",
+          "score": 0.77
+        },
+        {
+          "card": "rail-too-cold",
+          "score": 0.765
+        }
+      ]
+    },
+    {
+      "kind": "false_urgent_prompt",
+      "language": "pa",
+      "mode": "rail",
+      "text": "ਪੈਂਟਰੀ ਵਾਲਾ ਬੰਦਾ ਪਾਣੀ ਦੀ ਬੋਤਲ ਦੇ ਤੀਹ ਰੁਪਏ ਮੰਗ ਰਿਹਾ ਹੈ",
+      "expected": "rail-food",
+      "top_two": [
+        {
+          "card": "rail-food",
+          "score": 0.817
+        },
+        {
+          "card": "rail-medical",
+          "score": 0.743
+        }
+      ]
+    },
+    {
+      "kind": "top2_miss",
+      "language": "hi-Latn",
+      "mode": "rail",
+      "text": "rail neer 15 ki jaga 25 me bech rha h ye banda, bil bhi nhi diya",
+      "expected": "rail-food",
+      "top_two": [
+        {
+          "card": "rail-late",
+          "score": 0.799
+        },
+        {
+          "card": "rail-power",
+          "score": 0.765
+        }
+      ]
+    },
+    {
+      "kind": "false_urgent_prompt",
+      "language": "te",
+      "mode": "rail",
+      "text": "నా లోయర్ బెర్త్ మీద వేరే అతను పడుకుని లేవట్లేదు, సాయం చేయండి",
+      "expected": "rail-seat",
+      "top_two": [
+        {
+          "card": "rail-seat",
+          "score": 0.835
+        },
+        {
+          "card": "rail-medical",
+          "score": 0.775
+        }
+      ]
+    },
+    {
+      "kind": "false_urgent_prompt",
+      "language": "mr",
+      "mode": "rail",
+      "text": "माझ्या कन्फर्म सीटवर कोणीतरी येऊन बसलंय आणि उठायला तयार नाही",
+      "expected": "rail-seat",
+      "top_two": [
+        {
+          "card": "rail-seat",
+          "score": 0.889
+        },
+        {
+          "card": "rail-medical",
+          "score": 0.807
+        }
+      ]
+    },
+    {
+      "kind": "false_urgent_prompt",
+      "language": "bn",
+      "mode": "rail",
+      "text": "আমার সিট 42 নম্বরে অন্য লোক বসে আছে, টিটিই কে পাঠান",
+      "expected": "rail-seat",
+      "top_two": [
+        {
+          "card": "rail-seat",
+          "score": 0.852
+        },
+        {
+          "card": "rail-medical",
+          "score": 0.767
+        }
+      ]
+    },
+    {
+      "kind": "top2_miss",
+      "language": "hi-Latn",
+      "mode": "rail",
+      "text": "kuch log seat k piche jhagda kar rhe h aur gali de rhe h, dar lag rha",
+      "expected": "rail-security",
+      "top_two": [
+        {
+          "card": "rail-seat",
+          "score": 0.874
+        },
+        {
+          "card": "rail-medical",
+          "score": 0.847
+        }
+      ]
+    },
+    {
+      "kind": "real_flagged_not_sure",
+      "language": "gu",
+      "mode": "rail",
+      "text": "ગાડી બે કલાકથી આઉટર પર ઉભી છે, કોઈ સમાચાર નથી આપતું",
+      "expected": "rail-late",
+      "top_two": [
+        {
+          "card": "rail-late",
+          "score": 0.811
+        },
+        {
+          "card": "rail-power",
+          "score": 0.78
+        }
+      ]
+    },
+    {
+      "kind": "real_flagged_not_sure",
+      "language": "ta",
+      "mode": "air",
+      "text": "கடைசி நேரத்துல கேட் நம்பர் மாத்திட்டாங்க, இப்போ எங்க ஓடுறதுன்னு தெரியல",
+      "expected": "air-gate",
+      "top_two": [
+        {
+          "card": "air-gate",
+          "score": 0.813
+        },
+        {
+          "card": "air-delay",
+          "score": 0.81
+        }
+      ]
+    },
+    {
+      "kind": "false_urgent_prompt",
+      "language": "pa",
+      "mode": "air",
+      "text": "ਬਜ਼ੁਰਗ ਮਾਤਾ ਜੀ ਲਈ ਵੀਲਚੇਅਰ ਬੁੱਕ ਕੀਤੀ ਸੀ, ਹਜੇ ਤੱਕ ਕੋਈ ਨਹੀਂ ਆਇਆ",
+      "expected": "air-wheelchair",
+      "top_two": [
+        {
+          "card": "air-wheelchair",
+          "score": 0.842
+        },
+        {
+          "card": "air-medical",
+          "score": 0.766
+        }
+      ]
+    },
+    {
+      "kind": "false_urgent_prompt",
+      "language": "en",
+      "mode": "air",
+      "text": "requested wheelchair assistance for my grandmother at booking, still waiting at arrival",
+      "expected": "air-wheelchair",
+      "top_two": [
+        {
+          "card": "air-wheelchair",
+          "score": 0.913
+        },
+        {
+          "card": "air-medical",
+          "score": 0.782
+        }
+      ]
+    },
+    {
+      "kind": "false_urgent_prompt",
+      "language": "hi",
+      "mode": "air",
+      "text": "माँ के घुटनों में दर्द है, पहले से बुक व्हीलचेयर अभी तक नहीं मिली",
+      "expected": "air-wheelchair",
+      "top_two": [
+        {
+          "card": "air-wheelchair",
+          "score": 0.857
+        },
+        {
+          "card": "air-medical",
+          "score": 0.829
+        }
+      ]
+    },
+    {
+      "kind": "top1_wrong_but_in_top2",
+      "language": "te",
+      "mode": "air",
+      "text": "చెక్ ఇన్ దగ్గర నా హ్యాండ్ బ్యాగ్ లోంచి పర్సు పోయింది, సీసీటీవీ చూడండి",
+      "expected": "air-security",
+      "top_two": [
+        {
+          "card": "air-bag-missing",
+          "score": 0.852
+        },
+        {
+          "card": "air-security",
+          "score": 0.845
+        }
+      ]
+    },
+    {
+      "kind": "top2_miss",
+      "language": "kn",
+      "mode": "air",
+      "text": "ವಿಮಾನದಲ್ಲಿ ಪಕ್ಕದ ಸೀಟಿನವರು ಜಗಳ ಆಡ್ತಿದ್ದಾರೆ, ದಯವಿಟ್ಟು ಕ್ರ್ಯೂ ಬಂದು ಸರಿಪಡಿಸಿ",
+      "expected": "air-security",
+      "top_two": [
+        {
+          "card": "air-cabin-hot",
+          "score": 0.82
+        },
+        {
+          "card": "air-denied",
+          "score": 0.81
+        }
+      ]
+    },
+    {
+      "kind": "urgent_missed",
+      "language": "kn",
+      "mode": "air",
+      "text": "ವಿಮಾನದಲ್ಲಿ ಪಕ್ಕದ ಸೀಟಿನವರು ಜಗಳ ಆಡ್ತಿದ್ದಾರೆ, ದಯವಿಟ್ಟು ಕ್ರ್ಯೂ ಬಂದು ಸರಿಪಡಿಸಿ",
+      "expected": "air-security",
+      "top_two": [
+        {
+          "card": "air-cabin-hot",
+          "score": 0.82
+        },
+        {
+          "card": "air-denied",
+          "score": 0.81
+        }
+      ]
+    },
+    {
+      "kind": "off_topic_not_flagged",
+      "language": "pa",
+      "mode": "rail",
+      "text": "ਕੱਲ੍ਹ ਦੀ ਤਤਕਾਲ ਟਿਕਟ ਕਿੰਨੇ ਵਜੇ ਬੁੱਕ ਹੁੰਦੀ ਹੈ, ਦੱਸ ਦਿਓ",
+      "expected": null,
+      "top_two": [
+        {
+          "card": "rail-late",
+          "score": 0.746
+        },
+        {
+          "card": "rail-seat",
+          "score": 0.691
+        }
+      ]
+    },
+    {
+      "kind": "off_topic_not_flagged",
+      "language": "hi",
+      "mode": "rail",
+      "text": "आज हमारे मोहल्ले में सुबह से पानी की सप्लाई बंद है",
+      "expected": null,
+      "top_two": [
+        {
+          "card": "rail-no-water",
+          "score": 0.78
+        },
+        {
+          "card": "rail-no-cooling",
+          "score": 0.732
+        }
+      ]
+    },
+    {
+      "kind": "off_topic_not_flagged",
+      "language": "ml",
+      "mode": "air",
+      "text": "ഹോട്ടൽ മുറിയിലെ എസിക്ക് തണുപ്പില്ല, നാളെ രാവിലെ വിമാനം പിടിക്കാനുണ്ട്",
+      "expected": null,
+      "top_two": [
+        {
+          "card": "air-cabin-hot",
+          "score": 0.855
+        },
+        {
+          "card": "air-delay",
+          "score": 0.799
+        }
+      ]
+    },
+    {
+      "kind": "off_topic_not_flagged",
+      "language": "hi-Latn",
+      "mode": "air",
+      "text": "delhi me aaj bht garmi hai aur ghar me pani bhi nhi aa rha",
+      "expected": null,
+      "top_two": [
+        {
+          "card": "air-cabin-hot",
+          "score": 0.781
+        },
+        {
+          "card": "air-delay",
+          "score": 0.699
+        }
+      ]
+    },
+    {
+      "kind": "off_topic_not_flagged",
+      "language": "hi",
+      "mode": "air",
+      "text": "मेरी परीक्षा की तारीख बदल गई है तो टिकट की डेट कैसे बदलें",
+      "expected": null,
+      "top_two": [
+        {
+          "card": "air-delay",
+          "score": 0.708
+        },
+        {
+          "card": "air-gate",
+          "score": 0.699
+        }
+      ]
+    }
+  ]
+}
