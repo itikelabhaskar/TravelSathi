@@ -1,1 +1,30 @@
-<!doctype html><meta charset=utf-8><title>TravelSathi Passenger</title><p>TravelSathi Passenger page</p>
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#0a2e6e">
+<title>TravelSathi</title>
+<link rel="manifest" href="/static/manifest.webmanifest">
+<link rel="icon" href="/static/icon.svg" type="image/svg+xml">
+<link rel="preload" href="/api/content" as="fetch" crossorigin>
+<link rel="stylesheet" href="/static/base.css">
+<link rel="stylesheet" href="/static/passenger.css">
+<script type="module" src="/static/passenger.js"></script>
+</head>
+<body>
+<div id="app">
+  <header class="bar on-blue">
+    <span class="brand">TravelSathi</span>
+    <select id="lang" aria-label="Language">
+      <option value="en">English</option><option value="hi">हिन्दी</option><option value="ta">தமிழ்</option><option value="te">తెలుగు</option>
+    </select>
+    <button id="urgent" class="btn danger urgent" type="button"></button>
+  </header>
+  <button id="tripbar" class="tripbar" type="button"></button>
+  <main id="screen" tabindex="-1" aria-live="polite"></main>
+  <div id="actions" class="actions"></div>
+  <nav id="tabs" class="tabs"></nav>
+</div>
+</body>
+</html>

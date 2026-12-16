@@ -1,0 +1,9 @@
+html,body{height:100%;overflow:hidden}
+body{display:flex;flex-direction:column;background:var(--blue-dark)}
+.top{background:var(--blue);color:#fff;display:flex;align-items:center;gap:16px;padding:6px 16px;min-height:56px;flex:none}
+.top h1{font-size:22px}
+.top p{margin-right:auto;font-size:16px;line-height:1.4}
+.top .btn{width:auto;min-height:44px;font-size:16px;padding:2px 16px}
+.stage{flex:1 1 auto;min-height:0;display:flex;gap:12px;padding:12px;align-items:stretch}
+.phone{flex:0 0 330px;width:330px;border:3px solid #fff;border-radius:6px;background:#fff}
+.board{flex:1 1 0;min-width:0;border:3px solid #fff;border-radius:6px;background:#fff}

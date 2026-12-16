@@ -1,0 +1,43 @@
+.top{background:var(--blue);color:#fff;display:flex;flex-wrap:wrap;align-items:center;gap:8px 16px;padding:8px 16px;padding-top:max(8px,env(safe-area-inset-top))}
+.top h1{font-size:22px;line-height:1.3}
+.title{display:flex;align-items:center;gap:12px;margin-right:auto}
+.sim{border:2px solid #fff;border-radius:4px;padding:0 8px;font-size:15px;font-weight:700;line-height:1.6}
+.health{font-size:16px}
+.health.bad{color:#ffd1d1;font-weight:700}
+.top .btn{width:auto;min-height:48px;font-size:17px;padding:4px 16px}
+main{max-width:1240px;margin:0 auto;padding:16px;display:flex;flex-direction:column;gap:12px;min-height:60vh}
+.empty{color:var(--muted)}
+.board{display:flex;flex-direction:column;gap:12px}
+.job{background:#fff;border:2px solid var(--rule);border-left:8px solid var(--blue);border-radius:6px;padding:12px 14px;display:grid;gap:6px 16px;
+  grid-template-columns:1fr 1fr;grid-template-areas:"unit people" "issue issue" "langs desk" "stop stop" "btns btns" "why why"}
+.job[data-urgent="1"]{border-left-color:var(--red);border-color:var(--red)}
+.job[data-status="fixed"]{opacity:.62;border-left-color:var(--ok)}
+.unit{grid-area:unit;font-size:30px;font-weight:800;line-height:1.2;color:var(--blue)}
+.unit small{display:block;font-size:14px;font-weight:400;color:var(--muted);line-height:1.3}
+.issue{grid-area:issue;font-size:19px;font-weight:700;line-height:1.4}
+.issue .tag{display:inline-block;margin-right:6px;padding:0 8px;border-radius:4px;font-size:14px;line-height:1.7;font-weight:700;border:2px solid var(--blue);color:var(--blue);vertical-align:middle}
+.issue .tag.urgent{background:var(--red);border-color:var(--red);color:#fff}
+.people{grid-area:people;font-size:20px;font-weight:700;text-align:right}
+.langs{grid-area:langs;font-size:16px;color:var(--muted)}
+.desk{grid-area:desk;font-size:16px;text-align:right}
+.stop{grid-area:stop;font-size:16px;color:var(--muted)}
+.btns{grid-area:btns;display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:6px}
+.btns .btn{min-height:48px;font-size:17px;padding:4px 8px}
+.why{grid-area:why;border-top:2px solid var(--rule);padding-top:10px;display:flex;flex-direction:column;gap:14px;font-size:16px}
+.why .rep{display:flex;flex-direction:column;gap:6px}
+.why blockquote{margin:0;padding:8px 12px;background:var(--paper);border-left:4px solid var(--blue);font-size:17px}
+.scores{display:grid;grid-template-columns:minmax(0,1fr) 90px 48px;gap:4px 10px;align-items:center;font-size:15px}
+.scores .n{text-align:right;font-variant-numeric:tabular-nums}
+progress{width:100%;height:14px;border:0;background:#dde4f1;border-radius:2px;appearance:none;-webkit-appearance:none}
+progress::-webkit-progress-bar{background:#dde4f1;border-radius:2px}
+progress::-webkit-progress-value{background:var(--blue);border-radius:2px}
+progress::-moz-progress-bar{background:var(--blue);border-radius:2px}
+.other{padding:10px 12px;background:#e6ecf7;border-left:6px solid var(--blue)}
+.other .sim-line{font-weight:700;margin-top:4px}
+.lang-tag{display:inline-block;padding:0 6px;margin-right:6px;border:1px solid var(--rule);border-radius:3px;font-size:13px;font-weight:700;text-transform:uppercase}
+@media (min-width:900px){
+  .job{grid-template-columns:150px minmax(0,2fr) 120px 150px minmax(0,1fr) minmax(0,1.3fr) 290px;align-items:center;
+    grid-template-areas:"unit issue people langs desk stop btns" "why why why why why why why"}
+  .people{text-align:left}.desk{text-align:left}
+  .btns{margin-top:0}
+}

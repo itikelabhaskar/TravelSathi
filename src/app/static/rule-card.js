@@ -1,0 +1,127 @@
+// One refund rule: asks the missing facts one at a time, then shows the next step.
+import { api, h } from "./api.js";
+
+export function mountRule(host, { rule, content, lang, prefill = {} }) {
+  const tr = (key, vars) => text(content.strings[key], lang, vars);
+  let facts = { ...prefill };
+  let answered = [];
+  let running = false;
+
+  function text(dict, code, vars) {
+    let s = (dict && (dict[code] || dict.en)) || "";
+    for (const [k, v] of Object.entries(vars || {})) s = s.replace(`{${k}}`, v);
+    return s;
+  }
+
+  const optionText = (spec, opt) => {
+    const label = spec.option_labels && spec.option_labels[opt];
+    if (label) return text(label, lang);
+    return opt === "other" ? tr("something_else") : opt;
+  };
+
+  const valueText = (spec, v) =>
+    spec.type === "bool" ? tr(v ? "yes" : "no") : spec.type === "choice" ? optionText(spec, v) : String(v);
+
+  async function run(busyBtn) {
+    if (running) return;
+    running = true;
+    if (busyBtn) { busyBtn.setAttribute("aria-busy", "true"); busyBtn.disabled = true; }
+    try {
+      draw(await api("/api/rules/check", { rule_id: rule.id, facts }));
+    } catch {
+      running = false;
+      if (busyBtn) { busyBtn.removeAttribute("aria-busy"); busyBtn.disabled = false; }
+      host.querySelector(".err")?.remove();
+      host.append(h("div", { class: "note err", role: "alert", text: tr("failed") }),
+        h("button", { class: "btn ghost", type: "button", text: tr("retry"), onclick: (e) => run(e.currentTarget) }));
+      return;
+    }
+    running = false;
+  }
+
+  function answer(name, value, btn) {
+    facts[name] = value;
+    answered = answered.filter((n) => n !== name).concat(name);
+    run(btn);
+  }
+
+  function control(name, spec) {
+    if (spec.type === "bool") {
+      return h("div", { class: "opts" },
+        h("button", { class: "btn", type: "button", text: tr("yes"), onclick: (e) => answer(name, true, e.currentTarget) }),
+        h("button", { class: "btn ghost", type: "button", text: tr("no"), onclick: (e) => answer(name, false, e.currentTarget) }));
+    }
+    if (spec.type === "choice") {
+      return h("div", { class: "opts one" }, spec.options.map((o) =>
+        h("button", { class: "btn ghost left", type: "button", text: optionText(spec, o), onclick: (e) => answer(name, o, e.currentTarget) })));
+    }
+    return numberForm([name], [spec], false);
+  }
+
+  function numberForm(names, specs, optional) {
+    const inputs = names.map((n, i) => h("input", {
+      class: "field", type: "number", inputmode: "decimal", min: "0", step: "any", id: `f-${rule.id}-${n}`,
+      "aria-label": text(specs[i].q, lang), value: facts[n] != null ? String(facts[n]) : false,
+    }));
+    const form = h("form", { class: "opts one", novalidate: true },
+      ...names.flatMap((n, i) => [optional ? h("label", { for: inputs[i].id, class: "src", text: text(specs[i].q, lang) }) : null, inputs[i]]),
+      h("button", { class: "btn", type: "submit", text: tr("check") }));
+    form.addEventListener("submit", (e) => {
+      e.preventDefault();
+      const btn = form.querySelector("button");
+      names.forEach((n, i) => {
+        const raw = inputs[i].value.trim();
+        if (raw !== "" && Number.isFinite(Number(raw))) { facts[n] = Number(raw); if (!answered.includes(n)) answered.push(n); }
+        else if (optional) delete facts[n];
+      });
+      if (!optional && !names.every((n) => n in facts)) { inputs[0].focus(); return; }
+      run(btn);
+    });
+    return form;
+  }
+
+  function draw(res) {
+    const kids = [h("h2", { text: text(rule.title, lang) })];
+    const source = h("a", { class: "src", href: rule.source, target: "_blank", rel: "noopener noreferrer",
+      text: `${tr("official_rule")}: ${rule.clause}` });
+    const shown = answered.filter((n) => content.facts[n]);
+    const log = shown.length ? h("ul", { class: "answers" }, shown.map((n) =>
+      h("li", {}, text(content.facts[n].q, lang) + " ", h("b", { text: valueText(content.facts[n], facts[n]) })))) : null;
+
+    let focus = null;
+    let next = null;
+    if (res.state === "ask" && res.missing.length) {
+      const name = res.missing[0];
+      const spec = content.facts[name];
+      focus = h("p", { class: "q", tabindex: "-1", text: text(spec.q, lang) });
+      kids.push(source, focus, control(name, spec), log);
+    } else {
+      kids.push(h("p", { class: "state", text: tr("state_" + res.state) }));
+      if (res.steps.length) {
+        next = h("section", { class: "next" },
+          h("h3", { text: tr("your_next_step") }),
+          h("ul", {}, res.steps.map((s) => h("li", { text: text(res.steps_text[s], lang) }))));
+        kids.push(next);
+      }
+      if (res.amount != null) kids.push(h("p", { class: "amount", text: `${tr("possible_amount")}: ₹${res.amount}` }));
+      if (res.limit != null) kids.push(h("p", { class: "amount", text: `${tr("limit")}: ${res.limit}` }));
+      kids.push(source, log);
+      const optional = rule.facts.filter((n) => content.facts[n]?.optional);
+      if (res.state === "supported" && optional.length) {
+        kids.push(numberForm(optional, optional.map((n) => content.facts[n]), true));
+      }
+      if (answered.length) {
+        kids.push(h("button", { class: "btn quiet", type: "button", text: tr("change_answers"), onclick: () => {
+          facts = { ...prefill }; answered = []; run(); } }));
+      }
+    }
+    host.replaceChildren(...kids);
+    if (focus && host.dataset.started) focus.focus({ preventScroll: true });
+    if (next && host.dataset.started) next.scrollIntoView({ block: "center" });
+    host.dataset.started = "1";
+  }
+
+  host.classList.add("rule");
+  host.replaceChildren(h("h2", { text: text(rule.title, lang) }), h("p", { class: "loading", text: "…" }));
+  run();
+}
