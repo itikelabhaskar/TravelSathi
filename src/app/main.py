@@ -456,7 +456,9 @@ def _add_routes(app: FastAPI, service: Service) -> None:
         service.store.reset()
         return {"ok": True}
 
-    for path, name in (("/", "index.html"), ("/staff", "staff.html"), ("/demo", "demo.html")):
+    for path, name in (("/", "index.html"), ("/staff", "staff.html"), ("/demo", "demo.html"), ("/welcome", "welcome.html"),
+                       ("/rail", "desk.html"), ("/rail/queue", "desk.html"), ("/rail/analytics", "desk.html"),
+                       ("/rail/crew", "crew.html")):
         app.add_api_route(path, _page_route(name), methods=["GET"], include_in_schema=False)
     # The worker must sit at the root to control "/", and must never be served from a stale cache.
     app.add_api_route("/sw.js", _page_route("sw.js", {"Cache-Control": "no-cache"}), methods=["GET"], include_in_schema=False)
