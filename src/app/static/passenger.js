@@ -81,7 +81,15 @@ function outboxEvent(type, item, extra) {
   if (type !== "queued") watch.delete(item.client_id);
   const seen = w ? w[type](extra) : false;
   if (!seen && type === "sent") flash(extra.people > 1 ? tr("sent_joined", { n: extra.people }) : tr("sent_first"));
-  if (!seen && type === "dropped") flash(tr("failed"));
+  if (!seen && type === "dropped") {
+    flash(tr("failed"));
+    // The message says the text is still here, so put it back unless the box holds something else.
+    if (!item.urgent && !draft.text.trim()) {
+      draft.text = item.text;
+      const box = $("text");
+      if (box && !box.value.trim()) box.value = item.text;
+    }
+  }
   updateLine();
 }
 

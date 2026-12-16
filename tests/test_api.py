@@ -338,3 +338,10 @@ def test_failed_matcher_build_waits_five_seconds(emb):
         assert emb.calls == 0
         clock[0] = 205.5
         assert c.post("/api/suggest", json=body).status_code == 200
+
+
+def test_static_files_say_no_cache_and_still_give_304(client):
+    first = client.get("/static/outbox.js")
+    assert first.headers["cache-control"] == "no-cache" and first.headers["etag"]
+    again = client.get("/static/outbox.js", headers={"if-none-match": first.headers["etag"]})
+    assert again.status_code == 304

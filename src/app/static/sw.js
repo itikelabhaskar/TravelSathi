@@ -26,7 +26,8 @@ self.addEventListener("fetch", (event) => {
 
 async function networkFirst(req, key) {
   const cache = await caches.open(VERSION);
-  const net = fetch(req);
+  // no-cache: the browser's own HTTP cache must not answer in place of the server (a 304 still saves the body)
+  const net = fetch(req.mode === "navigate" ? req.url : req, { cache: "no-cache" });
   const slow = new Promise((_, reject) => setTimeout(() => reject(new Error("slow")), WAIT_MS));
   try {
     const res = await Promise.race([net, slow]);

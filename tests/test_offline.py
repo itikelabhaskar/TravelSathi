@@ -345,3 +345,114 @@ def test_tamil_offline_layout_at_360(browser, base, content):
       .filter(e => e.offsetParent !== null && e.getBoundingClientRect().height < 47.5).map(e => e.textContent.slice(0, 20))""")
     assert not small, small
     assert p.evaluate("window.__cls") < 0.05
+
+
+FULL = """
+window.__full = false;
+const realSet = Storage.prototype.setItem;
+Storage.prototype.setItem = function (k, v) { if (window.__full && String(k).endsWith('outbox')) throw new Error('quota'); return realSet.call(this, k, v); };
+"""
+
+
+def queue_offline(p, content, card_id, lang="en"):
+    """Queue one normal report while offline and return to an empty Report screen."""
+    write_and_send(p, content, card_id, lang)
+    p.get_by_text(s(content, "offline_pick", lang)).wait_for()
+    pick(p, content, card_id, lang)
+    p.get_by_text(s(content, "unsent", lang)).wait_for()
+    p.locator(".tab").nth(1).click()
+    p.locator(".tab").nth(0).click()
+    p.wait_for_selector("textarea")
+
+
+def test_a_500_on_one_item_does_not_block_the_next(browser, base, content):
+    p = phone(browser, base, "en", query=QUERY)
+    ready(p)
+    p.context.set_offline(True)
+    queue_offline(p, content, "rail-no-cooling")
+    queue_offline(p, content, "rail-no-water")
+    assert len(queued(p)) == 2
+    first = queued(p)[0]["client_id"]
+
+    def handler(route):
+        if json.loads(route.request.post_data)["client_id"] == first:
+            route.fulfill(status=500, content_type="application/json", body='{"detail":"x"}')
+        else:
+            route.continue_()
+
+    p.route("**/api/reports", handler)
+    go_online(p)
+    p.wait_for_function("(k) => JSON.parse(localStorage.getItem(k) || '[]').length === 1", arg=KEY)
+    assert [x["client_id"] for x in queued(p)] == [first]
+    assert len(stored_reports(base)) == 1
+
+
+def test_an_urgent_500_does_not_block_a_normal_item(browser, base, content):
+    p = phone(browser, base, "en", query=QUERY)
+    ready(p)
+    p.context.set_offline(True)
+    queue_offline(p, content, "rail-no-cooling")
+    p.click("#urgent")
+    p.get_by_text(s(content, "unsent")).wait_for()
+    assert len(queued(p)) == 2
+
+    def handler(route):
+        if json.loads(route.request.post_data)["urgent"]:
+            route.fulfill(status=500, content_type="application/json", body='{"detail":"x"}')
+        else:
+            route.continue_()
+
+    p.route("**/api/reports", handler)
+    go_online(p)
+    p.wait_for_function("(k) => JSON.parse(localStorage.getItem(k) || '[]').length === 1", arg=KEY)
+    assert queued(p)[0]["urgent"] is True
+    assert len(stored_reports(base)) == 1
+
+
+def test_full_storage_keeps_the_new_item_for_this_page(browser, base, content):
+    p = phone(browser, base, "en", query=QUERY, init=INIT + FULL)
+    ready(p)
+    p.context.set_offline(True)
+    queue_offline(p, content, "rail-no-cooling")          # stored
+    p.evaluate("window.__full = true")
+    queue_offline(p, content, "rail-no-water")            # cannot be stored
+    assert len(queued(p)) == 1
+    p.evaluate("window.__full = false")
+    go_online(p)
+    p.wait_for_function("(k) => JSON.parse(localStorage.getItem(k) || '[]').length === 0", arg=KEY)
+    p.wait_for_function("document.getElementById('outline').hidden || document.getElementById('outline').classList.contains('ok')")
+    assert len(stored_reports(base)) == 2
+
+
+def test_reset_on_demo_clears_queued_reports_in_the_phones(browser, base, content):
+    ctx = browser.new_context(viewport={"width": 1440, "height": 900})
+    page = ctx.new_page()
+    ctx.route("**/api/reports", lambda r: r.abort())
+    page.goto(base + "/demo")
+    frame = page.frame_locator("iframe").nth(0)
+    frame.locator("#urgent").click()
+    frame.get_by_text(s(content, "unsent", "ta")).wait_for()
+    assert page.evaluate("JSON.parse(localStorage.getItem('ts:demo-ta:outbox')).length") == 1
+    ctx.unroute("**/api/reports")
+    page.click("#reset")
+    page.wait_for_function("localStorage.getItem('ts:demo-ta:outbox') === null || JSON.parse(localStorage.getItem('ts:demo-ta:outbox')).length === 0")
+    page.wait_for_timeout(1500)
+    assert not stored_reports(base)
+    assert page.frame_locator("iframe").nth(0).locator("#outline").is_hidden()
+
+
+def test_dropped_text_returns_to_an_empty_report_box(browser, base, content):
+    for existing, expected in (("", s(content, "sample_rail-no-cooling")), ("my other words", "my other words")):
+        p = phone(browser, base, "en", query=QUERY, init=INIT + SLOW_FAIL)
+        write_and_send(p, content)
+        p.wait_for_selector(".quote")
+        pick(p, content)
+        p.locator(".tab").nth(1).click()
+        p.get_by_text(s(content, "unsent")).wait_for()
+        p.locator(".tab").nth(0).click()
+        p.fill("textarea", existing)
+        p.route("**/api/reports", lambda r: r.fulfill(status=422, content_type="application/json", body='{"detail":"no"}'))
+        p.evaluate("window.__fail = false")
+        p.evaluate(ONLINE)
+        p.get_by_text(s(content, "failed")).wait_for()
+        assert p.input_value("textarea") == expected

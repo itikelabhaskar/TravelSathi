@@ -11,14 +11,27 @@ const final = (e) => e.status >= 400 && e.status < 500 && e.status !== 408 && e.
 export function createOutbox(store, on) {
   const busy = new Set();
   let running = false;
-  let mem = [];                                   // used only when storage is unavailable
+  let mem = [];                                   // this page's own view of the queue: the truth when storage is full or missing
+  let unsaved = new Set();                        // ids in mem that the last write could not store
+  const gone = new Set();                         // ids this page has seen confirmed or dropped: they must not come back
 
+  // What is stored (another tab may have added or removed items) plus what this page could not store.
   const load = () => {
-    try { const q = JSON.parse(store.get("outbox")); if (Array.isArray(q)) return q; } catch { /* empty or damaged */ }
-    return mem;
+    let stored = [];
+    try { const q = JSON.parse(store.get("outbox")); if (Array.isArray(q)) stored = q; } catch { /* empty or damaged */ }
+    const q = stored.filter((x) => !gone.has(x.client_id));
+    for (const x of mem) if (unsaved.has(x.client_id) && !gone.has(x.client_id) && !q.some((y) => y.client_id === x.client_id)) q.push(x);
+    return q;
   };
-  const save = (q) => { mem = q; store.set("outbox", JSON.stringify(q)); on("change"); };
-  const remove = (id) => save(load().filter((x) => x.client_id !== id));
+  const save = (q) => {
+    const json = JSON.stringify(q);
+    store.set("outbox", json);
+    const ok = store.get("outbox") === json;
+    mem = q;
+    unsaved = ok ? new Set() : new Set(q.map((x) => x.client_id));
+    on("change");
+  };
+  const remove = (id) => { gone.add(id); unsaved.delete(id); save(load().filter((x) => x.client_id !== id)); };
 
   // Queue the item, or reuse the identical one already waiting, then try it at once. Returns the item in the queue.
   function submit(item) {
@@ -41,20 +54,20 @@ export function createOutbox(store, on) {
     } catch (e) {
       if (final(e)) { remove(item.client_id); on("dropped", item, e); return "dropped"; }
       on("queued", item, e);
-      return "queued";
+      return e.status ? "queued" : "offline";      // no HTTP status: the network is down, so stop this pass
     } finally {
       busy.delete(item.client_id);
     }
   }
 
-  // One item at a time, oldest first but urgent before normal; a network failure stops the pass.
+  // One item at a time, oldest first but urgent before normal; only a missing network stops the pass.
   async function flush() {
     if (running) return;
     running = true;
     try {
       const q = load();
       for (const item of [...q.filter((x) => x.urgent), ...q.filter((x) => !x.urgent)]) {
-        if ((await attempt(item)) === "queued") break;
+        if ((await attempt(item)) === "offline") break;   // a 5xx, 408 or 429 only skips that item
       }
     } finally {
       running = false;
