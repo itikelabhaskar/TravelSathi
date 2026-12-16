@@ -19,9 +19,10 @@ def unit_rows(n: int) -> list[list[float]]:
     return rows
 
 
-def api(handler) -> ApiEmbedder:
+def api(handler, cache_dir=None, sleeps=None) -> ApiEmbedder:
     client = httpx.Client(transport=httpx.MockTransport(handler))
-    return ApiEmbedder("https://example.test/v1/embeddings", KEY, client)
+    pause = (lambda s: None) if sleeps is None else sleeps.append
+    return ApiEmbedder("https://example.test/v1/embeddings", KEY, client, cache_dir=cache_dir, sleep=pause)
 
 
 def test_api_orders_by_index():
@@ -67,7 +68,7 @@ def test_api_network_error_hides_key():
     assert KEY not in str(err.value)
 
 
-def test_api_batches_of_at_most_16():
+def test_api_batches_of_at_most_8():
     sizes = []
 
     def handler(request):
@@ -79,8 +80,8 @@ def test_api_batches_of_at_most_16():
 
     emb = api(handler)
     out = emb.embed([f"t{i}" for i in range(40)], None, "test")
-    assert sizes == [16, 16, 8] and out.shape == (40, 2048)
-    assert emb.calls == 3 and emb.texts == 40
+    assert sizes == [8] * 5 and out.shape == (40, 2048)
+    assert emb.calls == 5 and emb.texts == 40
 
 
 def test_api_rejects_wrong_row_count():
@@ -174,6 +175,100 @@ def test_load_settings_defaults_and_validation(monkeypatch):
 def test_make_embedder_picks_backend():
     assert make_embedder(Settings("local", "p", "u", "", "d")).name == "local"
     assert make_embedder(Settings("api", "p", "https://x/v1/embeddings", KEY, "d")).name == "api"
+
+
+def _ok(request):
+    n = len(json.loads(request.content)["input"])
+    return httpx.Response(200, json={"data": [{"index": i, "embedding": r} for i, r in enumerate(unit_rows(n))]})
+
+
+def test_api_retries_then_succeeds():
+    seen, sleeps = [], []
+
+    def handler(request):
+        seen.append(1)
+        if len(seen) == 1:
+            raise httpx.ReadTimeout("slow " + KEY, request=request)
+        if len(seen) == 2:
+            return httpx.Response(503)
+        return _ok(request)
+
+    out = api(handler, sleeps=sleeps).embed(["a"], None, "test")
+    assert len(seen) == 3 and out.shape == (1, 2048) and len(sleeps) == 2
+
+
+def test_api_gives_up_after_two_retries_without_key():
+    seen = []
+
+    def handler(request):
+        seen.append(1)
+        return httpx.Response(429, json={"detail": KEY})
+
+    with pytest.raises(EmbedderError) as err:
+        api(handler).embed(["a"], None, "test")
+    assert len(seen) == 3 and KEY not in str(err.value) and "429" in str(err.value)
+
+
+def test_api_401_fails_without_retry():
+    seen = []
+
+    def handler(request):
+        seen.append(1)
+        return httpx.Response(401, json={"detail": KEY})
+
+    with pytest.raises(EmbedderError) as err:
+        api(handler).embed(["a"], None, "test")
+    assert len(seen) == 1 and KEY not in str(err.value) and "401" in str(err.value)
+
+
+def test_cache_hit_avoids_request(tmp_path):
+    seen = []
+
+    def handler(request):
+        seen.append(1)
+        return _ok(request)
+
+    first = api(handler, tmp_path).embed(["a", "b", "a"], "inst", "cards")
+    assert len(seen) == 1 and (tmp_path / "api-param2-embedding.npy").exists()
+    again = api(handler, tmp_path)  # new object: reads the files
+    second = again.embed(["a", "b", "a"], "inst", "cards")
+    assert len(seen) == 1 and again.calls == 0 and again.cache_hits == 3
+    assert np.array_equal(first, second) and second.dtype == np.float32
+    api(handler, tmp_path).embed(["a"], "other instruction", "cards")  # instruction is part of the key
+    assert len(seen) == 2
+
+
+def test_request_time_texts_are_not_cached(tmp_path):
+    seen = []
+
+    def handler(request):
+        seen.append(1)
+        return _ok(request)
+
+    emb = api(handler, tmp_path)
+    emb.embed(["a"], "inst", "suggest")
+    emb.embed(["a"], "inst", "suggest")
+    assert len(seen) == 2 and not list(tmp_path.iterdir())
+
+
+def test_cache_keeps_batches_fetched_before_a_failure(tmp_path):
+    seen = []
+
+    def handler(request):
+        seen.append(1)
+        return _ok(request) if len(seen) == 1 else httpx.Response(401)
+
+    with pytest.raises(EmbedderError):
+        api(handler, tmp_path).embed([f"t{i}" for i in range(12)], None, "rules")
+    ok = []
+    api(lambda r: (ok.append(1), _ok(r))[1], tmp_path).embed([f"t{i}" for i in range(12)], None, "rules")
+    assert len(ok) == 1  # only the second batch of 4 was missing
+
+
+def test_corrupt_cache_is_ignored(tmp_path):
+    (tmp_path / "api-param2-embedding.json").write_text("{not json")
+    out = api(_ok, tmp_path).embed(["a"], None, "rules")
+    assert out.shape == (1, 2048)
 
 
 # Same xdist group as the page tests: workers loading the weights together can pass the 120 s timeout.

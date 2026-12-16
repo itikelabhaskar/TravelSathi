@@ -1,8 +1,12 @@
 """The only module that calls Param 2 Embedding, locally or through the event API."""
 
+import hashlib
+import json
+import os
 import threading
 import time
 from collections import deque
+from pathlib import Path
 from typing import Protocol
 
 import httpx
@@ -13,7 +17,12 @@ from app.config import Settings
 REVISION = "87559b19396cd2de69b45854e4b148fb06fa047c"
 API_MODEL = "param2-embedding"
 DIM = 2048
-BATCH = 16
+BATCH = 8
+TIMEOUT = 90.0
+RETRIES = 2
+BACKOFF = (1.0, 3.0)  # seconds before retry 1 and retry 2
+CACHE_DIR = ".local/cache"
+CACHED_PURPOSES = ("cards", "rules")  # start-up batches only; request-time texts are never cached
 
 
 class EmbedderError(RuntimeError):
@@ -95,23 +104,66 @@ class LocalEmbedder(_Counted):
         return rows
 
 
+class _DiskCache:
+    """Unit vectors on disk: a float32 .npy matrix and a JSON index from key to row."""
+
+    def __init__(self, folder: Path, tag: str):
+        self._npy = folder / f"{tag}.npy"
+        self._idx = folder / f"{tag}.json"
+        self.rows: dict[str, np.ndarray] = {}
+        try:
+            index = json.loads(self._idx.read_text())
+            matrix = np.load(self._npy)
+            if matrix.dtype == np.float32 and matrix.shape == (len(index), DIM):
+                self.rows = {k: matrix[i] for k, i in index.items()}
+        except (OSError, ValueError, TypeError):
+            self.rows = {}
+        self.dirty = False
+
+    def save(self) -> None:
+        if not self.dirty:
+            return
+        keys = list(self.rows)
+        self._npy.parent.mkdir(parents=True, exist_ok=True)
+        tmp_npy, tmp_idx = self._npy.with_suffix(".npy.tmp"), self._idx.with_suffix(".json.tmp")
+        with open(tmp_npy, "wb") as f:
+            np.save(f, np.stack([self.rows[k] for k in keys]).astype(np.float32))
+        tmp_idx.write_text(json.dumps({k: i for i, k in enumerate(keys)}))
+        os.replace(tmp_npy, self._npy)
+        os.replace(tmp_idx, self._idx)
+        self.dirty = False
+
+
+def _cache_key(backend: str, model: str, instruction: str | None, text: str) -> str:
+    parts = [backend, model, "" if instruction is None else "i:" + instruction, text]
+    return hashlib.sha256("\x1f".join(parts).encode("utf-8")).hexdigest()
+
+
 class ApiEmbedder(_Counted):
     name = "api"
 
-    def __init__(self, url: str, key: str, client: httpx.Client | None = None):
+    def __init__(self, url: str, key: str, client: httpx.Client | None = None,
+                 cache_dir: str | Path | None = None, sleep=time.sleep):
         super().__init__()
         self._url = url
         self._key = key
-        self._client = client or httpx.Client(timeout=30)
+        self._client = client or httpx.Client(timeout=TIMEOUT)
+        self._sleep = sleep
+        self._cache = _DiskCache(Path(cache_dir), self.name + "-" + API_MODEL) if cache_dir else None
+        self.cache_hits = 0
 
-    def _post(self, batch: list[str], instruction: str | None) -> list[list[float]]:
+    def _post_once(self, batch: list[str], instruction: str | None) -> list[list[float]]:
         body: dict = {"model": API_MODEL, "input": batch}
         if instruction is not None:
             body["instruction"] = instruction
         try:
             resp = self._client.post(self._url, json=body, headers={"Authorization": "Bearer " + self._key})
+        except httpx.TransportError as exc:
+            raise _Retryable(f"embedding API unreachable ({type(exc).__name__})") from None
         except httpx.HTTPError as exc:
             raise EmbedderError(f"embedding API unreachable ({type(exc).__name__})") from None
+        if resp.status_code == 429 or resp.status_code >= 500:
+            raise _Retryable(f"embedding API returned HTTP {resp.status_code}")
         if resp.status_code != 200:
             raise EmbedderError(f"embedding API returned HTTP {resp.status_code}")
         try:
@@ -129,10 +181,17 @@ class ApiEmbedder(_Counted):
             raise EmbedderError("embedding API returned vectors of the wrong size or with invalid values")
         return rows
 
-    def embed(self, texts: list[str], instruction: str | None, purpose: str) -> np.ndarray:
-        _check_texts(texts)
-        if not self._key.strip():
-            raise EmbedderError("PARAM_API_KEY is not set")
+    def _post(self, batch: list[str], instruction: str | None) -> list[list[float]]:
+        for attempt in range(RETRIES + 1):
+            try:
+                return self._post_once(batch, instruction)
+            except _Retryable as exc:
+                if attempt == RETRIES:
+                    raise EmbedderError(f"{exc} after {RETRIES + 1} tries") from None
+                self._sleep(BACKOFF[min(attempt, len(BACKOFF) - 1)])
+        raise AssertionError("unreachable")
+
+    def _fetch(self, texts: list[str], instruction: str | None, purpose: str) -> np.ndarray:
         parts = []
         for i in range(0, len(texts), BATCH):
             started = time.monotonic()
@@ -141,8 +200,44 @@ class ApiEmbedder(_Counted):
             self._record(purpose, len(batch), started)
         return _unit(np.array([r for p in parts for r in p]))
 
+    def embed(self, texts: list[str], instruction: str | None, purpose: str) -> np.ndarray:
+        _check_texts(texts)
+        cache = self._cache if purpose in CACHED_PURPOSES else None
+        if cache is None:
+            if not self._key.strip():
+                raise EmbedderError("PARAM_API_KEY is not set")
+            return self._fetch(texts, instruction, purpose)
+        keys = [_cache_key(self.name, API_MODEL, instruction, t) for t in texts]
+        first: dict[str, int] = {}
+        for i, k in enumerate(keys):
+            if k not in cache.rows:
+                first.setdefault(k, i)
+        missing = list(first.values())
+        self.cache_hits += len(texts) - len(missing)
+        if missing:
+            if not self._key.strip():
+                raise EmbedderError("PARAM_API_KEY is not set")
+            try:
+                # one batch at a time, so a failure part-way keeps what was fetched
+                for s in range(0, len(missing), BATCH):
+                    chunk = missing[s : s + BATCH]
+                    rows = self._fetch([texts[i] for i in chunk], instruction, purpose)
+                    for i, row in zip(chunk, rows):
+                        cache.rows[keys[i]] = row
+                    cache.dirty = True
+            finally:
+                try:
+                    cache.save()
+                except OSError:
+                    pass
+        return np.stack([cache.rows[k] for k in keys])
+
+
+class _Retryable(Exception):
+    pass
+
 
 def make_embedder(settings: Settings) -> Embedder:
     if settings.backend == "api":
-        return ApiEmbedder(settings.api_url, settings.api_key)
+        return ApiEmbedder(settings.api_url, settings.api_key, cache_dir=CACHE_DIR)
     return LocalEmbedder(settings.model_path)
