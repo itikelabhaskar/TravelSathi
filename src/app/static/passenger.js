@@ -30,7 +30,7 @@ function firstTrip() {
   const { trips } = app.C;
   const id = [params.get("trip"), store.get("trip")].find((x) => trips[x]) || Object.keys(trips)[0];
   const wanted = params.get("unit") || (id === store.get("trip") ? store.get("unit") : null);
-  setTrip(id, trips[id].units.includes(wanted) ? wanted : trips[id].units[0]);
+  setTrip(id, trips[id].units.includes(wanted) ? wanted : (trips[id].units.includes("B3") ? "B3" : trips[id].units[0]));
 }
 
 // The open screen patches itself; a screen that does not show the job gets the news in the line above the tabs.
@@ -44,7 +44,15 @@ updates.onUpdate((changed) => {
 });
 
 async function start() {
-  try { app.C = await api("/api/content"); } catch { $("screen").textContent = "…"; return; }
+  try { app.C = await api("/api/content"); } catch {
+    const retry = document.createElement("button");
+    retry.className = "btn";
+    retry.textContent = "Journey unavailable. Try again";
+    retry.onclick = () => location.reload();
+    $("screen").replaceChildren(retry);
+    return;
+  }
+  if (window.self !== window.top) document.documentElement.classList.add("embedded");
   setLang(pickLang());
   firstTrip();
   $("lang").addEventListener("click", (e) => {

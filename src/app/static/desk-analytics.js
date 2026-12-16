@@ -1,4 +1,4 @@
-// Analytics: reports against jobs (the duplicates Param 2 merged), median minutes to accept and fix, top problems,
+// Analytics: reports against jobs (reports linked to an existing issue), median minutes to accept and fix, top problems,
 // problems per train and coach, repeat problems and how often passengers confirm a fix. All from /api/analytics.
 import { api, h } from "./api.js";
 import { desk, plural, tip, tripShort } from "./desk-common.js";
@@ -44,7 +44,7 @@ export async function refresh() {
   el.h1.dataset.sig = sig;
   el.h1.textContent = an.reports ? `${plural(an.reports, "report")} became ${plural(an.jobs, "job")}` : "No reports yet";
   el.sub.textContent = an.reports
-    ? `Param 2 merged ${plural(an.merged_duplicates, "duplicate report")} into jobs that already existed. All trips since the last reset.`
+    ? `${plural(an.merged_duplicates, "report")} joined an existing job by issue, location and time. All trips since the last reset.`
     : "Numbers appear here as passengers report problems.";
   const rate = an.confirmation.rate;
   el.stats.replaceChildren(

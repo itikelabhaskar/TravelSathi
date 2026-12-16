@@ -155,11 +155,6 @@
     }
   };
 
-  // Phones and the board inside /demo are frames: the banner stays on the top page only.
-  document.addEventListener("DOMContentLoaded", () => {
-    if (window.parent !== window) document.getElementById("pages-banner")?.remove();
-  });
-
   // The service worker caches /api/ and expects the server at the site root; it is not used on Pages.
   if (navigator.serviceWorker) navigator.serviceWorker.register = () => Promise.resolve(undefined);
 })();

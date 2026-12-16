@@ -1,54 +1,87 @@
-// The demo page: Play the story, Pause and Reset. The phones and the board are separate pages in iframes.
-import { createPlayer } from "./demo-story.js";
+// Guide the visitor through the same passenger, crew and desk screens they can use themselves.
+import { createPlayer, STORY } from "./demo-story.js";
+import { api } from "./api.js";
 
 const $ = (id) => document.getElementById(id);
-const phones = [...document.querySelectorAll("iframe.phone:not(.crew)")];
-const crew = document.querySelector("iframe.crew");
-const board = document.querySelector("iframe.board");
+const frames = [...document.querySelectorAll(".stage iframe")];
+const [ta, te, hi, crew, board] = frames;
+const phones = [ta, te, hi];
+const tabs = [...document.querySelectorAll(".roles button")];
+const scenes = [ta, te, hi, board, crew, crew, crew, crew, hi];
+const meter = document.querySelector("progress");
+const intro = $("line").textContent;
+if (document.documentElement.hasAttribute("data-replay")) {
+  document.querySelector(".mode").textContent = "Guided demo · Saved Param 2 results";
+}
 
-// A reset also empties what the phones have queued, then reloads them, so no old report comes back.
+function follow(frame) {
+  frames.forEach((f, i) => {
+    f.classList.toggle("selected", f === frame);
+    f.inert = f !== frame;
+    tabs[i].setAttribute("aria-pressed", String(f === frame));
+  });
+  frame.parentElement.classList.toggle("desk-view", frame === board);
+}
+
 async function resetData() {
-  for (const f of phones) {
-    const who = new URL(f.src).searchParams.get("reporter");
-    try { if (who) localStorage.removeItem(`ts:${who}:outbox`); } catch { /* private mode */ }
+  await api("/api/demo/reset", {});
+  for (const frame of phones) {
+    const who = new URL(frame.src).searchParams.get("reporter");
+    for (const key of ["outbox", "coach", "updates", "answers", "rules"]) {
+      try { localStorage.removeItem(`ts:${who}:${key}`); } catch { /* unavailable */ }
+    }
   }
-  try { await fetch("/api/demo/reset", { method: "POST", headers: { "Content-Type": "application/json" }, body: "{}" }); } catch { /* ignore */ }
-  // Resolve once every frame has loaded again; until then a frame still holds the old page.
-  await Promise.all([...phones, crew, board].filter(Boolean).map((f) => new Promise((done) => {
-    f.addEventListener("load", done, { once: true });
-    f.contentWindow.location.reload();
+  await Promise.all(frames.map(f => new Promise((resolve, reject) => {
+    const timeout = setTimeout(() => reject(new Error("loading the journey")), 15000);
+    f.addEventListener("load", () => { clearTimeout(timeout); resolve(); }, { once: true });
+    f.src = f.getAttribute("src");
   })));
+  follow(ta);
 }
 
 const ui = {
+  follow,
   caption(i, text) {
-    $("step").hidden = i < 0;
-    $("step").textContent = i < 0 ? "" : `${i + 1} of 9`;
+    $("step").textContent = i < 0 ? "Ready" : `${i + 1} of ${STORY.length}`;
+    meter.value = i + 1;
     $("line").textContent = text;
     $("caption").classList.remove("bad");
+    if (i >= 0) follow(scenes[i]);
   },
   fail(why) {
-    $("step").hidden = true;
-    $("line").textContent = `Step failed: ${why}`;
+    $("step").textContent = "Paused";
+    $("line").textContent = `Step failed: ${why}. Restart or explore the tabs.`;
     $("caption").classList.add("bad");
   },
-  done() { $("step").textContent = "9 of 9"; },
+  done() {
+    $("play").textContent = "Play again";
+  },
   state(playing, paused) {
     $("play").disabled = playing;
     $("pause").hidden = !playing;
     $("pause").textContent = paused ? "Resume" : "Pause";
-    $("play").setAttribute("aria-busy", String(playing));
   },
 };
 
 const player = createPlayer({ phones, crew, board, ui, reset: resetData });
+tabs.forEach((tab, i) => tab.addEventListener("click", () => {
+  if (player.playing && $("pause").textContent === "Pause") player.pause();
+  follow(frames[i]);
+}));
 $("play").addEventListener("click", () => player.play());
 $("pause").addEventListener("click", () => player.pause());
 $("reset").addEventListener("click", async (e) => {
-  const b = e.currentTarget;
   player.stop();
-  b.setAttribute("aria-busy", "true");
-  await resetData();
-  ui.caption(-1, "Press Play the story to watch one problem go from report to fix.");
-  b.removeAttribute("aria-busy");
+  const b = e.currentTarget;
+  b.disabled = $("play").disabled = true;
+  try {
+    await resetData();
+    ui.caption(-1, intro);
+    $("play").textContent = "Play the story";
+  } catch (error) {
+    ui.fail(error.message);
+  } finally {
+    b.disabled = $("play").disabled = false;
+  }
 });
+follow(ta);

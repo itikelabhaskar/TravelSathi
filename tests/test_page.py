@@ -23,17 +23,22 @@ new PerformanceObserver((l) => { for (const e of l.getEntries()) if (!e.hadRecen
 
 
 @pytest.fixture(scope="module")
-def base(tmp_path_factory):
-    import os
-    import uvicorn
-
-    os.environ["TRAVELSATHI_DB"] = ":memory:"
+def live_app():
+    from app.content import load_content
     from app.main import create_app
+    from app.store import Store
+
+    return create_app(store=Store(":memory:", load_content()))
+
+
+@pytest.fixture(scope="module")
+def base(live_app):
+    import uvicorn
 
     with socket.socket() as s:
         s.bind(("127.0.0.1", 0))
         port = s.getsockname()[1]
-    server = uvicorn.Server(uvicorn.Config(create_app(), host="127.0.0.1", port=port, log_level="warning"))
+    server = uvicorn.Server(uvicorn.Config(live_app, host="127.0.0.1", port=port, log_level="warning"))
     thread = threading.Thread(target=server.run, daemon=True)
     thread.start()
     url = f"http://127.0.0.1:{port}"
@@ -71,7 +76,8 @@ def browser():
 
 
 @pytest.fixture(autouse=True)
-def fresh(base):
+def fresh(base, live_app):
+    live_app.state.store.reset()
     urllib.request.urlopen(urllib.request.Request(base + "/api/demo/reset", data=b"{}", method="POST",
                                                   headers={"Content-Type": "application/json"}))
 
@@ -311,12 +317,15 @@ def test_demo_page(browser, base, content):
     page.goto(base + "/demo")
     assert len(page.locator("iframe").all()) == 5
     for i, lang in enumerate(("ta", "te", "hi")):
+        page.locator(f'.roles [lang="{lang}"]').click()
         f = page.frame_locator("iframe").nth(i)
         f.locator(".sample").first.click()
         f.locator("#actions .btn").click()
         f.locator("#actions .btn.left").first.click()
         f.locator(".rule .opts").first.wait_for()
+    page.get_by_role("button", name="Desk", exact=True).click()
     page.frame_locator("iframe").nth(4).get_by_text("3 passengers").wait_for()
+    page.get_by_role("button", name="Crew", exact=True).click()
     page.frame_locator("iframe").nth(3).locator(".job").wait_for()
 
 
@@ -333,7 +342,8 @@ def test_demo_story_plays_itself(browser, base, content):
             break
         time.sleep(1)
     assert not page.inner_text("#line").startswith("Step failed"), page.inner_text("#line")
-    jobs = json.load(urllib.request.urlopen(base + "/api/jobs"))["jobs"]
+    req = urllib.request.Request(base + "/api/jobs", headers={"X-TravelSathi-Demo": "1"})
+    jobs = json.load(urllib.request.urlopen(req))["jobs"]
     assert len(jobs) == 1 and jobs[0]["status"] == "closed" and jobs[0]["people"] == 3
     hindi = page.frame_locator("iframe").nth(2)
     assert "GC/EFT" in hindi.locator(".rule .next").inner_text()
@@ -831,12 +841,14 @@ def test_late_lists_do_not_push_the_report_box(browser, base, content):
 
 # ---- passenger pictures, Me too first, and the four-step strip ----
 
-def test_a_picture_sends_its_card_with_no_text(browser, base, content):
+def test_a_picture_previews_then_sends_its_card_with_no_text(browser, base, content):
     p = phone(browser, base, "ta", query=at_b3("p1"))
     pic = p.locator(".pic[data-card='rail-no-water']")
     assert pic.locator("b").inner_text() == words(content, "pic_water", "ta")
     pic.click()
-    assert "picked" in pic.get_attribute("class")                        # the tick shows before the job screen
+    p.wait_for_selector("#actions .btn.left")
+    assert call(base, "/api/jobs")["jobs"] == []
+    p.locator("#actions .btn.left").first.click()
     p.wait_for_selector(".jobview")
     assert words(content, "sent_first", "ta") in p.locator(".saved").inner_text()
     jobs = call(base, "/api/jobs")["jobs"]
@@ -879,7 +891,7 @@ def test_already_reported_comes_first_with_me_too(browser, base, content):
     p = phone(browser, base, "en", query=at_b3("p1"))
     me = p.locator(".near .me-too")
     me.wait_for()
-    order = p.evaluate("""() => ['.near', '.pictures', '.compose'].map((s) => document.querySelector(s).getBoundingClientRect().top)""")
+    order = p.evaluate("""() => ['.near', '.compose', '.pictures'].map((s) => document.querySelector(s).getBoundingClientRect().top)""")
     assert order == sorted(order), order
     box = me.bounding_box()
     assert box["y"] + box["height"] <= p.evaluate("document.getElementById('screen').getBoundingClientRect().bottom")

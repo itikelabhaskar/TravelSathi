@@ -1,17 +1,17 @@
 // The story player: drives the real phones and the staff board through their DOM, one step at a time.
-// Same origin, so it taps and types what a person would; the real API and Param 2 do the work.
+// Same origin. The server uses Param 2 and the Pages export replays recorded suggestions.
 export const STORY = [
   "A passenger in coach B3 reports the AC in Tamil.",
-  "The next passenger sees it and taps Me too, no typing.",
-  "A Hindi report joins the same job, matched by Param 2.",
-  "Railway desk sees one job, with the scores.",
+  "A Telugu speaker sees the same issue in their own language and taps Me too.",
+  "Param 2 suggests the same issue for a Hindi report. The passenger confirms.",
+  "One job, three reports. The desk can inspect the original words and suggested matches.",
   "The crew phone works in four languages.",
   "Staff accept the job. Every phone shows it, in its own language.",
   "Staff say fixed. One passenger says it is still broken, so the job reopens.",
   "Staff say fixed again. Two passengers confirm, then the job closes.",
   "The Hindi passenger sees the next step: a certificate from the TTE before leaving the train.",
 ];
-const READ_MS = 2500;      // pause for reading after each step
+const READ_MS = 2100;      // pause for reading after each step
 const LEAD_MS = 700;       // the highlight shows this long before the tap
 const WAIT_MS = 15000;     // longest wait for a real state (includes a 10 s poll)
 const reduced = matchMedia("(prefers-reduced-motion: reduce)").matches;
@@ -33,7 +33,7 @@ export function createPlayer({ phones, crew, board, ui, reset }) {
   const find = (f, sel) => doc(f)?.querySelector(sel);
   const shown = (el) => el && !el.hidden && !el.closest("[hidden]");
 
-  // Wait until check() gives something true; after 10 s the step fails with what it was waiting for.
+  // Wait until check() gives something true; after the timeout the step fails with what it was waiting for.
   async function until(what, check, my) {
     for (let t = 0; t < WAIT_MS; t += 100) {
       let v = null;
@@ -55,6 +55,7 @@ export function createPlayer({ phones, crew, board, ui, reset }) {
   }
   // Highlight, wait a moment so people see it, then act.
   async function tap(f, el, my, fn = () => el.click()) {
+    ui.follow(f);
     const off = mark(f, el);
     await sleep(LEAD_MS, my);
     fn();
@@ -75,16 +76,24 @@ export function createPlayer({ phones, crew, board, ui, reset }) {
     await waitFor(f, ".jobview .signal", "the job screen", my);
   };
   const lit = (f, color) => () => find(f, `.jobview .signal[data-lit="${color}"]`);
-  const deskJob = (status) => () => { const j = find(board, ".rows.queue > .rw"); return j && (!status || j.dataset.status === status) && j; };
-  const crewJob = (status) => () => { const j = find(crew, ".job"); return j && (!status || j.dataset.status === status) && j; };
-  const crewBtn = (n) => () => { const b = doc(crew)?.querySelectorAll(".job .btns .pill")[n]; return shown(b) && !b.disabled && b; };
+  // New jobs can move to the front while a report is being confirmed.
+  const jobId = () => find(ta, ".jobview")?.dataset.job;
+  const deskJob = (status) => () => {
+    const j = find(board, `.rows.queue > .rw[data-job="${jobId()}"]`);
+    return j && (!status || j.dataset.status === status) && j;
+  };
+  const crewJob = () => () => find(crew, `.job[data-job="${jobId()}"]`);
+  const crewBtn = (n) => () => {
+    const b = crewJob()()?.querySelectorAll(".btns .pill")[n];
+    return shown(b) && !b.disabled && b;
+  };
   const asks = (f) => () => shown(find(f, ".jobview .ask")) && find(f, ".jobview .ask [data-fixed]");
 
   async function story(content, my) {
     const say = (i) => ui.caption(i, STORY[i]);
     const wait = (ms = READ_MS) => sleep(ms, my);
     const all = (what, fn) => Promise.all(phones.map((f, i) => until(`${what} on phone ${i + 1}`, () => fn(f), my)));
-    ui.caption(-1, "Starting fresh: clearing the demo data.");
+    ui.caption(-1, "Preparing the example journey…");
     await reset();
     await Promise.all([
       ...phones.map((f) => waitFor(f, "textarea", "a phone to load", my)),
@@ -94,7 +103,8 @@ export function createPlayer({ phones, crew, board, ui, reset }) {
 
     say(0); await report(ta, "ta", content, my); await wait();
     say(1);
-    await tapSel(te, ".problem .me-too", "Me too on the Telugu phone", my);
+    const join = await until("the shared AC issue", () => find(te, "#nb-" + jobId())?.closest(".problem")?.querySelector(".me-too"), my);
+    await tap(te, join, my);
     await waitFor(te, ".jobview .signal", "the Telugu job screen", my); await wait();
     say(2); await report(hi, "hi", content, my); await wait();
 

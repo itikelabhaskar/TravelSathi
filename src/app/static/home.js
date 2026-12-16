@@ -1,7 +1,6 @@
-// Home: what needs an answer, what is already reported in this coach (with Me too), the picture buttons, then the box
-// for writing, then this phone's other reports. Every own report shows the four-step strip.
+// Home: requests for confirmation, reports nearby, free text, shortcuts and past reports.
 import { api, h } from "./api.js";
-import { $, app, cardOf, intent, isRail, issue, people, say, setBusy, stateWords, tr } from "./core.js";
+import { $, app, cardOf, intent, isRail, issue, people, replay, say, setBusy, stateWords, tr } from "./core.js";
 import { cardIcon, disc, icon, PICTURES } from "./icons.js";
 import { steps, statusIcon } from "./steps.js";
 import { keepPlace, nav, show } from "./nav.js";
@@ -11,15 +10,20 @@ import * as coach from "./coach.js";
 import * as updates from "./updates.js";
 
 const WAIT_MS = 1200;        // how long the first paint waits for the lists, so the page does not jump
-const HOLD_MS = 450;         // a tapped picture shows its tick at least this long before the job screen
 const openJob = (id) => show({ name: "job", id });
 
 export function home(screen) {
   const asks = h("section", { class: "asks", hidden: true });
-  const near = h("section", { class: "near", hidden: true }, h("h2", { class: "label", text: tr(isRail() ? "coach_now" : "flight_now", { unit: app.unit }) }));
+  const jump = h("button", { class: "jump", type: "button", hidden: true, text: tr("something_new"),
+    onclick: () => {
+      $("text").focus({ preventScroll: true });
+      form.scrollIntoView({ block: "start" });
+    } });
+  const near = h("section", { class: "near", hidden: true }, h("div", { class: "near-title" },
+    h("h2", { class: "label", text: tr(isRail() ? "coach_now" : "flight_now", { unit: app.unit }) }), jump));
   const wait = h("p", { class: "soft", text: "…" });
   const pics = pictures();
-  const form = h("div", { class: "fresh" }, pics, compose());
+  const form = h("div", { class: "fresh" }, compose(), pics);
   const rest = h("section", { class: "others", hidden: true });
   screen.append(wait, asks, near, form, rest);
   const rows = new Map();
@@ -32,6 +36,7 @@ export function home(screen) {
     const typing = document.activeElement === $("text");       // nothing may push the box away from a typing passenger
     paintNear(near, rows, typing);
     if (typing) return;
+    jump.hidden = rows.size < 2;
     const mine = updates.list();
     const open = mine.filter(updates.needsAnswer);
     list(asks, open, true);
@@ -57,7 +62,7 @@ export function home(screen) {
 
 function paintNear(near, rows, typing) {
   const jobs = coach.jobs();
-  near.hidden = !jobs;                                         // not known: say nothing rather than "no problems"
+  near.hidden = !jobs?.length;                                         // not known: say nothing rather than "no problems"
   if (!jobs) return;
   const ids = new Set(jobs.map((j) => j.job_id));
   if (!typing) for (const [id, row] of rows) if (!ids.has(id)) { row.el.remove(); rows.delete(id); }
@@ -143,26 +148,23 @@ function list(box, jobs, asking) {
   }));
 }
 
-// Six pictures and "Something else". A picture sends its card with no text; the safety picture takes the urgent path.
+// A shortcut opens a confirmation. Urgent help remains one tap away.
 function pictures() {
   const mode = isRail() ? "rail" : "air";
-  const spot = h("div", { class: "pics-msg", "aria-live": "polite" });
   const shown = PICTURES.map((p) => [p, p[mode] && cardOf(p[mode])]).filter(([, card]) => card);
-  const tap = (card) => (e) => {
-    const btn = e.currentTarget;
+  const tap = (card) => () => {
     if (card.urgent) { goUrgent(intent(app.draft.text.trim() || say(card.label), card.id, true)); return; }
     if (nav.sending) return;
-    btn.classList.add("picked");
-    send(intent("", card.id, false), btn, { spot, hold: HOLD_MS });
+    show({ name: "choose", shortcut: true,
+      s: { text: app.draft.text.trim(), sure: true, suggestions: [{ card_id: card.id }] } });
   };
   const pic = ([p, card]) => h("button", { class: card.urgent ? "pic urgent" : "pic", type: "button", "data-card": card.id,
     "data-tip": say(card.label), "aria-label": `${tr(`pic_${p.key}`)}: ${say(card.label)}`, onclick: tap(card) },
     h("span", { class: "disc", "aria-hidden": "true" }, icon(p.icon)),
-    h("span", { class: "tick", "aria-hidden": "true" }, icon("check")),
     h("b", { text: tr(`pic_${p.key}`) }));
   const other = h("button", { class: "btn ghost else", type: "button", "data-tip": tr("tip_more"), onclick: () => show({ name: "cards" }) },
     icon("more", "ic dots"), h("span", { text: tr("something_else") }), icon("chev", "ic chev"));
-  return h("section", { class: "pictures" }, h("h1", { text: tr("tell_us") }), h("div", { class: "pics" }, shown.map(pic)), other, spot);
+  return h("section", { class: "pictures" }, h("h1", { text: tr("tell_us") }), h("div", { class: "pics" }, shown.map(pic)), other);
 }
 
 // Every card of this trip's mode as a picture row, for "Something else".
@@ -184,15 +186,14 @@ function compose() {
   box.value = app.draft.text;
   const mode = isRail() ? "rail" : "air";
   const samples = app.C.cards.filter((c) => c.mode === mode && app.C.strings["sample_" + c.id]);
-  const go = h("button", { class: "btn", type: "button", onclick: (e) => suggest(e.currentTarget, box) }, h("span", { text: tr("send") }), icon("send"));
+  const go = h("button", { class: "btn", type: "button", onclick: (e) => suggest(e.currentTarget, box) }, h("span", { text: tr("find_issue") }), icon("send"));
   return h("section", { class: "compose" },
-    h("h2", {}, h("label", { for: "text", text: tr("or_write") })), box,
-    h("p", { class: "hint" }, h("span", { class: "mic", tabindex: "0", "data-tip": tr("mic_tip") }, icon("keys"), icon("mic")),
-      h("span", { text: tr("mic_hint") })),
-    h("div", { id: "actions" }, go),
-    h("div", { class: "samples" }, samples.map((c) => h("button", { class: "sample", type: "button",
+    h("h1", {}, h("label", { for: "text", text: tr("check_issue") })),
+    h("p", { class: "hint", text: tr(replay ? "replay_note" : "private_hint") }),
+    h("div", { class: "composer" }, box, h("div", { id: "actions" }, go)),
+    h("div", { class: "samples" }, h("span", { text: tr("short_example") }), samples.map((c) => h("button", { class: "sample", type: "button",
       onclick: () => { box.value = app.draft.text = say(app.C.strings["sample_" + c.id]); box.focus(); } },
-      h("span", { class: "tag", text: tr("sample") }), " ", h("span", { class: "lbl", text: say(c.label) })))));
+      h("span", { class: "lbl", text: say(c.label) })))));
 }
 
 async function suggest(btn, box) {
@@ -204,7 +205,9 @@ async function suggest(btn, box) {
   setBusy(btn, true);
   try {
     const s = await api("/api/suggest", { trip_id: app.tripId, unit: app.unit, text }, nav.signal);
-    if (t === nav.count) show({ name: s.ask_urgent ? "urgentq" : "choose", s });
+    if (t !== nav.count) return;
+    const manual = replay && !s.suggestions.length;
+    show({ name: s.ask_urgent ? "urgentq" : "choose", s, all: manual, manual });
   } catch (e) {
     if (t !== nav.count) return;
     // No answer (offline, slow, down): the passenger picks from the full list; the report still goes out later.

@@ -57,7 +57,7 @@ const CARD = {
 // A job's picture: its card's, or the danger sign for an urgent report without a card.
 export const cardIcon = (id, urgent = false) => CARD[id] || (urgent ? "danger" : "more");
 
-// The six picture buttons. Each sends its card for the trip's mode; a picture with no card for that mode is not shown.
+// The six picture buttons. Each previews its card for the trip's mode; a picture with no card for that mode is not shown.
 export const PICTURES = [
   { key: "ac", icon: "ac", rail: "rail-no-cooling", air: "air-cabin-hot" },
   { key: "water", icon: "water", rail: "rail-no-water" },

@@ -1,5 +1,8 @@
 // Shared helpers: fetch wrapper, DOM builder, ids.
-// Every request ends within `ms` (10 s) so a dead network becomes an error the page can show.
+// Keep each guided frame in the same queue even when desk filters update the URL.
+const story = document.body.hasAttribute("data-story") || new URLSearchParams(location.search).has("story");
+
+// Every request times out so the UI can offer recovery on an unreliable connection.
 export async function api(path, body, signal, ms = 10000) {
   const ctl = new AbortController();
   const timer = setTimeout(() => ctl.abort(), ms);
@@ -10,6 +13,9 @@ export async function api(path, body, signal, ms = 10000) {
   const init = body === undefined ? { signal: ctl.signal } : {
     method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(body), signal: ctl.signal,
   };
+  if (story) {
+    init.headers = { ...init.headers, "X-TravelSathi-Demo": "1" };
+  }
   try {
     const res = await fetch(path, init);
     let data = null;

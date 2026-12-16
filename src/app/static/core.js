@@ -2,6 +2,7 @@
 import { newId } from "./api.js";
 
 export const params = new URLSearchParams(location.search);
+export const replay = document.documentElement.hasAttribute("data-replay");
 const scope = params.get("reporter");           // the demo gives each phone its own scope
 const PREFIX = scope ? `ts:${scope}:` : "ts:";
 

@@ -33,14 +33,19 @@ navigator.vibrate = () => { window.__vib++; return true; };
 
 
 @pytest.fixture(scope="module")
-def base():
+def live_app():
+
+    return create_app(load_settings(), FakeEmbedder(["cooling", "water"]), Store(":memory:", load_content()))
+
+
+@pytest.fixture(scope="module")
+def base(live_app):
     import uvicorn
 
-    app = create_app(load_settings(), FakeEmbedder(["cooling", "water"]), Store(":memory:", load_content()))
     with socket.socket() as s:
         s.bind(("127.0.0.1", 0))
         port = s.getsockname()[1]
-    server = uvicorn.Server(uvicorn.Config(app, host="127.0.0.1", port=port, log_level="warning"))
+    server = uvicorn.Server(uvicorn.Config(live_app, host="127.0.0.1", port=port, log_level="warning"))
     thread = threading.Thread(target=server.run, daemon=True)
     thread.start()
     url = f"http://127.0.0.1:{port}"
@@ -78,8 +83,8 @@ def post(base, path, body):
 
 
 @pytest.fixture(autouse=True)
-def fresh(base):
-    post(base, "/api/demo/reset", {})
+def fresh(live_app):
+    live_app.state.store.reset()
 
 
 def report(base, card, unit="B3", trip=TRIP, text="", rid="p1", lang="en", urgent=False):

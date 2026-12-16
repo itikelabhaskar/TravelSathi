@@ -5,6 +5,7 @@ import json
 import logging
 import threading
 import time
+from contextvars import ContextVar
 from pathlib import Path
 from typing import Any, Literal
 
@@ -126,16 +127,29 @@ def public_content(content: Content) -> dict:
             "desks": content.desks, "facts": content.facts, "rules": rules}
 
 
+# Demo frames run the same matching and issue logic in a separate, ephemeral queue.
+# ContextVar follows the request into FastAPI's worker thread.
+_story_request: ContextVar[bool] = ContextVar("story_request", default=False)
+
+
 class Service:
     """Holds the shared objects and the logic behind the routes."""
 
     def __init__(self, settings: Settings, embedder: Embedder, store: Store, content: Content):
-        self.settings, self.embedder, self.store, self.content = settings, embedder, store, content
+        self.settings, self.embedder, self._store, self.content = settings, embedder, store, content
+        self._story = Store(":memory:", content)
         self._matcher: Matcher | None = None
         self._lock = threading.Lock()
         self._clock = time.monotonic
         self._failed_at: float | None = None
         self.matcher()
+
+    @property
+    def store(self) -> Store:
+        return self._story if _story_request.get() else self._store
+
+    def reset_story(self) -> None:
+        self._story.reset()
 
     def matcher(self) -> Matcher | None:
         with self._lock:
@@ -345,7 +359,11 @@ def _add_errors(app: FastAPI) -> None:
 def _add_headers(app: FastAPI) -> None:
     @app.middleware("http")
     async def headers(request: Request, call_next):
-        response = await call_next(request)
+        token = _story_request.set(request.headers.get("X-TravelSathi-Demo") == "1")
+        try:
+            response = await call_next(request)
+        finally:
+            _story_request.reset(token)
         response.headers["Content-Security-Policy"] = CSP
         response.headers["X-Content-Type-Options"] = "nosniff"
         if "cache-control" not in response.headers:
@@ -453,7 +471,7 @@ def _add_routes(app: FastAPI, service: Service) -> None:
 
     @app.post("/api/demo/reset")
     def reset() -> dict:
-        service.store.reset()
+        service.reset_story()
         return {"ok": True}
 
     @app.get("/staff", include_in_schema=False)

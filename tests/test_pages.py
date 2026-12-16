@@ -116,11 +116,13 @@ def test_build_has_no_absolute_paths_or_extras(site):
     assert {"index.html", "passenger.html", "desk.html", "crew.html", "staff.html", "demo.html", "data.json", "static"} <= top
     assert not top & {"docs", "TravelSathi", "evaluation", ".env", "app"}
     assert not (site["dir"] / "static" / "sw.js").exists()
-    assert "Demo copy (precomputed Param 2):" in (site["dir"] / "index.html").read_text(encoding="utf-8")
+    assert "<html data-replay " in (site["dir"] / "index.html").read_text(encoding="utf-8")
 
 
 def test_welcome_links_reach_all_modes(ctx):
     w = ctx.open("")
+    w.wait_for_selector("#service:visible")
+    assert "saved Param 2 matches" in w.inner_text("#service")
     assert w.locator("main a[href='passenger.html']").count() == 1
     assert w.locator("main a[href='desk.html']").count() == 1
     assert w.locator("main a[href='crew.html']").count() == 1
@@ -157,6 +159,7 @@ def test_three_demo_phones_make_one_job(ctx, site):
     for lang in ("ta", "te", "hi"):
         frames[lang] = next(f for f in demo.frames if f"lang={lang}" in f.url)
     for lang, f in frames.items():
+        demo.locator(f'.roles [lang="{lang}"]').click()
         f.wait_for_selector("textarea")
         f.locator(".sample").first.click()
         f.click("#actions .btn")
@@ -164,6 +167,7 @@ def test_three_demo_phones_make_one_job(ctx, site):
         f.locator("#actions .btn.left").first.click()
         f.wait_for_selector(".rule .opts")
     board = next(f for f in demo.frames if "desk.html" in f.url)
+    demo.get_by_role("button", name="Desk", exact=True).click()
     board.get_by_text("3 passengers").wait_for()
     assert board.locator(".rows.queue > .rw").count() == 1
     jobs = call(demo, "/api/jobs")["body"]["jobs"]
@@ -218,8 +222,9 @@ def test_routes_search_rules_and_unknown_text(ctx, site):
     assert call(p, "/api/rules/check", {"rule_id": "R-AC", "facts": {}})["body"]["state"] == "ask"
     assert call(p, "/api/rules/search", {"text": "cooling", "mode": "rail"})["status"] == 200
     assert call(p, "/api/reports", {"trip_id": "nope", "unit": "x", "text": "a", "lang": "en", "reporter_id": "t", "card_id": None, "urgent": False})["status"] == 422
+    before = call(p, "/api/jobs")["body"]["jobs"]
     assert call(p, "/api/demo/reset", {})["body"] == {"ok": True}
-    assert call(p, "/api/jobs")["body"]["jobs"] == []
+    assert [j["id"] for j in call(p, "/api/jobs")["body"]["jobs"]] == [j["id"] for j in before]
 
 
 def get(page, path):
@@ -288,4 +293,132 @@ def test_staff_ops_routes_match_the_server(ctx, site):
     assert call(p, f"/api/jobs/{job['id']}/assign", {"staff_id": roster[0]["id"]})["status"] == 409
     assert call(p, f"/api/jobs/{job['id']}/escalate", {})["status"] == 409
     assert get(p, "/api/analytics")["body"]["confirmation"] == {"answers": 1, "fixed": 1, "rate": 1.0}
-    call(p, "/api/demo/reset", {})
+
+
+def test_mobile_handoff_replay_and_manual_rights(ctx, site):
+    page = ctx.open("")
+    assert page.evaluate("document.documentElement.scrollWidth <= innerWidth")
+    page.select_option("#language", "hi")
+    page.locator(".tickets .trip").first.click()
+    page.wait_for_selector("#text")
+    assert page.locator("html").get_attribute("lang") == "hi"
+    assert "B3" in page.locator("#tripbar").inner_text()
+    assert page.locator("#actions button").bounding_box()["y"] < page.locator("#screen").bounding_box()["y"] + page.locator("#screen").bounding_box()["height"]
+    page.fill("#text", "This is an original message without a saved match")
+    page.click("#actions .btn")
+    page.wait_for_selector(".more .btn.left")
+    assert text_of(site, "manual_note", "hi") in page.inner_text("#screen")
+    assert call(page, "/api/jobs")["body"]["jobs"] == []
+    page.locator(".more .btn.left").first.click()
+    page.wait_for_selector(".jobview .evidence")
+    assert len(call(page, "/api/jobs")["body"]["jobs"]) == 1
+    page.locator("#tabs button").last.click()
+    page.fill("#rq", "Not a precomputed question")
+    page.click("#actions button")
+    assert page.locator(".results .note").inner_text() == text_of(site, "manual_note", "hi")
+    page.locator(".topics .topic").first.click()
+    page.wait_for_selector(".results .rule .opts")
+    assert not page.watch.errors
+
+
+def test_picture_review_and_private_demo_reset(ctx):
+    page = ctx.open("passenger.html")
+    page.locator(".pic[data-card='rail-no-water']").click()
+    assert call(page, "/api/jobs")["body"]["jobs"] == []
+    page.locator("#actions .btn.left").click()
+    page.wait_for_selector(".jobview")
+    demo = ctx.open("demo.html")
+    assert call(demo, "/api/jobs")["body"]["jobs"] == []
+    call(demo, "/api/demo/reset", {})
+    assert len(call(page, "/api/jobs")["body"]["jobs"]) == 1
+
+
+def test_story_uses_its_own_job_when_new_report_arrives(ctx):
+    demo = ctx.open("demo.html")
+    demo.click("#play")
+    demo.wait_for_function("document.querySelector('#step').textContent === '5 of 9'", timeout=60000)
+    call(demo, "/api/reports", {"trip_id": TRIP, "unit": "A1", "lang": "en",
+         "reporter_id": "elsewhere", "card_id": AC, "urgent": False, "text": ""})
+    demo.wait_for_function("""() => !document.querySelector('#play').disabled &&
+        (document.querySelector('#line').innerText.startsWith('Step failed') ||
+         document.querySelector('#step').innerText === '9 of 9')""", timeout=130000)
+    assert "Step failed" not in demo.inner_text("#line")
+    jobs = call(demo, "/api/jobs")["body"]["jobs"]
+    assert {j["unit"]: j["status"] for j in jobs} == {"B3": "closed", "A1": "open"}
+    assert demo.evaluate("document.documentElement.scrollWidth <= innerWidth")
+    assert not any(w.errors for w in ctx.watches)
+
+
+@pytest.mark.parametrize("width,height", [(320, 640), (390, 844), (768, 1024), (1440, 900)])
+def test_responsive_journey_and_air_rights(ctx, site, width, height):
+    page = ctx.open("index.html")
+    page.set_viewport_size({"width": width, "height": height})
+    page.evaluate("document.fonts.ready")
+    assert page.evaluate("document.documentElement.scrollWidth <= innerWidth")
+    page.locator(".trip").last.click()
+    page.wait_for_selector("#text")
+    assert "DA 214" in page.inner_text("#tripbar")
+    for language in ["en", "hi", "ta", "te"]:
+        page.locator(f'#lang [data-lang="{language}"]').click()
+        page.wait_for_selector("#text")
+        assert page.evaluate("""() => document.documentElement.scrollWidth <= innerWidth &&
+           document.querySelector('main').scrollWidth <= document.querySelector('main').clientWidth""")
+        submit = page.locator("#actions button").bounding_box()
+        assert submit["y"] + submit["height"] <= page.locator("#tabs").bounding_box()["y"]
+    page.locator("#tabs .tab").last.click()
+    assert page.locator(".topic").count() == 7
+    page.locator(".topic").first.click()
+    page.wait_for_selector(".results .rule .opts")
+    assert not page.watch.errors
+
+
+def test_changing_trip_discards_confirmation_and_updates_deep_link(ctx):
+    p = ctx.open(f"passenger.html?lang=en&trip={TRIP}&unit=B3")
+    p.locator(".pic[data-card='rail-no-water']").click()
+    p.wait_for_selector("#actions .btn.left")
+    p.click("#tripbar")
+    p.locator(".trips button").last.click()
+    p.locator(".places button").first.click()
+    p.wait_for_selector("#text")
+    p.go_back()
+    p.wait_for_selector("#text")
+    assert "DA 214" in p.inner_text("#tripbar")
+    assert p.locator("#actions .btn.left").count() == 0
+    p.reload()
+    p.wait_for_selector("#text")
+    assert "Departure gate" in p.inner_text("#tripbar")
+    assert call(p, "/api/jobs")["body"]["jobs"] == []
+
+
+def test_crew_job_fits_on_small_handsets(ctx):
+    p = ctx.open("crew.html?staff=S-ELE-1")
+    p.wait_for_selector(".langs")
+    call(p, "/api/reports", {"trip_id": TRIP, "unit": UNIT, "lang": "en",
+         "reporter_id": "test-crew", "card_id": AC, "urgent": False, "text": ""})
+    p.wait_for_selector(".job .timer")
+    for width in (320, 390):
+        p.set_viewport_size({"width": width, "height": 780})
+        for language in ("en", "hi", "ta", "te"):
+            p.locator(f'.lang[lang="{language}"]').click()
+            p.wait_for_selector(".job .what")
+            p.evaluate("document.fonts.ready")
+            assert p.evaluate("document.documentElement.scrollWidth <= innerWidth"), (language, width)
+            assert p.locator(".job .what").bounding_box()["width"] >= 192
+    assert not p.watch.errors
+
+
+def test_busy_coach_has_direct_path_to_a_new_issue(ctx):
+    p = ctx.open("passenger.html?lang=ta")
+    p.set_viewport_size({"width": 360, "height": 640})
+    for i, card in enumerate([AC, "rail-no-water", "rail-dirty-toilet"]):
+        call(p, "/api/reports", {"trip_id": TRIP, "unit": UNIT, "lang": "en",
+             "reporter_id": f"other-{i}", "card_id": card, "urgent": False, "text": ""})
+    p.reload()
+    p.wait_for_selector(".near .jump")
+    assert p.locator(".near .problem").count() == 3
+    assert p.locator(".jump").bounding_box()["y"] < 320
+    p.locator(".jump").click()
+    assert p.locator("#text").evaluate("t => t === document.activeElement")
+    button = p.locator("#actions button").bounding_box()
+    assert button["y"] + button["height"] <= p.locator("#tabs").bounding_box()["y"]
+    assert not p.watch.errors

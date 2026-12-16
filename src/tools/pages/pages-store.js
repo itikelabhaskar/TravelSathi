@@ -2,7 +2,9 @@
 // Ported from app/store.py and app/loop.py. One key, shared by every frame of the origin.
 (function () {
   const T = (window.TSPages = window.TSPages || {});
-  const KEY = "travelsathi-pages-state";
+  const isStory = location.pathname.endsWith("/demo.html") || new URLSearchParams(location.search).has("story");
+  const STORY_KEY = "travelsathi-story-state";
+  const KEY = isStory ? STORY_KEY : "travelsathi-pages-state";
   const WINDOW_MS = 90 * 60000;
   const RECENT_MS = 24 * 3600000;
   const MAX_TEXT = 500;
@@ -24,7 +26,7 @@
     localStorage.setItem(KEY, JSON.stringify(s));
     return out;
   };
-  T.reset = () => localStorage.setItem(KEY, JSON.stringify(empty()));
+  T.reset = () => localStorage.setItem(STORY_KEY, JSON.stringify(empty()));
 
   const people = (s, jobId) => new Set(s.reports.filter((r) => r.job_id === jobId).map((r) => r.reporter_id)).size;
   const tally = (s, jobId) => {

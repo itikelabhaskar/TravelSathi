@@ -24,16 +24,6 @@ PAGES = {
     "demo.html": "demo.html",
 }
 SCRIPTS = ("pages-rules.js", "pages-store.js", "backend.js")
-BANNER_TEXT = "Demo copy (precomputed Param 2):"
-BANNER_LINKS = (
-    '<a href="index.html" style="color:#fff;margin:0 6px">Welcome</a>'
-    '<a href="passenger.html" style="color:#fff;margin:0 6px">Passenger</a>'
-    '<a href="crew.html" style="color:#fff;margin:0 6px">Crew phone</a>'
-    '<a href="desk.html" style="color:#fff;margin:0 6px">Railway desk</a>'
-    '<a href="demo.html" style="color:#fff;margin:0 6px">Demo</a>'
-)
-BANNER = ('<div id="pages-banner" role="note" style="grid-column:1/-1;margin:0;padding:4px 10px;background:#15171a;color:#fff;'
-          'font:12px/1.4 system-ui,sans-serif;text-align:center">' + BANNER_TEXT + " " + BANNER_LINKS + "</div>")
 SKIP_STATIC = {"sw.js", "manifest.webmanifest", "staff.html", *PAGES}
 
 
@@ -84,7 +74,7 @@ def fix_html(html: str) -> str:
     html = re.sub(r'\b(href|src)="([^"]*)"', lambda m: f'{m[1]}="{fix_url(m[2])}"', html)
     scripts = "".join(f'<script src="{s}"></script>\n' for s in SCRIPTS)
     html = re.sub(r"<meta charset=[^>]*>", lambda m: m[0] + "\n" + scripts, html, count=1)
-    return re.sub(r"<body\b[^>]*>", lambda m: m[0] + "\n" + BANNER, html, count=1)
+    return html.replace("<html ", "<html data-replay ", 1)
 
 
 def fix_css(css: str) -> str:

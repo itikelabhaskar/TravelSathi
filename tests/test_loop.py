@@ -552,6 +552,7 @@ def test_search_with_the_model_down_is_503(client, emb):
 
 
 def test_demo_reset_clears_answers(client):
+    client.headers["X-TravelSathi-Demo"] = "1"
     job = post(client).json()["job_id"]
     status(client, job, "fixed")
     confirm(client, job, "p1", True)

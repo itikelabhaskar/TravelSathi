@@ -23,7 +23,8 @@ function readFilters() {
 }
 
 function writeFilters() {
-  const q = new URLSearchParams();
+  const q = new URLSearchParams(location.search);
+  for (const key of ["train", "desk", "status", "overdue"]) q.delete(key);
   if (f.train) q.set("train", f.train);
   if (f.desk) q.set("desk", f.desk);
   if (f.status !== "live") q.set("status", f.status);

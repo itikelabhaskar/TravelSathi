@@ -82,8 +82,10 @@ class LocalEmbedder(_Counted):
         from transformers import AutoModel, AutoTokenizer
 
         device = "mps" if torch.backends.mps.is_available() else "cuda" if torch.cuda.is_available() else "cpu"
+        # Consumer CPUs may emulate bfloat16 linear layers, slowing down cold indexing.
+        dtype = torch.float32 if device == "cpu" else torch.bfloat16
         self._tokenizer = AutoTokenizer.from_pretrained(self.model_path, trust_remote_code=True)
-        model = AutoModel.from_pretrained(self.model_path, trust_remote_code=True, dtype=torch.bfloat16)
+        model = AutoModel.from_pretrained(self.model_path, trust_remote_code=True, dtype=dtype)
         self._model = model.to(device).eval()
 
     def embed(self, texts: list[str], instruction: str | None, purpose: str) -> np.ndarray:

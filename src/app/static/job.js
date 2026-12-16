@@ -34,6 +34,7 @@ export function jobPanel(host, view) {
   const known = updates.get(view.id);
   if (!known && !view.item) { host.replaceChildren(h("p", { class: "soft", text: "…" })); nav.live = () => updates.get(view.id) && jobPanel(host, view); return; }
   const about = known || view.item;
+  host.dataset.job = view.id;
   const strip = steps();
   const words = h("p", { class: "state-words", tabindex: "-1" });
   const count = h("p", { class: "count", tabindex: "0", "data-tip": tr("tip_people") });
@@ -49,6 +50,7 @@ export function jobPanel(host, view) {
   const refunds = h("div", { class: "refunds" });
   host.className = "jobview";
   host.replaceChildren(...[note, head(about, note ? "h2" : "h1"),
+    about.card_id === "rail-no-cooling" && h("aside", { class: "evidence" }, icon("doc"), h("span", { text: tr("now_evidence") })),
     h("section", { class: "progress" }, strip.el, h("div", { class: "now" }, words, count), when), ask, refunds,
     h("section", { class: "record" }, share, done, h("p", { class: "soft", text: tr("record_note") })),
     h("button", { class: "btn quiet", type: "button", text: tr("back"), onclick: home })].filter(Boolean));
@@ -100,8 +102,17 @@ function mountRefunds(box, id, urgent) {
   if (rules.length) box.append(h("h2", { class: "refund-head" }, icon("rupee"), h("span", { text: tr("refund_help") })));
   for (const rule of rules) {
     const host = h("section", { "aria-label": say(rule.title) });
+    if (rule.id === "R-AC") {
+      const other = h("button", { class: "btn quiet recheck", type: "button", text: tr("edit_facts"), onclick: () => {
+        const fresh = h("section", { "aria-label": say(rule.title) });
+        host.replaceWith(fresh);
+        other.remove();
+        mountRule(fresh, { rule, content: app.C, lang: app.lang });
+      }});
+      box.append(other);
+    }
     box.append(host);
-    // For the AC rule the passenger has already told us the first two facts.
+    // Offer the onboard shortcut, with an explicit way to recheck both assumptions.
     mountRule(host, { rule, content: app.C, lang: app.lang, prefill: rule.id === "R-AC" ? { ac_failed_on_my_trip: true, still_on_train: true } : {} });
   }
 }

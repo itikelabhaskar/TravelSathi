@@ -235,10 +235,10 @@ def test_health_and_degraded_start(emb):
     assert h["calls"] == emb.calls and h["texts"] == emb.texts and h["backend"] in ("local", "api")
 
 
-def test_demo_reset(client):
+def test_demo_reset_without_header_leaves_passenger_queue_alone(client):
     report(client)
     assert client.post("/api/demo/reset").json() == {"ok": True}
-    assert client.get("/api/jobs").json() == {"jobs": []}
+    assert len(client.get("/api/jobs").json()["jobs"]) == 1
 
 
 def test_error_bodies_are_detail_only(client):
@@ -354,3 +354,16 @@ def test_static_files_say_no_cache_and_still_give_304(client):
     assert first.headers["cache-control"] == "no-cache" and first.headers["etag"]
     again = client.get("/static/outbox.js", headers={"if-none-match": first.headers["etag"]})
     assert again.status_code == 304
+
+
+def test_guided_story_has_separate_jobs_and_reset(client):
+    assert report(client).status_code == 200
+    demo = {"X-TravelSathi-Demo": "1"}
+    assert client.get("/api/jobs", headers=demo).json()["jobs"] == []
+    body = {"trip_id": TRIP, "unit": UNIT, "text": "AC not working", "lang": "en",
+            "reporter_id": "demo-en", "card_id": "rail-no-cooling", "urgent": False}
+    result = client.post("/api/reports", headers=demo, json=body)
+    assert result.status_code == 200 and result.json()["people"] == 1
+    assert client.post("/api/demo/reset", headers=demo).status_code == 200
+    assert not client.get("/api/jobs", headers=demo).json()["jobs"]
+    assert client.get("/api/jobs").json()["jobs"][0]["people"] == 1

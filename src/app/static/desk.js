@@ -38,7 +38,7 @@ function show(name, focus) {
     if (on) a.setAttribute("aria-current", "page"); else a.removeAttribute("aria-current");
   }
   crumb.textContent = current.meta.name;
-  document.title = `${current.meta.name} - TravelSathi Rail`;
+  document.title = `${current.meta.name} · TravelSathi`;
   screenEl.replaceChildren();
   screenEl.dataset.screen = name;
   current.mount(screenEl, tick);
@@ -53,7 +53,7 @@ async function tick() {
   try {
     await screen.refresh();
     live.dataset.state = "ok";
-    live.lastChild.textContent = "Live";
+    live.lastChild.textContent = document.documentElement.hasAttribute("data-replay") ? "Replay" : "Connected";
   } catch {
     live.dataset.state = "down";
     live.lastChild.textContent = "Offline, retrying";
@@ -78,6 +78,9 @@ for (const a of document.querySelectorAll(".nv")) {
       const q = new URLSearchParams(location.search);
       if (name === "control") q.delete("screen"); else q.set("screen", name);
       next = location.pathname + (q.toString() ? "?" + q.toString() : "");
+    }
+    if (!location.pathname.endsWith(".html") && new URLSearchParams(location.search).has("story")) {
+      next += "?story=1";
     }
     if (next !== location.pathname + location.search) history.pushState({ screen: name }, "", next || "/");
     show(name, true);

@@ -9,24 +9,43 @@
 <link rel="stylesheet" href="/static/demo.css">
 <script type="module" src="/static/demo.js"></script>
 </head>
-<body>
-<header class="top on-coach">
-  <h1>TravelSathi</h1>
-  <p>Three passengers, three languages, one job.</p>
-  <button id="play" class="btn" type="button">Play the story</button>
-  <button id="pause" class="btn ghost" type="button" hidden>Pause</button>
-  <button id="reset" class="btn ghost" type="button">Reset demo</button>
+<body data-story>
+<header class="top">
+  <a class="brand" href="/welcome"><img src="/static/icon.svg" width="31" height="31" alt="">TravelSathi</a>
+  <span class="mode">Guided demo · Simulated journey</span>
+  <a class="try" href="/">Try it yourself <span aria-hidden="true">↗</span></a>
 </header>
-<section id="caption" aria-live="polite">
-  <span id="step" hidden></span>
-  <p id="line">Press Play the story to watch one problem go from report to fix, or tap a sample in any phone yourself.</p>
-</section>
-<div class="stage">
-  <iframe class="phone" title="Passenger phone in Tamil" src="/?lang=ta&amp;reporter=demo-ta&amp;trip=12622-2026-12-17&amp;unit=B3"></iframe>
-  <iframe class="phone" title="Passenger phone in Telugu" src="/?lang=te&amp;reporter=demo-te&amp;trip=12622-2026-12-17&amp;unit=B3"></iframe>
-  <iframe class="phone" title="Passenger phone in Hindi" src="/?lang=hi&amp;reporter=demo-hi&amp;trip=12622-2026-12-17&amp;unit=B3"></iframe>
-  <iframe class="phone crew" title="Crew phone" src="/rail/crew?staff=S-ELE-1"></iframe>
-  <iframe class="board" title="Railway desk" src="/rail/queue?officer=S-TTE-1&amp;status=any"></iframe>
-</div>
+<main>
+  <section class="guide">
+    <div class="kicker">12622 &nbsp; / &nbsp; Coach B3</div>
+    <h1>3 languages.<br><em>1 crew job.</em></h1>
+    <section id="caption" aria-live="polite">
+      <div class="meter"><span id="step">Ready</span><progress max="9" value="0" aria-label="Story progress"></progress></div>
+      <p id="line">Watch three passengers get help for a broken AC, then decide if it’s really fixed.</p>
+    </section>
+    <div class="actions">
+      <button id="play" type="button">Play the story</button>
+      <button id="pause" type="button" hidden>Pause</button>
+      <button id="reset" type="button">Reset demo</button>
+    </div>
+    <p class="details">Param 2 suggests an issue in the passenger’s language. When they confirm, matching reports share a crew job. “Me too” joins it directly.</p>
+  </section>
+  <section class="scene" aria-label="Journey views">
+    <div class="roles" role="group" aria-label="Follow a participant">
+      <button type="button" lang="ta" aria-pressed="true">தமிழ்</button>
+      <button type="button" lang="te">తెలుగు</button>
+      <button type="button" lang="hi">हिन्दी</button>
+      <button type="button">Crew</button>
+      <button type="button">Desk</button>
+    </div>
+    <div class="stage">
+      <iframe class="phone" title="Passenger phone in Tamil" src="/?story=1&amp;lang=ta&amp;reporter=demo-ta&amp;trip=12622-2026-12-17&amp;unit=B3"></iframe>
+      <iframe class="phone" title="Passenger phone in Telugu" src="/?story=1&amp;lang=te&amp;reporter=demo-te&amp;trip=12622-2026-12-17&amp;unit=B3"></iframe>
+      <iframe class="phone" title="Passenger phone in Hindi" src="/?story=1&amp;lang=hi&amp;reporter=demo-hi&amp;trip=12622-2026-12-17&amp;unit=B3"></iframe>
+      <iframe class="phone crew" title="Crew phone" src="/rail/crew?story=1&amp;staff=S-ELE-1"></iframe>
+      <iframe class="board" title="Railway desk" src="/rail/queue?story=1&amp;officer=S-TTE-1&amp;status=any"></iframe>
+    </div>
+  </section>
+</main>
 </body>
 </html>

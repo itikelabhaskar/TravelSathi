@@ -77,7 +77,7 @@ function renderPicker() {
     h("div", { class: "who-list" }, people.map((p) => {
       const trip = S.content.trips[p.trip_id];
       return h("button", { class: "who-btn", type: "button", "data-staff": p.id, onclick: () => choose(p) },
-        h("b", { text: p.name }), h("span", { text: `${p.role}, ${deskName(p.desk)}` }), h("span", { text: trip ? `${trip.name}, ${trip.date}` : p.trip_id }));
+        h("b", { text: p.name }), h("span", { text: p.role === deskName(p.desk) ? p.role : [p.role, deskName(p.desk)].join(" · ") }), h("span", { text: trip ? `${trip.name}, ${trip.date}` : p.trip_id }));
     }))));
 }
 

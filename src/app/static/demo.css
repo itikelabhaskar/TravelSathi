@@ -1,20 +1,44 @@
-html,body{height:100%;overflow:hidden}
-body{display:flex;flex-direction:column;background:var(--coach-dark)}
-.top{flex:none;display:flex;align-items:center;gap:18px;min-height:56px;padding:6px 16px;background:var(--coach);color:#fff}
-.top h1{font-size:26px}
-.top p{margin-right:auto;font-size:16px;line-height:1.4}
-.top .btn{width:auto;min-height:44px;padding:2px 16px;background:none;border:1px solid #fff;color:#fff;font-size:16px}
-.top .btn:hover{background:var(--coach-dark)}
-.stage{flex:1 1 auto;min-height:0;display:flex;align-items:stretch;gap:10px;padding:12px;overflow-x:auto}
-.phone{flex:0 0 255px;width:255px;border:0;border-radius:4px;background:#fff}
-.phone.crew{flex:0 0 270px;width:270px}
-.board{flex:1 1 325px;min-width:325px;border:0;border-radius:4px;background:#fff}
-.top .btn#play{background:#fff;border-color:#fff;color:var(--coach);font-weight:700}
-.top .btn#play:hover{background:var(--platform)}
-.top .btn#play:disabled{opacity:.6;cursor:default}
-#caption{flex:none;display:flex;align-items:center;gap:16px;min-height:64px;padding:8px 16px;background:#fff;color:var(--ink);border-bottom:4px solid var(--coach)}
-#step{flex:none;padding:2px 12px;border-radius:4px;background:var(--coach);color:#fff;font:700 22px/1.4 var(--sign);white-space:nowrap}
-#line{font:700 28px/1.3 var(--sign)}
-#caption.bad{border-bottom-color:var(--stop)}
-#caption.bad #line{color:var(--stop)}
-.phone.live,.board.live{outline:4px solid #fff;outline-offset:-4px}
+@font-face{font-family:Fraunces;src:url(/static/fonts/fraunces.woff2) format("woff2");font-weight:100 900;font-style:italic;font-display:swap}
+body{background:#f5f7f3;color:#112f2c;font:16px/1.5 DM,var(--body);-webkit-font-smoothing:antialiased}
+.top,.brand,.try,.actions,.roles,.meter{display:flex;align-items:center}
+.top{height:72px;margin:auto;padding:0 4%;gap:24px;max-width:1450px}
+.top a{text-decoration:none;color:#103831}
+.brand{font-size:22px;letter-spacing:-1px;font-weight:760;gap:9px}
+.mode{font-size:13px;color:#526860}
+.try{gap:8px;margin-left:auto;font-weight:650;font-size:14px;min-height:44px}
+main{display:grid;grid-template-columns:minmax(300px,420px) minmax(370px,1fr);align-items:center;gap:6vw;max-width:1240px;margin:8px auto 0;padding:0 5% 22px}
+.kicker{font-size:12px;text-transform:uppercase;letter-spacing:1.5px;font-weight:700;color:#006355}
+h1{font-size:clamp(46px,5vw,76px);line-height:1.04;letter-spacing:-.058em;margin:18px 0 32px;font-weight:650}
+h1 em{font:italic 440 1em/1.07 Fraunces,Georgia,serif;color:#006355}
+.meter{gap:18px;color:#006355;font-weight:680;font-size:14px}
+progress{flex:1;appearance:none;border:0;border-radius:4px;background:#dce5df;min-width:0;height:5px;overflow:hidden}
+progress::-webkit-progress-bar{background:#dce5df}
+progress::-webkit-progress-value{background:#007765;transition:width .38s ease}
+progress::-moz-progress-bar{background:#007765}
+#line{font-size:21px;line-height:1.38;letter-spacing:-.45px;font-weight:540;min-height:5.8em;margin-top:14px}
+.actions{gap:10px;margin:10px 0 24px}
+button{border:1px solid #cddbd4;background:transparent;border-radius:40px;font-weight:640;font-size:15px;min-height:48px;padding:8px 21px}
+#play,#pause{background:#006355;color:white;border-color:#006355}
+#play:disabled{display:none}
+.details{max-width:370px;font-size:14px;color:#526860;padding-top:20px;border-top:1px solid #d6e0d7}
+.scene{min-width:0}
+.roles{justify-content:center;gap:3px;margin:0 auto 12px}
+.roles button{flex:1;max-width:90px;min-height:44px;font-size:14px;border:0;padding:6px}
+.roles button:hover,button#reset:hover{background:#e3eae5}
+.roles button[aria-pressed=true]{color:white;background:#163f38}
+.stage{height:clamp(525px,calc(100dvh - 166px),795px);margin:auto;position:relative;max-width:430px;transition:max-width .36s ease}
+.stage.desk-view{max-width:100%}
+iframe{position:absolute;inset:0;width:100%;height:100%;border-radius:25px;border:1px solid #d5dfd7;background:#fff;box-shadow:0 12px 30px #193d3312;opacity:0;pointer-events:none;transition:opacity .22s ease}
+iframe.selected{z-index:1;pointer-events:auto;opacity:1}
+#caption.bad{color:#982c2c}
+@media(max-width:840px){
+  .top{height:56px}.mode,.details,.kicker{display:none}
+  main{display:block;margin:0 auto;padding:0 12px 12px;max-width:570px}
+  .guide{display:grid;grid-template-columns:1fr auto;align-items:center;gap:8px;padding:0 5px}
+  h1{font-size:22px;margin:0;letter-spacing:-.6px}.actions{margin:0;gap:5px}.actions button{font-size:13px;padding:4px 12px;min-height:43px}
+  #caption{grid-column:1/-1;grid-row:2}
+  .meter{font-size:12px}#line{font-size:15px;letter-spacing:-.15px;min-height:4.15em;margin:2px 0 0}
+  .roles{margin-bottom:6px}.roles button{font-size:13px;padding:3px}
+  .stage{height:max(430px,calc(100dvh - 271px))}iframe{border-radius:17px}
+}
+@media(max-width:360px){.actions button{font-size:12px;padding:4px 9px}h1{font-size:18px}.brand{font-size:19px}.top{gap:4px}.try{font-size:12px}}

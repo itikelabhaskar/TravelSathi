@@ -1,6 +1,6 @@
 // Navigation: each screen is a history entry, so Back moves between screens. Also the bars around the screen.
 import { h } from "./api.js";
-import { $, app, isRail, tr, trip } from "./core.js";
+import { $, app, day, isRail, tr, trip } from "./core.js";
 import { icon } from "./icons.js";
 
 const views = [];
@@ -23,6 +23,13 @@ export function show(view, replace = false) {
 }
 
 export function render(view = current(), moveFocus = false) {
+  const url = new URL(location.href);
+  if (url.searchParams.has("trip") || url.searchParams.has("unit")) {
+    url.searchParams.set("trip", app.tripId);
+    url.searchParams.set("unit", app.unit);
+  }
+  if (url.searchParams.has("lang")) url.searchParams.set("lang", app.lang);
+  if (url.href !== location.href) history.replaceState(history.state, "", url);
   nav.sending = false;
   nav.live = null;
   nav.count += 1;
@@ -30,6 +37,7 @@ export function render(view = current(), moveFocus = false) {
   ctl = new AbortController();
   nav.signal = ctl.signal;
   const screen = $("screen");
+  $("app").dataset.screen = view.name;
   screen.replaceChildren();
   bars(view);
   screens[view.name](screen, view);
@@ -65,18 +73,35 @@ function firstSeen(screen) {
 
 export const home = () => show({ name: "home" });
 
-// The bars around the screen: trip and coach, the danger button and the two tabs. The language buttons keep their own script.
+// A report being reviewed belongs to its original trip. Back must never
+// restore its send button under the ticket for a different coach or flight.
+export function changedTrip() {
+  views.fill({ name: "home" });
+  show({ name: "home" }, true);
+}
+
+// The same ticket collapses to a compact trip switcher after a report.
 function bars(view) {
   const t = trip();
   const rail = isRail();
   $("urgent").replaceChildren(icon("danger"), h("span", { class: "big", text: tr("danger") }),
-    h("span", { class: "small", text: tr("call_n", { n: rail ? "139" : "112" }) }));
+    h("span", { class: "small", text: rail ? "139" : "112" }));
   $("urgent").dataset.tip = tr("tip_danger");
   const bar = $("tripbar");
-  bar.replaceChildren(icon(rail ? "train" : "plane"), h("span", { class: "name", text: t.name }), h("span", { class: "unit", text: app.unit }),
-    icon("chev", "ic chev"));
+  bar.dataset.mode = t.mode;
+  const unit = rail ? tr("coach") + " " + app.unit : app.unit;
+  const [from, to] = t.route.split(" to ");
+  const route = h("span", { class: "route" }, from, h("span", { "aria-hidden": "true" }, "→"), to);
+  bar.replaceChildren(h("span", { class: "name" }, icon(rail ? "train" : "plane"), t.name),
+    route, h("span", { class: "ticket-info" }, day(t.date), " · ", unit),
+    h("span", { class: "change-trip" }, tr("change_trip"), icon("chev", "ic chev")));
+  const stops = t.stops.length ? t.stops : [from, to];
+  $("itinerary").replaceChildren(h("h2", { text: tr("sample_trip") }),
+    h("ol", {}, stops.map((stop, i) => h("li", { class: i === t.position ? "here" : i < t.position ? "past" : "" },
+      stop, i === t.position && rail ? h("strong", { text: tr("last_stop") }) : null))),
+    h("p", { text: tr("demo_note") }));
   bar.setAttribute("aria-label", `${tr("trip")}: ${t.name}, ${tr(rail ? "coach" : "place")}: ${app.unit}`);
-  bar.dataset.tip = tr("tip_trip");
+  bar.title = tr("tip_trip");
   const rights = view.name === "rights";
   $("tabs").replaceChildren(
     h("button", { class: "tab", type: "button", "aria-current": !rights && "page", onclick: () => view.name === "home" || home() },

@@ -39,19 +39,24 @@ def clock():
 
 
 @pytest.fixture(scope="module")
-def base(clock):
-    import uvicorn
+def live_app(clock):
 
     from app.config import load_settings
     from app.content import load_content
     from app.main import create_app
     from app.store import Store
 
-    app = create_app(load_settings(), FakeEmbedder(["cooling", "water", "toilet"]), Store(":memory:", load_content(), clock))
+    return create_app(load_settings(), FakeEmbedder(["cooling", "water", "toilet"]), Store(":memory:", load_content(), clock))
+
+
+@pytest.fixture(scope="module")
+def base(live_app):
+    import uvicorn
+
     with socket.socket() as s:
         s.bind(("127.0.0.1", 0))
         port = s.getsockname()[1]
-    server = uvicorn.Server(uvicorn.Config(app, host="127.0.0.1", port=port, log_level="warning"))
+    server = uvicorn.Server(uvicorn.Config(live_app, host="127.0.0.1", port=port, log_level="warning"))
     thread = threading.Thread(target=server.run, daemon=True)
     thread.start()
     url = f"http://127.0.0.1:{port}"
@@ -84,9 +89,9 @@ def browser():
 
 
 @pytest.fixture(autouse=True)
-def fresh(base, clock):
+def fresh(live_app, clock):
     clock.offset = timedelta()
-    call(base, "/api/demo/reset", {})
+    live_app.state.store.reset()
 
 
 def call(base, path, body=None):
@@ -146,8 +151,8 @@ def test_pages_load_without_errors_and_officer_is_chosen(browser, base):
     welcome = page.context.new_page()
     welcome.watch = Watch(welcome, base)
     welcome.goto(base + "/welcome")
-    assert welcome.locator("h1").inner_text().startswith("Say it once.")
-    assert welcome.locator(".door[href='/']").count() == 1 and welcome.locator(".door[href='/rail']").count() == 1
+    assert " ".join(welcome.locator("h1").inner_text().split()) == "Travel help in your language."
+    assert welcome.locator("main a[href='/']").count() == 1 and welcome.locator("main a[href='/rail']").count() == 1
     assert welcome.locator("a[href='/demo']").count() == 1 and welcome.locator("a[href='/rail/crew']").count() == 1
     for p in (page, welcome):
         assert p.watch.errors == [] and p.watch.foreign == []

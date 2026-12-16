@@ -1,10 +1,10 @@
-/* Crew phone: mockup C look (white, ink, thin rules, black pills) on a 390px screen. Self-contained. */
-@font-face{font-family:Anek;src:url(/static/fonts/anek-latin.woff2) format("woff2");font-weight:700;font-display:swap;unicode-range:U+20-7E,U+D7,U+2013-2026,U+20B9}
+/* Shared type and colors for the service team. */
+@font-face{font-family:DM;src:url(/static/fonts/dm-sans.woff2) format("woff2");font-weight:100 1000;font-display:swap}
 @font-face{font-family:Anek;src:url(/static/fonts/anek-deva.woff2) format("woff2");font-weight:700;font-display:swap;unicode-range:U+900-97F}
 @font-face{font-family:Anek;src:url(/static/fonts/anek-taml.woff2) format("woff2");font-weight:700;font-display:swap;unicode-range:U+B80-BFF}
 @font-face{font-family:Anek;src:url(/static/fonts/anek-telu.woff2) format("woff2");font-weight:700;font-display:swap;unicode-range:U+C00-C7F}
-:root{--ink:#0d1117;--grey:#6b7480;--line:#e6e9ed;--wash:#f3f5f7;--accent:#00a37a;--red:#e5484d;--redwash:#fdecec;
-  --font:Anek,system-ui,-apple-system,"Segoe UI",Roboto,"Noto Sans","Noto Sans Devanagari","Noto Sans Tamil","Noto Sans Telugu","Nirmala UI","Kohinoor Devanagari","Tamil Sangam MN","Kohinoor Telugu",sans-serif}
+:root{--ink:#123932;--grey:#526961;--line:#dbe5df;--wash:#f0f5f2;--accent:#007563;--red:#bd343e;--redwash:#fdecec;
+  --font:DM,Anek,system-ui,-apple-system,"Segoe UI",Roboto,"Noto Sans","Noto Sans Devanagari","Noto Sans Tamil","Noto Sans Telugu","Nirmala UI","Kohinoor Devanagari","Tamil Sangam MN","Kohinoor Telugu",sans-serif}
 *{box-sizing:border-box}
 html{-webkit-text-size-adjust:100%}
 body{margin:0;background:#fff;color:var(--ink);font:400 18px/1.45 var(--font);overflow-wrap:anywhere}
@@ -62,11 +62,15 @@ h1,h2,p{margin:0}
 .job.urgent .disc{animation:pulse 1.8s ease-out infinite}
 .mark{display:inline-flex;align-items:center;gap:6px;margin-bottom:10px;padding:4px 12px 4px 10px;border-radius:999px;background:var(--red);color:#fff;font-size:15px;font-weight:700}
 .mark.ur{margin-right:6px}
-.head{display:flex;gap:14px;align-items:center}
+.head{display:grid;grid-template-columns:auto minmax(0,1fr) auto;align-items:center;gap:4px 12px}
+.head .disc{grid-area:1/1/3/2;width:48px;height:48px;font-size:25px}
+.head .hd{display:contents}
+.head .coach{grid-area:1/2}
+.head .timer{grid-area:1/3;min-height:26px;font-size:15px;white-space:normal;justify-self:end}
+.head .what{grid-area:2/2/3/4;font-size:21px}
 .disc{width:64px;height:64px;border-radius:50%;background:var(--wash);display:grid;place-items:center;font-size:32px;flex:none}
 .urgent .disc{background:var(--red);color:#fff}
 .again .disc{background:#fff}
-.hd{flex:1;min-width:0}
 .coach{font-size:15px;color:var(--grey);font-weight:700;letter-spacing:.02em}
 .what{font-size:24px;line-height:1.2;font-weight:700}
 .timer{display:inline-flex;align-items:center;gap:6px;min-height:48px;padding:0 4px;font-size:18px;font-weight:700;font-variant-numeric:tabular-nums;white-space:nowrap;align-self:flex-start}
@@ -92,9 +96,9 @@ h1,h2,p{margin:0}
 
 /* tooltips */
 [data-tip]{position:relative;cursor:help}
-[data-tip]::after{content:attr(data-tip);position:absolute;z-index:10;left:0;top:calc(100% + 6px);width:max-content;max-width:min(260px,70vw);padding:8px 12px;border-radius:10px;background:var(--ink);color:#fff;font:400 15px/1.35 var(--font);text-align:left;opacity:0;pointer-events:none;transform:translateY(-4px);transition:opacity .15s,transform .15s}
+[data-tip]::after{display:none;content:attr(data-tip);position:absolute;z-index:10;left:0;top:calc(100% + 6px);width:max-content;max-width:min(260px,70vw);padding:8px 12px;border-radius:10px;background:var(--ink);color:#fff;font:400 15px/1.35 var(--font);text-align:left;opacity:0;pointer-events:none;transform:translateY(-4px);transition:opacity .15s,transform .15s}
 [data-tip].right::after{left:auto;right:0}
-[data-tip]:hover::after,[data-tip]:focus-visible::after,[data-tip].open::after{opacity:1;transform:none}
+[data-tip]:hover::after,[data-tip]:focus-visible::after,[data-tip].open::after{display:block;opacity:1;transform:none}
 
 @keyframes rise{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:none}}
 @keyframes slide{from{opacity:0;transform:translateX(-36px)}to{opacity:1;transform:none}}
@@ -103,3 +107,34 @@ h1,h2,p{margin:0}
 @keyframes pulse{0%{box-shadow:0 0 0 0 rgba(229,72,77,.55)}80%,100%{box-shadow:0 0 0 16px rgba(229,72,77,0)}}
 @media (max-width:300px){.app{padding:0 14px calc(32px + env(safe-area-inset-bottom,0px))}.who{flex-wrap:wrap}.link{white-space:nowrap}.lang{min-width:44px;padding:0 8px;font-size:15px}.head{flex-wrap:wrap}.timer{margin-left:auto}}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+
+/* Room for Indic labels on the crew handset */
+body{background:#f4f7f4;font-size:16px}
+.app{max-width:535px;background:white;min-height:100dvh;box-shadow:0 0 38px #0e412a08}
+.pick{padding-top:10px}
+.pick h1{font-size:29px;letter-spacing:-.04em;margin-top:25px}
+.who-btn{border:1px solid var(--line);border-radius:14px;padding:15px;margin-top:10px}
+.who-btn:hover{background:var(--wash);border-color:var(--accent)}
+.who-btn b{font-size:18px}
+.who h1{font-size:23px;letter-spacing:-.04em}
+.who .sub{font-size:14px}
+.who>div,.head>div,.job,.bar,.btns{min-width:0}
+.lang[aria-pressed=true]{background:#006355;border-color:#006355}
+.job{border:1px solid var(--line);border-radius:19px;padding:18px;margin:12px 0;overflow-wrap:anywhere}
+.job.again{margin:12px 0;padding:18px;color:#812333;border:1px solid #e9c1c1}
+.job.urgent::before{left:0}
+@media(max-width:450px){
+ .app{padding-inline:14px}.job,.job.again{padding:14px}.btns,.langs,.bar,.head,.who{flex-wrap:wrap}
+ .job .pill,.who .pill,.bar .pill{white-space:normal}
+ .facts{position:relative}
+ .facts [data-tip]{position:static}
+ .facts [data-tip]::after{top:100%;max-width:100%}
+ .timer.right::after{max-width:min(246px,74vw)}
+ .who>div{flex:1 1 55%}
+}
+@media(max-width:360px){
+ .head .disc{grid-area:2/1;width:36px;height:36px;font-size:20px}
+ .head .coach{grid-area:1/1/2/3}
+ .head .timer{max-width:42vw}
+ .head .what{font-size:19px}
+}

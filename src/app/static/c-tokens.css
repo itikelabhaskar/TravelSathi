@@ -1,14 +1,13 @@
-/* Look C: white, thin rules, very large type. Palette, base text, buttons, tooltips and motion. Shared by the railway desk,
-   the landing page and the crew phone (read-only for them). Anek is cut to one weight (700), so it is the display face only. */
-@font-face{font-family:Anek;src:url(/static/fonts/anek-latin.woff2) format("woff2");font-weight:700;font-display:swap;unicode-range:U+20-7E,U+D7,U+2013-2026,U+20B9}
+/* Shared type and colors for the service team. */
+@font-face{font-family:DM;src:url(/static/fonts/dm-sans.woff2) format("woff2");font-weight:100 1000;font-display:swap}
 @font-face{font-family:Anek;src:url(/static/fonts/anek-deva.woff2) format("woff2");font-weight:700;font-display:swap;unicode-range:U+900-97F}
 @font-face{font-family:Anek;src:url(/static/fonts/anek-taml.woff2) format("woff2");font-weight:700;font-display:swap;unicode-range:U+B80-BFF}
 @font-face{font-family:Anek;src:url(/static/fonts/anek-telu.woff2) format("woff2");font-weight:700;font-display:swap;unicode-range:U+C00-C7F}
 :root{
-  --ink:#0d1117; --grey:#5f6873; --line:#e6e9ed; --wash:#f3f5f7; --acc:#00a37a; --acc-ink:#007a5b; --red:#e5484d; --red-ink:#c8303a;
+  --ink:#123932; --grey:#526961; --line:#dbe5df; --wash:#f0f5f2; --acc:#007563; --acc-ink:#006355; --red:#bd343e; --red-ink:#c8303a;
   --amber:#b26a00;
-  --body:system-ui,-apple-system,"Segoe UI",Roboto,"Noto Sans","Noto Sans Devanagari","Noto Sans Tamil","Noto Sans Telugu","Nirmala UI","Kohinoor Devanagari","Tamil Sangam MN","Kohinoor Telugu",sans-serif;
-  --display:Anek,var(--body);
+  --body:DM,system-ui,-apple-system,"Segoe UI",Roboto,"Noto Sans","Noto Sans Devanagari","Noto Sans Tamil","Noto Sans Telugu","Nirmala UI","Kohinoor Devanagari","Tamil Sangam MN","Kohinoor Telugu",sans-serif;
+  --display:DM,Anek,var(--body);
   --ease:cubic-bezier(.2,.7,.2,1);
 }
 *{box-sizing:border-box}
