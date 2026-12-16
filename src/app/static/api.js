@@ -1,3 +1,5 @@
+import { cleanText } from "./privacy.js";
+
 // Shared helpers: fetch wrapper, DOM builder, ids.
 // Keep each guided frame in the same queue even when desk filters update the URL.
 const story = document.body.hasAttribute("data-story") || new URLSearchParams(location.search).has("story");
@@ -10,6 +12,7 @@ export async function api(path, body, signal, ms = 10000) {
     if (signal.aborted) ctl.abort();
     else signal.addEventListener("abort", () => ctl.abort(), { once: true });
   }
+  if (typeof body?.text === "string") body = { ...body, text: cleanText(body.text) };
   const init = body === undefined ? { signal: ctl.signal } : {
     method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(body), signal: ctl.signal,
   };

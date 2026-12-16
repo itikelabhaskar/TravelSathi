@@ -1,42 +1,6 @@
-// Pages copy, part 1: text masking (app/privacy.py) and refund rule checks (app/rules.py).
+// Pages copy, part 1: refund rule checks (app/rules.py).
 (function () {
   const T = (window.TSPages = window.TSPages || {});
-
-  // ---- privacy: mask phone numbers, emails and PNRs ----
-  const PATTERN = new RegExp(
-    "(?<email>[\\p{L}\\p{N}_.+-]+@[\\p{L}\\p{N}_-]+(?:\\.[\\p{L}\\p{N}_-]+)+)" +
-    "|(?<![A-Za-z])PNR(?![A-Za-z])(?:[\\s:#.-]|no\\b)*(?<pnr>\\d(?:[\\s-]?\\d){9})(?!\\d)" +
-    "|(?<phone>(?<!\\d)(?:\\+?91[\\s-]?|0[\\s-]?)?[6-9](?:[\\s-]?\\d){9}(?!\\d))" +
-    "|(?<bare>(?<!\\d)[0-5]\\d{9}(?!\\d))", "giud");
-  const ND = /^\p{Nd}$/u;
-
-  function digitValue(ch) {
-    const cp = ch.codePointAt(0);
-    if (cp < 128) return cp - 48;
-    for (let d = 0; d < 10; d++) {   // find the zero of this run of ten
-      const zero = cp - d;
-      if (ND.test(String.fromCodePoint(zero)) && ND.test(String.fromCodePoint(zero + 9)) && !ND.test(String.fromCodePoint(zero - 1))) return d;
-    }
-    return cp % 10;
-  }
-
-  function asciiDigits(text) {   // same length as text
-    return text.replace(/\p{Nd}/gu, (c) => (c.length === 1 ? String(digitValue(c)) : "0" + "0".repeat(c.length - 1)));
-  }
-
-  T.mask = function (raw) {
-    const text = raw.trim();
-    const tags = { email: "[email]", phone: "[phone]" };
-    let out = "", last = 0;
-    for (const m of asciiDigits(text).matchAll(PATTERN)) {
-      const kind = Object.keys(m.groups).find((k) => m.groups[k] !== undefined);
-      const [start, end] = m.indices.groups[kind];
-      out += text.slice(last, start) + (tags[kind] || "[PNR]");
-      last = end;
-    }
-    return out + text.slice(last);
-  };
-  T.clean = (raw) => T.mask(raw).slice(0, 500);
 
   // ---- rules: plain conditions; a missing fact raises Unknown ----
   const SAMPLES = [0, 6, 7, 14, 15, 48, 49, 60, 61, 120, 121, 150, 151, 180, 181, 240, 300, 301, 360, 361, 1000];

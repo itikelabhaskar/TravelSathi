@@ -25,9 +25,19 @@ from app.privacy import mask
         ("९८ ७६ ५४ ३२ १०", "[phone]"),
         ("९८७-६५४-३२१०", "[phone]"),
         ("fare 1450 and 520", "fare 1450 and 520"),
+        ("ID 2345 6789 1234", "ID [ID]"),
+        ("आधार २३४५ ६७८९ १२३४", "आधार [ID]"),
+        ("ID 112233445566", "ID [ID]"),
+        ("ABCDQ1234Z and X1234567", "[ID] and [ID]"),
+        ("PNR: A1B2C3 for DA214", "PNR: [PNR] for DA214"),
+        ("booking ref QWERTY", "booking ref [PNR]"),
+        ("a@b.in 234-567-8901", "[email] [PNR]"),
+        ("Cafe\u0301 · कोच B३ · १२६२२", "Café · कोच B3 · 12622"),
+        ("PNR AB12CD [phone] [email]", "PNR [PNR] [phone] [email]"),
         ("  padded  ", "padded"),
         ("no digits here", "no digits here"),
     ],
 )
 def test_mask(raw, masked):
     assert mask(raw) == masked
+    assert mask(masked) == masked

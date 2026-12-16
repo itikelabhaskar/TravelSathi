@@ -196,3 +196,30 @@ def test_shipped_cards_do_not_copy_a_tuning_text():
 
     assert overlap.find_overlaps(overlap.card_phrases(overlap.ROOT / "app" / "content" / "cards.json"),
                                  overlap.tuning_texts()) == []
+
+
+def test_shipped_index_ledger_and_evidence():
+    from evaluation.audit import audit
+    from evaluation.live import coverage_cases
+
+    check = audit()
+    assert not check["errors"]
+    assert check["attributed_rules"] == 11
+    sample = list(coverage_cases())
+    assert len(sample) == len({row[2] for row in sample}) == 60
+    assert sum(row[3] == "none" for row in sample) == 12
+    assert json.loads(ev.BLIND_OUT.read_text(encoding="utf-8"))["sha256"] == ev.BLIND_HASH.read_text().split()[0]
+
+
+def test_unclean_reference_cannot_reach_embedding_batches(tiny_content, fake):
+    from app.matching import Matcher
+
+    tiny_content.cards["a"]["examples"].append("PNR AB12CD")
+    tiny_content.rules["R-1"]["examples"] = ["ID 2345 6789 1234"]
+    from unittest.mock import patch
+
+    with patch.object(fake, "embed", wraps=fake.embed) as calls:
+        Matcher(fake, tiny_content)
+    submitted = [text for call in calls.call_args_list for text in call.args[0]]
+    assert "PNR [PNR]" in submitted and "ID [ID]" in submitted
+    assert not any("AB12CD" in text or "2345" in text for text in submitted)

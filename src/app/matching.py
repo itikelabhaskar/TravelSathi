@@ -13,6 +13,7 @@ import numpy as np
 
 from app.config import MAX_TEXT
 from app.content import Content
+from app.privacy import mask
 from app.embedder import Embedder
 
 CARD_INSTRUCTION = "Cluster identical physical maintenance, delay, or safety issues in transit"
@@ -47,7 +48,7 @@ class Matcher:
         self._content = content
         examples = [(cid, ex) for cid, c in content.cards.items() for ex in c["examples"]]
         decoys = content.card_decoys
-        vecs = embedder.embed([e for _, e in examples] + decoys, CARD_INSTRUCTION, "cards")
+        vecs = embedder.embed([mask(e) for _, e in examples] + [mask(d) for d in decoys], CARD_INSTRUCTION, "cards")
         grouped: dict[str, list[np.ndarray]] = {}
         for (cid, _), v in zip(examples, vecs):
             grouped.setdefault(cid, []).append(v)
@@ -60,7 +61,7 @@ class Matcher:
         self._rule_ids = list(content.rules)
         variants = [(rid, example) for rid, rule in content.rules.items() for example in rule.get("examples", [])]
         docs = [content.rules[r]["search"] for r in self._rule_ids] + content.rule_decoys
-        vectors = embedder.embed(docs + [text for _, text in variants], None, "rules")
+        vectors = embedder.embed([mask(d) for d in docs] + [mask(text) for _, text in variants], None, "rules")
         self._rule_vecs = vectors[:len(self._rule_ids)]
         self._rule_decoys = vectors[len(self._rule_ids):len(docs)]
         self._variants = [(rid, vector) for (rid, _), vector in zip(variants, vectors[len(docs):])]

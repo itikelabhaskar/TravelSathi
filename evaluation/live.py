@@ -1,6 +1,8 @@
 """Recheck novel synthetic texts against the running API-backed app. No tickets are filed."""
 
 import argparse
+import csv
+import hashlib
 import json
 import time
 from datetime import datetime, timezone
@@ -24,14 +26,32 @@ RIGHTS = [
 ]
 
 
-def check(rail_rights=False):
+def coverage_cases():
+    """Sample four in-scope and one unrelated message per language label, deterministically."""
+    pool = []
+    for name in ("fresh.csv", "tune.csv"):
+        with Path(__file__).with_name(name).open(encoding="utf-8", newline="") as f:
+            pool.extend(csv.DictReader(f))
+    pool.sort(key=lambda case: hashlib.sha256(case["text"].encode()).digest())
+    for lang in sorted({r["language"] for r in pool}):
+        for unrelated, count in [(False, 4), (True, 1)]:
+            choices = [r for r in pool if r["language"] == lang and (r["issue"] == "none") == unrelated]
+            if len(choices) < count:
+                raise ValueError(f"Insufficient examples for {lang}")
+            for case in choices[:count]:
+                yield lang, case["mode"], case["text"], case["issue"]
+
+
+def check(rail_rights=False, coverage=False):
     saved = (Path(__file__).parents[1] / "tools/pages/data.json").read_text(encoding="utf-8")
     replay = json.dumps(json.loads(saved), ensure_ascii=False)
     checks = [("suggest", REPORTS), ("rules/search", RIGHTS)]
     if rail_rights:
         tuning = json.loads(Path(__file__).with_name("rail-rights.json").read_text(encoding="utf-8"))
         checks = [("rules/search", [(row["language"], "rail", row["text"], row["expected"]) for row in tuning])]
-    if any(text in replay for _, cases in checks for _, _, text, _ in cases):
+    if coverage:
+        checks = [("suggest", list(coverage_cases()))]
+    elif any(text in replay for _, cases in checks for _, _, text, _ in cases):
         raise ValueError("A test sentence is already present in the static replay")
     rows = []
     with httpx.Client(base_url="http://127.0.0.1:8000/api/", timeout=45, trust_env=False) as client:
@@ -67,8 +87,18 @@ def check(rail_rights=False):
 
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--rail-rights", action="store_true", help="Run the 13 rail rights tuning cases")
-    result = check(parser.parse_args().rail_rights)
+    options = parser.add_mutually_exclusive_group()
+    options.add_argument("--rail-rights", action="store_true", help="Run the 13 rail rights tuning cases")
+    options.add_argument("--coverage", action="store_true", help="Check 60 previously seen tuning examples")
+    args = parser.parse_args()
+    result = check(args.rail_rights, args.coverage)
+    if args.coverage:
+        result["dataset"] = "Synthetic tuning sample, 12 language labels. Not a blind evaluation."
+        issues = [row for row in result["cases"] if row["expected"] != "none"]
+        other = [row for row in result["cases"] if row["expected"] == "none"]
+        result["summary"] = dict(in_scope=len(issues), first=sum(r["expected"] in r["returned"][:1] for r in issues),
+                                 first_two=sum(r["expected"] in r["returned"] for r in issues),
+                                 unrelated=len(other), flagged=sum(not r["sure"] for r in other))
     print(json.dumps(result, ensure_ascii=False, indent=2))
-    if any(next(iter(row["returned"]), None) != row["expected"] for row in result["cases"]):
+    if not args.coverage and any(next(iter(row["returned"]), None) != row["expected"] for row in result["cases"]):
         raise SystemExit("At least one first result differed from the expected outcome")

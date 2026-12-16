@@ -5,7 +5,7 @@ import json
 import pytest
 
 from tests.test_page import (  # noqa: F401  (fixtures)
-    INIT, at_b3, base, browser, call, content, fresh, phone, report, sample, staff_says, stored_reports)
+    INIT, at_b3, base, browser, call, content, fresh, live_app, phone, report, sample, staff_says, stored_reports)
 
 pytestmark = [pytest.mark.model, pytest.mark.timeout(600), pytest.mark.xdist_group("model")]
 
@@ -443,7 +443,7 @@ def test_reset_on_demo_clears_queued_reports_in_the_phones(browser, base, conten
     assert page.evaluate("JSON.parse(localStorage.getItem('ts:demo-ta:outbox')).length") == 1
     ctx.unroute("**/api/reports")
     page.click("#reset")
-    page.wait_for_function("localStorage.getItem('ts:demo-ta:outbox') === null || JSON.parse(localStorage.getItem('ts:demo-ta:outbox')).length === 0")
+    page.wait_for_function("() => localStorage.getItem('ts:demo-ta:outbox') === null || JSON.parse(localStorage.getItem('ts:demo-ta:outbox')).length === 0")
     page.wait_for_timeout(1500)
     assert not stored_reports(base)
     assert page.frame_locator("iframe").nth(0).locator("#outline").is_hidden()
@@ -520,17 +520,19 @@ def test_home_opened_offline_still_lists_the_last_known_problem(browser, base, c
     assert p.locator("#text").is_visible() and p.locator(".me-too").is_visible()
 
 
-def test_a_picture_tapped_offline_is_queued_with_its_tick_then_sent(browser, base, content):
+def test_offline_picture_requires_confirmation_and_retries_once(browser, base, content):
     p = phone(browser, base, "en", query=QUERY)
     ready(p)
     p.context.set_offline(True)
     pic = p.locator(".pic[data-card='rail-dirty-toilet']")
     pic.click()
+    assert queued(p) == []
+    p.click("#actions .btn.left")
     p.get_by_text(s(content, "unsent")).wait_for()
-    assert "picked" in pic.get_attribute("class")
-    assert p.locator(".pics-msg .retry").count() == 1                   # Try again sits under the pictures, not inside the grid
+    assert p.locator("#actions .retry").count() == 1
     assert [(x["card_id"], x["text"], x["urgent"]) for x in queued(p)] == [("rail-dirty-toilet", "", False)]
-    pic.click()                                                         # a second tap does not add a second report
+    p.click("#actions .retry")
+    p.wait_for_function("() => !document.querySelector('#actions [aria-busy=true]')")
     assert len(queued(p)) == 1
     go_online(p)
     wait_empty(p)

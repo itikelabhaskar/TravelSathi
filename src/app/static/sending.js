@@ -1,5 +1,6 @@
 // Sending: the outbox owns every report; a screen only watches its own. The line above the tabs tells what is waiting.
 import { h } from "./api.js";
+import { cleanText } from "./privacy.js";
 import { createOutbox } from "./outbox.js";
 import { $, app, setBusy, store, tr } from "./core.js";
 import { nav, show } from "./nav.js";
@@ -20,7 +21,7 @@ function onOutbox(type, item, extra) {
   if (type === "sent") {
     rules[extra.job_id] = extra.rule_ids;
     store.set("rules", JSON.stringify(rules));
-    if (app.draft.text === item.text) app.draft.text = "";
+    if (cleanText(app.draft.text) === item.text) app.draft.text = "";
     updates.poke();
   }
   const seen = w ? w[type](extra) : false;

@@ -1,10 +1,10 @@
 // Offline shell. Network first with a short timeout, then the cache, so a good connection never shows a stale page.
 // Only the passenger shell and /api/content are cached; every other API call, /staff and /demo go straight to the network.
-const VERSION = "ts-passenger-v5";
+const VERSION = "ts-passenger-v6";
 const WAIT_MS = 1500;
 const SHELL = ["/", "/manifest.webmanifest", "/api/content", "/static/icon.svg",
   "/static/base.css", "/static/passenger.css",
-  "/static/passenger.js", "/static/api.js", "/static/core.js", "/static/icons.js", "/static/nav.js", "/static/sending.js", "/static/outbox.js",
+  "/static/passenger.js", "/static/api.js", "/static/privacy.js", "/static/core.js", "/static/icons.js", "/static/nav.js", "/static/sending.js", "/static/outbox.js",
   "/static/updates.js", "/static/steps.js", "/static/tips.js", "/static/home.js", "/static/coach.js", "/static/choose.js",
   "/static/urgent.js", "/static/job.js", "/static/share.js", "/static/more.js", "/static/rule-card.js",
   "/static/fonts/dm-sans.woff2", "/static/fonts/anek-deva.woff2", "/static/fonts/anek-taml.woff2", "/static/fonts/anek-telu.woff2"];

@@ -1,6 +1,7 @@
 // Outbox: a report is written to localStorage first and leaves it only when the server answers with success.
 // The queue is always read from storage, so two tabs of one reporter share it; a repeated client_id makes a double send harmless.
 import { api } from "./api.js";
+import { cleanText } from "./privacy.js";
 
 const EVERY = 15000;
 const same = (a, b) => a.text === b.text && a.card_id === b.card_id && a.trip_id === b.trip_id && a.unit === b.unit && a.urgent === b.urgent;
@@ -35,6 +36,7 @@ export function createOutbox(store, on) {
 
   // Queue the item, or reuse the identical one already waiting, then try it at once. Returns the item in the queue.
   function submit(item) {
+    item = { ...item, text: cleanText(item.text) };
     const q = load();
     let hit = q.find((x) => same(x, item));
     if (!hit) { hit = item; save([...q, item]); }
@@ -76,6 +78,10 @@ export function createOutbox(store, on) {
   }
 
   function start() {
+    // Scrub any pending items written by a previous version before retrying.
+    const pending = load();
+    const scrubbed = pending.map(item => ({ ...item, text: cleanText(item.text) }));
+    if (scrubbed.some((item, i) => item.text !== pending[i].text)) save(scrubbed);
     addEventListener("online", flush);
     addEventListener("storage", () => on("change"));
     document.addEventListener("visibilitychange", () => { if (!document.hidden) flush(); });

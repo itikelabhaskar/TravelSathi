@@ -54,6 +54,11 @@ h1,h2,h3{font-weight:680;line-height:1.22}
 .lg[aria-pressed=true]{color:var(--acc-ink);font-weight:740}
 .embedded .ticket .name,.embedded .ticket .route{font-size:14px}
 .ticket{grid-area:ticket;margin:0 var(--gut);min-width:0}
+/* Reserve the ticket and navigation while the cached content loads. */
+.tabs:empty::before{content:"";height:48px}
+@media(min-height:541px) and (max-width:899px){
+  .tripbar:empty{min-height:clamp(92px,13.5vh,114px)}
+}
 .tripbar{position:relative;isolation:isolate;display:flex;flex-direction:column;color:white;width:100%;padding:15px 17px;min-height:48px;border:0;border-radius:19px;text-align:left;overflow:hidden;background:#153b35}
 .tripbar::before,.tripbar::after{content:"";position:absolute;inset:0;z-index:-1;transition:transform .5s var(--ease)}
 .tripbar::before{z-index:-2;background:url(/static/images/rail.webp) 73% 56%/cover}

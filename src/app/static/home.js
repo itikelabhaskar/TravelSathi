@@ -1,5 +1,6 @@
 // Home: requests for confirmation, reports nearby, free text, shortcuts and past reports.
 import { api, h } from "./api.js";
+import { cleanText } from "./privacy.js";
 import { $, app, cardOf, intent, isRail, issue, people, place, replay, say, setBusy, stateWords, tr } from "./core.js";
 import { cardIcon, disc, icon, PICTURES } from "./icons.js";
 import { steps, statusIcon } from "./steps.js";
@@ -156,7 +157,7 @@ function pictures() {
     if (card.urgent) { goUrgent(intent(app.draft.text.trim() || say(card.label), card.id, true)); return; }
     if (nav.sending) return;
     show({ name: "choose", shortcut: true,
-      s: { text: app.draft.text.trim(), sure: true, suggestions: [{ card_id: card.id }] } });
+      s: { text: cleanText(app.draft.text), sure: true, suggestions: [{ card_id: card.id }] } });
   };
   const pic = ([p, card]) => h("button", { class: card.urgent ? "pic urgent" : "pic", type: "button", "data-card": card.id,
     "data-tip": say(card.label), "aria-label": `${tr(`pic_${p.key}`)}: ${say(card.label)}`, onclick: tap(card) },
@@ -198,7 +199,7 @@ function compose() {
 
 async function suggest(btn, box) {
   if (nav.sending) return;
-  const text = app.draft.text;
+  const text = cleanText(app.draft.text);
   if (!text.trim()) { box.focus(); return; }
   nav.sending = true;
   const t = nav.count;

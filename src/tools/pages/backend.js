@@ -4,8 +4,14 @@
   const T = window.TSPages;
   const realFetch = window.fetch.bind(window);
   const root = new URL(".", document.currentScript.src).href;   // the site's base path
-  const ready = Promise.all([realFetch(root + "pages-content.json"), realFetch(root + "data.json")])
-    .then((rs) => Promise.all(rs.map((r) => r.json())));
+  const ready = Promise.all([
+    realFetch(root + "pages-content.json").then(r => r.json()),
+    realFetch(root + "data.json").then(r => r.json()),
+    import(root + "static/privacy.js"),
+  ]).then(([content, data, privacy]) => {
+    T.clean = privacy.cleanText;
+    return { content, data };
+  });
   const round4 = (x) => Math.round(x * 10000) / 10000;
 
   function decode(b64) {   // float16 little endian -> Float32Array
@@ -118,7 +124,7 @@
   }
 
   async function answer(url, init) {
-    const { content, data } = await ready.then(([content, data]) => ({ content, data }));
+    const { content, data } = await ready;
     const method = (init.method || "GET").toUpperCase();
     let body = {};
     if (init.body) { try { body = JSON.parse(init.body); } catch { throw new T.HttpError(422, "invalid request"); } }

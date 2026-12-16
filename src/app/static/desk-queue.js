@@ -1,6 +1,7 @@
 // Job queue: every job on every trip, filters (train, desk, status, overdue), search by meaning, one row per job.
 // Filters live in the address so a reload keeps them.
 import { api, h } from "./api.js";
+import { cleanText } from "./privacy.js";
 import { active, desk, deskName, icon, plural, tripShort, urgentNews, worstFirst } from "./desk-common.js";
 import { syncList } from "./desk-row.js";
 
@@ -92,7 +93,8 @@ export function mount(root, refresh) {
 }
 
 async function search() {
-  const q = el.q.value.trim();
+  const q = cleanText(el.q.value);
+  el.q.value = q;
   if (!q) { clearSearch(); return; }
   el.go.setAttribute("aria-busy", "true");
   try {

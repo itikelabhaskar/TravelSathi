@@ -1,30 +1,37 @@
-"""Mask phone numbers, emails and PNRs before text is stored or embedded."""
+"""Prepare text before it reaches storage, search or the embedding service."""
 
 import re
 import unicodedata
 
+# Match labelled booking references, then longer identifiers before shorter digit sequences.
+# The label stays in the text. Keep this in sync with static/privacy.js.
 _PATTERN = re.compile(
-    r"(?P<email>[\w.+-]+@[\w-]+(?:\.[\w-]+)+)"
-    r"|(?<![A-Za-z])PNR(?![A-Za-z])(?:[\s:#.-]|no\b)*(?P<pnr>\d(?:[\s-]?\d){9})(?!\d)"
-    r"|(?P<phone>(?<!\d)(?:\+?91[\s-]?|0[\s-]?)?[6-9](?:[\s-]?\d){9}(?!\d))"
-    r"|(?P<bare>(?<!\d)[0-5]\d{9}(?!\d))",
+    r"(?P<email>[\w.+\u0900-\u0dff-]+@[\w\u0900-\u0dff-]+(?:\.[\w\u0900-\u0dff-]+)+)"
+    r"|(?<![A-Za-z])(?:PNR|booking\s+ref(?:erence)?)(?![A-Za-z])(?:[\s:#.-]|no\b|number\b)*"
+    r"(?P<pnr>[0-9](?:[\s.-]?[0-9]){9}|[A-Za-z0-9]{6})(?![A-Za-z0-9])"
+    r"|(?P<phone>(?<![0-9])(?:\+?91[\s.-]?|0[\s.-]?)?[6-9](?:[\s.-]?[0-9]){9}(?![0-9]))"
+    r"|(?P<identity>(?<![0-9])[0-9](?:[\s.-]?[0-9]){11,18}(?![0-9])"
+    r"|(?<![A-Za-z0-9])(?:[A-Za-z]{5}[0-9]{4}[A-Za-z]|[A-Za-z][0-9]{7})(?![A-Za-z0-9]))"
+    r"|(?P<bare>(?<![0-9])[0-5](?:[\s.-]?[0-9]){9}(?![0-9]))",
     re.IGNORECASE,
 )
+_TAGS = {"email": "[email]", "phone": "[phone]", "identity": "[ID]", "pnr": "[PNR]", "bare": "[PNR]"}
 
 
-def _ascii_digits(text: str) -> str:
-    """Same length as text, with every Unicode digit turned into 0-9, so one pattern covers all scripts."""
-    return "".join(str(unicodedata.digit(c, c)) if c.isdigit() else c for c in text)
+def normalize(text: str) -> str:
+    """NFC and ASCII decimal digits for both reference phrases and queries."""
+    text = unicodedata.normalize("NFC", text.strip())
+    return "".join(str(unicodedata.decimal(ch)) if ch.isdecimal() else ch for ch in text)
 
 
 def mask(text: str) -> str:
-    text = text.strip()
+    text = normalize(text)
     out, last = [], 0
-    for m in _PATTERN.finditer(_ascii_digits(text)):
-        kind = m.lastgroup
-        start, end = m.span(kind)
+    for match in _PATTERN.finditer(text):
+        kind = match.lastgroup
+        start, end = match.span(kind)
         out.append(text[last:start])
-        out.append({"email": "[email]", "phone": "[phone]"}.get(kind, "[PNR]"))
+        out.append(_TAGS[kind])
         last = end
     out.append(text[last:])
     return "".join(out)

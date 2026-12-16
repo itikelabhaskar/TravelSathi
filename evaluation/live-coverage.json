@@ -1,0 +1,857 @@
+{
+  "checked_at": "2026-12-16T22:58:21+00:00",
+  "model": "param2-embedding",
+  "backend": "api",
+  "calls_before": 0,
+  "calls_after": 60,
+  "cases": [
+    {
+      "route": "suggest",
+      "language": "bn",
+      "mode": "air",
+      "text": "প্লেনের ভেতর বসে ঘেমে যাচ্ছি, এসি কি বন্ধ রাখা হয়েছে",
+      "expected": "air-cabin-hot",
+      "returned": [
+        "air-cabin-hot",
+        "air-belt"
+      ],
+      "elapsed_ms": 234,
+      "sure": true,
+      "ask_urgent": false
+    },
+    {
+      "route": "suggest",
+      "language": "bn",
+      "mode": "air",
+      "text": "বিমানের ভেতরে খুব গরম, এসি কাজ করছে না",
+      "expected": "air-cabin-hot",
+      "returned": [
+        "air-cabin-hot",
+        "air-delay"
+      ],
+      "elapsed_ms": 94,
+      "sure": true,
+      "ask_urgent": false
+    },
+    {
+      "route": "suggest",
+      "language": "bn",
+      "mode": "air",
+      "text": "আমাদের ফ্লাইট বাতিল করে দিয়েছে",
+      "expected": "air-cancel",
+      "returned": [
+        "air-cancel",
+        "air-delay"
+      ],
+      "elapsed_ms": 109,
+      "sure": true,
+      "ask_urgent": false
+    },
+    {
+      "route": "suggest",
+      "language": "bn",
+      "mode": "air",
+      "text": "সবার ব্যাগ এসেছে শুধু আমারটা আসেনি",
+      "expected": "air-bag-missing",
+      "returned": [
+        "air-bag-missing",
+        "air-belt"
+      ],
+      "elapsed_ms": 94,
+      "sure": true,
+      "ask_urgent": false
+    },
+    {
+      "route": "suggest",
+      "language": "bn",
+      "mode": "rail",
+      "text": "একটা স্লিপার টিকিট বুক করতে চাই, কত টাকা কাটবে বলুন",
+      "expected": "none",
+      "returned": [
+        "rail-food",
+        "rail-security"
+      ],
+      "elapsed_ms": 109,
+      "sure": false,
+      "ask_urgent": false
+    },
+    {
+      "route": "suggest",
+      "language": "en",
+      "mode": "rail",
+      "text": "Our compartment feels like an oven, the AC vents give only warm air",
+      "expected": "rail-no-cooling",
+      "returned": [
+        "rail-no-cooling",
+        "rail-too-cold"
+      ],
+      "elapsed_ms": 110,
+      "sure": true,
+      "ask_urgent": false
+    },
+    {
+      "route": "suggest",
+      "language": "en",
+      "mode": "rail",
+      "text": "An old man collapsed on the floor and is not responding, need a doctor",
+      "expected": "rail-medical",
+      "returned": [
+        "rail-medical",
+        "rail-security"
+      ],
+      "elapsed_ms": 94,
+      "sure": true,
+      "ask_urgent": true
+    },
+    {
+      "route": "suggest",
+      "language": "en",
+      "mode": "rail",
+      "text": "charging socket dead near seat 24 and fan also stopped spinning",
+      "expected": "rail-power",
+      "returned": [
+        "rail-power",
+        "rail-no-cooling"
+      ],
+      "elapsed_ms": 93,
+      "sure": true,
+      "ask_urgent": false
+    },
+    {
+      "route": "suggest",
+      "language": "en",
+      "mode": "air",
+      "text": "Cabin is boiling, no cold air coming from the overhead vents",
+      "expected": "air-cabin-hot",
+      "returned": [
+        "air-cabin-hot",
+        "air-belt"
+      ],
+      "elapsed_ms": 125,
+      "sure": true,
+      "ask_urgent": false
+    },
+    {
+      "route": "suggest",
+      "language": "en",
+      "mode": "rail",
+      "text": "The restaurant near my office served stale food at lunch",
+      "expected": "none",
+      "returned": [
+        "rail-food",
+        "rail-dirty-toilet"
+      ],
+      "elapsed_ms": 94,
+      "sure": false,
+      "ask_urgent": false
+    },
+    {
+      "route": "suggest",
+      "language": "gu",
+      "mode": "rail",
+      "text": "ચાદર અને ઓશીકું આપ્યું નથી, ધાબળો ગંદો છે",
+      "expected": "rail-bedroll",
+      "returned": [
+        "rail-bedroll",
+        "rail-dirty-toilet"
+      ],
+      "elapsed_ms": 109,
+      "sure": true,
+      "ask_urgent": false
+    },
+    {
+      "route": "suggest",
+      "language": "gu",
+      "mode": "rail",
+      "text": "ટોયલેટમાં પાણી નથી, નળ સાવ સૂકો છે",
+      "expected": "rail-no-water",
+      "returned": [
+        "rail-no-water",
+        "rail-dirty-toilet"
+      ],
+      "elapsed_ms": 94,
+      "sure": true,
+      "ask_urgent": false
+    },
+    {
+      "route": "suggest",
+      "language": "gu",
+      "mode": "air",
+      "text": "ટિકિટ હોવા છતાં બોર્ડિંગ ન આપ્યું, ફ્લાઇટ ભરેલી છે",
+      "expected": "air-denied",
+      "returned": [
+        "air-denied",
+        "air-cancel"
+      ],
+      "elapsed_ms": 110,
+      "sure": true,
+      "ask_urgent": false
+    },
+    {
+      "route": "suggest",
+      "language": "gu",
+      "mode": "rail",
+      "text": "એસ3 નો ટોયલેટ બહુ ગંદો છે અને વાસ મારે છે, સફાઈ કરાવો",
+      "expected": "rail-dirty-toilet",
+      "returned": [
+        "rail-dirty-toilet",
+        "rail-no-water"
+      ],
+      "elapsed_ms": 93,
+      "sure": true,
+      "ask_urgent": false
+    },
+    {
+      "route": "suggest",
+      "language": "gu",
+      "mode": "air",
+      "text": "બેંકમાંથી મારા પૈસા કપાઈ ગયા",
+      "expected": "none",
+      "returned": [
+        "air-security",
+        "air-bag-missing"
+      ],
+      "elapsed_ms": 110,
+      "sure": false,
+      "ask_urgent": false
+    },
+    {
+      "route": "suggest",
+      "language": "hi",
+      "mode": "air",
+      "text": "मेरा सूटकेस टूटा हुआ मिला है, हैंडल गायब है",
+      "expected": "air-bag-missing",
+      "returned": [
+        "air-bag-missing",
+        "air-security"
+      ],
+      "elapsed_ms": 93,
+      "sure": true,
+      "ask_urgent": false
+    },
+    {
+      "route": "suggest",
+      "language": "hi",
+      "mode": "rail",
+      "text": "रात में मेरा मोबाइल और पर्स गायब हो गया है, तुरंत पुलिस भेजें",
+      "expected": "rail-security",
+      "returned": [
+        "rail-security",
+        "rail-medical"
+      ],
+      "elapsed_ms": 94,
+      "sure": true,
+      "ask_urgent": true
+    },
+    {
+      "route": "suggest",
+      "language": "hi",
+      "mode": "rail",
+      "text": "डिब्बे के शौचालय में गंदगी फैली है, कोई सफाई करने नहीं आया",
+      "expected": "rail-dirty-toilet",
+      "returned": [
+        "rail-dirty-toilet",
+        "rail-no-water"
+      ],
+      "elapsed_ms": 110,
+      "sure": true,
+      "ask_urgent": false
+    },
+    {
+      "route": "suggest",
+      "language": "hi",
+      "mode": "air",
+      "text": "उड़ान का समय बार-बार आगे बढ़ाया जा रहा है",
+      "expected": "air-delay",
+      "returned": [
+        "air-delay",
+        "air-cancel"
+      ],
+      "elapsed_ms": 93,
+      "sure": true,
+      "ask_urgent": false
+    },
+    {
+      "route": "suggest",
+      "language": "hi",
+      "mode": "rail",
+      "text": "हमारे मोहल्ले में कल से पानी नहीं आ रहा है",
+      "expected": "none",
+      "returned": [
+        "rail-no-water",
+        "rail-dirty-toilet"
+      ],
+      "elapsed_ms": 110,
+      "sure": false,
+      "ask_urgent": false
+    },
+    {
+      "route": "suggest",
+      "language": "hi-Latn",
+      "mode": "rail",
+      "text": "AC itna tez hai ki thand se kaanp rahe hain, kam karo please",
+      "expected": "rail-too-cold",
+      "returned": [
+        "rail-too-cold",
+        "rail-no-cooling"
+      ],
+      "elapsed_ms": 93,
+      "sure": true,
+      "ask_urgent": false
+    },
+    {
+      "route": "suggest",
+      "language": "hi-Latn",
+      "mode": "rail",
+      "text": "Ek aadmi behosh ho gaya hai, doctor ko bulao jaldi",
+      "expected": "rail-medical",
+      "returned": [
+        "rail-medical",
+        "rail-security"
+      ],
+      "elapsed_ms": 94,
+      "sure": true,
+      "ask_urgent": true
+    },
+    {
+      "route": "suggest",
+      "language": "hi-Latn",
+      "mode": "rail",
+      "text": "Do log nashe mein ladkiyon ko pareshan kar rahe hain, madad karo",
+      "expected": "rail-security",
+      "returned": [
+        "rail-security",
+        "rail-medical"
+      ],
+      "elapsed_ms": 94,
+      "sure": true,
+      "ask_urgent": true
+    },
+    {
+      "route": "suggest",
+      "language": "hi-Latn",
+      "mode": "air",
+      "text": "Flight ka time aage badha diya, teen ghante late hai",
+      "expected": "air-delay",
+      "returned": [
+        "air-delay",
+        "air-belt"
+      ],
+      "elapsed_ms": 109,
+      "sure": true,
+      "ask_urgent": false
+    },
+    {
+      "route": "suggest",
+      "language": "hi-Latn",
+      "mode": "rail",
+      "text": "Mera wallet bazaar mein kho gaya, police station jaana hai kya",
+      "expected": "none",
+      "returned": [
+        "rail-security",
+        "rail-food"
+      ],
+      "elapsed_ms": 94,
+      "sure": false,
+      "ask_urgent": false
+    },
+    {
+      "route": "suggest",
+      "language": "kn",
+      "mode": "rail",
+      "text": "ರೈಲು ತುಂಬಾ ತಡವಾಗಿ ಓಡುತ್ತಿದೆ",
+      "expected": "rail-late",
+      "returned": [
+        "rail-late",
+        "rail-security"
+      ],
+      "elapsed_ms": 94,
+      "sure": true,
+      "ask_urgent": false
+    },
+    {
+      "route": "suggest",
+      "language": "kn",
+      "mode": "rail",
+      "text": "ಎಸಿ ಹಾಕಿದ್ರೂ ಬೋಗಿ ತಂಪಾಗ್ತಿಲ್ಲ, ಬೆವರು ಸುರೀತಿದೆ",
+      "expected": "rail-no-cooling",
+      "returned": [
+        "rail-no-cooling",
+        "rail-too-cold"
+      ],
+      "elapsed_ms": 94,
+      "sure": true,
+      "ask_urgent": false
+    },
+    {
+      "route": "suggest",
+      "language": "kn",
+      "mode": "air",
+      "text": "ಎಲ್ಲರ ಬ್ಯಾಗ್ ಬಂತು ಆದರೆ ನನ್ನ ಕಪ್ಪು ಸೂಟ್ ಕೇಸ್ ಮಾತ್ರ ಇನ್ನೂ ಬಂದಿಲ್ಲ",
+      "expected": "air-bag-missing",
+      "returned": [
+        "air-bag-missing",
+        "air-belt"
+      ],
+      "elapsed_ms": 109,
+      "sure": true,
+      "ask_urgent": false
+    },
+    {
+      "route": "suggest",
+      "language": "kn",
+      "mode": "air",
+      "text": "ಕೊನೆ ಕ್ಷಣದಲ್ಲಿ ನಮ್ಮ ವಿಮಾನ ರದ್ದು ಮಾಡಿದ್ದಾರೆ, ಮುಂದಿನ ಫ್ಲೈಟ್ ಕೊಡಿ",
+      "expected": "air-cancel",
+      "returned": [
+        "air-cancel",
+        "air-delay"
+      ],
+      "elapsed_ms": 94,
+      "sure": true,
+      "ask_urgent": false
+    },
+    {
+      "route": "suggest",
+      "language": "kn",
+      "mode": "rail",
+      "text": "ಮನೆಯಲ್ಲಿ ಕರೆಂಟ್ ಹೋಗಿದೆ, ಫ್ಯಾನ್ ಓಡುತ್ತಿಲ್ಲ",
+      "expected": "none",
+      "returned": [
+        "rail-no-cooling",
+        "rail-too-cold"
+      ],
+      "elapsed_ms": 109,
+      "sure": true,
+      "ask_urgent": false
+    },
+    {
+      "route": "suggest",
+      "language": "ml",
+      "mode": "rail",
+      "text": "എ1 കോച്ചിൽ ഭയങ്കര തണുപ്പ്, വിറച്ചിട്ട് ഇരിക്കാൻ പറ്റുന്നില്ല, ഒന്ന് കുറയ്ക്കുമോ",
+      "expected": "rail-too-cold",
+      "returned": [
+        "rail-too-cold",
+        "rail-no-cooling"
+      ],
+      "elapsed_ms": 94,
+      "sure": true,
+      "ask_urgent": false
+    },
+    {
+      "route": "suggest",
+      "language": "ml",
+      "mode": "air",
+      "text": "യാത്രക്കാരിൽ ഒരാൾക്ക് ശ്വാസമുട്ടൽ തുടങ്ങി, ഉടനെ മെഡിക്കൽ സഹായം വേണം",
+      "expected": "air-medical",
+      "returned": [
+        "air-medical",
+        "air-security"
+      ],
+      "elapsed_ms": 94,
+      "sure": true,
+      "ask_urgent": true
+    },
+    {
+      "route": "suggest",
+      "language": "ml",
+      "mode": "rail",
+      "text": "ടോയ്ലറ്റ് വൃത്തികേടായി കിടക്കുന്നു, നാറ്റം സഹിക്കാൻ പറ്റുന്നില്ല",
+      "expected": "rail-dirty-toilet",
+      "returned": [
+        "rail-dirty-toilet",
+        "rail-no-water"
+      ],
+      "elapsed_ms": 93,
+      "sure": true,
+      "ask_urgent": false
+    },
+    {
+      "route": "suggest",
+      "language": "ml",
+      "mode": "air",
+      "text": "വിമാനത്തിനകത്ത് ചൂട് സഹിക്കാൻ വയ്യ, എസി ഒട്ടും തണുക്കുന്നില്ല",
+      "expected": "air-cabin-hot",
+      "returned": [
+        "air-cabin-hot",
+        "air-delay"
+      ],
+      "elapsed_ms": 94,
+      "sure": true,
+      "ask_urgent": false
+    },
+    {
+      "route": "suggest",
+      "language": "ml",
+      "mode": "rail",
+      "text": "സ്റ്റേഷനടുത്തുള്ള ഹോട്ടലിൽ എസി തകരാറാണ്, രാത്രി ഉറങ്ങാൻ പറ്റിയില്ല",
+      "expected": "none",
+      "returned": [
+        "rail-power",
+        "rail-no-cooling"
+      ],
+      "elapsed_ms": 109,
+      "sure": false,
+      "ask_urgent": false
+    },
+    {
+      "route": "suggest",
+      "language": "mr",
+      "mode": "rail",
+      "text": "माझ्या कन्फर्म सीटवर कोणीतरी येऊन बसलंय आणि उठायला तयार नाही",
+      "expected": "rail-seat",
+      "returned": [
+        "rail-seat",
+        "rail-security"
+      ],
+      "elapsed_ms": 360,
+      "sure": true,
+      "ask_urgent": false
+    },
+    {
+      "route": "suggest",
+      "language": "mr",
+      "mode": "air",
+      "text": "वेळेवर येऊनही ओव्हरबुकिंग मुळे मला बोर्डिंग पास नाकारला आहे",
+      "expected": "air-denied",
+      "returned": [
+        "air-denied",
+        "air-wheelchair"
+      ],
+      "elapsed_ms": 109,
+      "sure": true,
+      "ask_urgent": false
+    },
+    {
+      "route": "suggest",
+      "language": "mr",
+      "mode": "rail",
+      "text": "सकाळपासून संडासमध्ये थेंबभर पाणी नाहीये, प्रवाशांचे हाल होतायत लवकर टाकी भरा",
+      "expected": "rail-no-water",
+      "returned": [
+        "rail-no-water",
+        "rail-dirty-toilet"
+      ],
+      "elapsed_ms": 94,
+      "sure": true,
+      "ask_urgent": false
+    },
+    {
+      "route": "suggest",
+      "language": "mr",
+      "mode": "rail",
+      "text": "गाडी तासन्तास उशिरा धावत आहे",
+      "expected": "rail-late",
+      "returned": [
+        "rail-late",
+        "rail-security"
+      ],
+      "elapsed_ms": 94,
+      "sure": true,
+      "ask_urgent": false
+    },
+    {
+      "route": "suggest",
+      "language": "mr",
+      "mode": "air",
+      "text": "उद्या हवामान कसे असेल",
+      "expected": "none",
+      "returned": [
+        "air-cabin-hot",
+        "air-delay"
+      ],
+      "elapsed_ms": 93,
+      "sure": false,
+      "ask_urgent": false
+    },
+    {
+      "route": "suggest",
+      "language": "pa",
+      "mode": "rail",
+      "text": "ਐਸ2 ਦਾ ਬਾਥਰੂਮ ਬਹੁਤ ਗੰਦਾ ਪਿਆ ਹੈ, ਸਫ਼ਾਈ ਵਾਲਾ ਭੇਜੋ ਜੀ",
+      "expected": "rail-dirty-toilet",
+      "returned": [
+        "rail-dirty-toilet",
+        "rail-bedroll"
+      ],
+      "elapsed_ms": 110,
+      "sure": true,
+      "ask_urgent": false
+    },
+    {
+      "route": "suggest",
+      "language": "pa",
+      "mode": "rail",
+      "text": "ਡੱਬੇ ਦੇ ਬਾਥਰੂਮ ਵਿੱਚ ਪਾਣੀ ਮੁੱਕ ਗਿਆ ਹੈ, ਟੂਟੀ ਵਿੱਚੋਂ ਕੁਝ ਨਹੀਂ ਆ ਰਿਹਾ",
+      "expected": "rail-no-water",
+      "returned": [
+        "rail-no-water",
+        "rail-power"
+      ],
+      "elapsed_ms": 94,
+      "sure": true,
+      "ask_urgent": false
+    },
+    {
+      "route": "suggest",
+      "language": "pa",
+      "mode": "rail",
+      "text": "ਬੀ5 ਡੱਬੇ ਵਿੱਚ ਬਹੁਤ ਜ਼ਿਆਦਾ ਠੰਢ ਲੱਗ ਰਹੀ ਹੈ, ਏਸੀ ਥੋੜ੍ਹਾ ਘੱਟ ਕਰ ਦਿਓ",
+      "expected": "rail-too-cold",
+      "returned": [
+        "rail-too-cold",
+        "rail-no-cooling"
+      ],
+      "elapsed_ms": 109,
+      "sure": true,
+      "ask_urgent": false
+    },
+    {
+      "route": "suggest",
+      "language": "pa",
+      "mode": "air",
+      "text": "ਵ੍ਹੀਲਚੇਅਰ ਬੁੱਕ ਕੀਤੀ ਸੀ, ਪਰ ਕੋਈ ਲੈਣ ਨਹੀਂ ਆਇਆ",
+      "expected": "air-wheelchair",
+      "returned": [
+        "air-wheelchair",
+        "air-denied"
+      ],
+      "elapsed_ms": 94,
+      "sure": true,
+      "ask_urgent": false
+    },
+    {
+      "route": "suggest",
+      "language": "pa",
+      "mode": "air",
+      "text": "ਹੋਟਲ ਦੇ ਕਮਰੇ ਵਿੱਚ ਪਾਣੀ ਨਹੀਂ ਆ ਰਿਹਾ",
+      "expected": "none",
+      "returned": [
+        "air-cabin-hot",
+        "air-gate"
+      ],
+      "elapsed_ms": 93,
+      "sure": false,
+      "ask_urgent": false
+    },
+    {
+      "route": "suggest",
+      "language": "ta",
+      "mode": "air",
+      "text": "எங்கள் விமானம் ரத்து செய்யப்பட்டதாக செய்தி வந்தது",
+      "expected": "air-cancel",
+      "returned": [
+        "air-cancel",
+        "air-denied"
+      ],
+      "elapsed_ms": 94,
+      "sure": true,
+      "ask_urgent": false
+    },
+    {
+      "route": "suggest",
+      "language": "ta",
+      "mode": "rail",
+      "text": "என் அப்பாவுக்கு நெஞ்சு வலிக்குது, அடுத்த ஸ்டேஷன்ல டாக்டர் ஏற்பாடு பண்ணுங்க",
+      "expected": "rail-medical",
+      "returned": [
+        "rail-medical",
+        "rail-seat"
+      ],
+      "elapsed_ms": 110,
+      "sure": true,
+      "ask_urgent": true
+    },
+    {
+      "route": "suggest",
+      "language": "ta",
+      "mode": "rail",
+      "text": "எஸ்2 இல்ல பி2 கோச்ல காத்தே வரல, வேர்வையா ஊத்துது, யாராவது வந்து பாருங்க",
+      "expected": "rail-no-cooling",
+      "returned": [
+        "rail-seat",
+        "rail-security"
+      ],
+      "elapsed_ms": 93,
+      "sure": false,
+      "ask_urgent": true
+    },
+    {
+      "route": "suggest",
+      "language": "ta",
+      "mode": "rail",
+      "text": "கழிவறையில் தண்ணீரே இல்லை, குழாயில் ஒரு சொட்டு கூட வரவில்லை",
+      "expected": "rail-no-water",
+      "returned": [
+        "rail-no-water",
+        "rail-dirty-toilet"
+      ],
+      "elapsed_ms": 94,
+      "sure": true,
+      "ask_urgent": false
+    },
+    {
+      "route": "suggest",
+      "language": "ta",
+      "mode": "rail",
+      "text": "எங்கள் வீட்டில் தண்ணீர் வரவில்லை, குழாய் காய்ந்து கிடக்கிறது",
+      "expected": "none",
+      "returned": [
+        "rail-no-water",
+        "rail-dirty-toilet"
+      ],
+      "elapsed_ms": 109,
+      "sure": false,
+      "ask_urgent": false
+    },
+    {
+      "route": "suggest",
+      "language": "ta-Latn",
+      "mode": "air",
+      "text": "Ellarukum bag vandhuduchu, enadhu mattum varala",
+      "expected": "air-bag-missing",
+      "returned": [
+        "air-bag-missing",
+        "air-belt"
+      ],
+      "elapsed_ms": 94,
+      "sure": true,
+      "ask_urgent": false
+    },
+    {
+      "route": "suggest",
+      "language": "ta-Latn",
+      "mode": "air",
+      "text": "Flight cancel aayiduchu, enna panradhu",
+      "expected": "air-cancel",
+      "returned": [
+        "air-cancel",
+        "air-cabin-hot"
+      ],
+      "elapsed_ms": 94,
+      "sure": true,
+      "ask_urgent": false
+    },
+    {
+      "route": "suggest",
+      "language": "ta-Latn",
+      "mode": "air",
+      "text": "Gate maathitaanga, board la pazhaya gate dhaan irukku",
+      "expected": "air-gate",
+      "returned": [
+        "air-gate",
+        "air-security"
+      ],
+      "elapsed_ms": 94,
+      "sure": true,
+      "ask_urgent": false
+    },
+    {
+      "route": "suggest",
+      "language": "ta-Latn",
+      "mode": "rail",
+      "text": "AC romba cold aa irukku, kuzhandhaingalukku kulir adikkudhu",
+      "expected": "rail-too-cold",
+      "returned": [
+        "rail-too-cold",
+        "rail-no-cooling"
+      ],
+      "elapsed_ms": 109,
+      "sure": true,
+      "ask_urgent": false
+    },
+    {
+      "route": "suggest",
+      "language": "ta-Latn",
+      "mode": "air",
+      "text": "Auto kaaran double kaasu kettaan",
+      "expected": "none",
+      "returned": [
+        "air-belt",
+        "air-gate"
+      ],
+      "elapsed_ms": 94,
+      "sure": false,
+      "ask_urgent": false
+    },
+    {
+      "route": "suggest",
+      "language": "te",
+      "mode": "rail",
+      "text": "బాత్రూమ్ ట్యాప్ తిప్పితే చుక్క నీళ్ళు రావట్లేదు, ఎస్6 లో వాటర్ ఫిల్ చేయించండి",
+      "expected": "rail-no-water",
+      "returned": [
+        "rail-no-water",
+        "rail-dirty-toilet"
+      ],
+      "elapsed_ms": 94,
+      "sure": true,
+      "ask_urgent": false
+    },
+    {
+      "route": "suggest",
+      "language": "te",
+      "mode": "air",
+      "text": "కన్వేయర్ దగ్గర ఎవరి లగేజ్ రావడం లేదు",
+      "expected": "air-belt",
+      "returned": [
+        "air-belt",
+        "air-bag-missing"
+      ],
+      "elapsed_ms": 109,
+      "sure": true,
+      "ask_urgent": false
+    },
+    {
+      "route": "suggest",
+      "language": "te",
+      "mode": "air",
+      "text": "సడన్ గా బోర్డింగ్ గేట్ మార్చారు, అనౌన్స్మెంట్ కూడా సరిగ్గా వినిపించలేదు",
+      "expected": "air-gate",
+      "returned": [
+        "air-gate",
+        "air-denied"
+      ],
+      "elapsed_ms": 94,
+      "sure": true,
+      "ask_urgent": false
+    },
+    {
+      "route": "suggest",
+      "language": "te",
+      "mode": "rail",
+      "text": "నా లోయర్ బెర్త్ మీద వేరే అతను పడుకుని లేవట్లేదు, సాయం చేయండి",
+      "expected": "rail-seat",
+      "returned": [
+        "rail-seat",
+        "rail-security"
+      ],
+      "elapsed_ms": 93,
+      "sure": true,
+      "ask_urgent": false
+    },
+    {
+      "route": "suggest",
+      "language": "te",
+      "mode": "air",
+      "text": "నా పాస్‌పోర్ట్ దరఖాస్తు ఆలస్యం అవుతోంది",
+      "expected": "none",
+      "returned": [
+        "air-security",
+        "air-bag-missing"
+      ],
+      "elapsed_ms": 94,
+      "sure": false,
+      "ask_urgent": false
+    }
+  ],
+  "dataset": "Synthetic tuning sample, 12 language labels. Not a blind evaluation.",
+  "summary": {
+    "in_scope": 48,
+    "first": 47,
+    "first_two": 47,
+    "unrelated": 12,
+    "flagged": 11
+  }
+}

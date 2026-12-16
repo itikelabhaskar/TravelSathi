@@ -1,6 +1,5 @@
 -r requirements.txt
 pytest==9.1.1
-pytest-testmon
-pytest-xdist
-pytest-timeout
-playwright
+pytest-xdist==3.9.0
+pytest-timeout==2.4.0
+playwright==1.60.0

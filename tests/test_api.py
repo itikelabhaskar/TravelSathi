@@ -379,3 +379,18 @@ def test_api_health_distinguishes_a_warm_index_from_a_working_api(emb):
         assert c.get("/api/health").json()["status"] == "degraded"
         emb.available = True
         assert c.get("/api/health").json()["status"] == "ok"
+
+
+def test_identifiers_are_cleaned_for_every_live_query_and_storage(client, emb):
+    raw = "AC B३, PNR Z7Y8X9, ID २३४५ ६७८९ १२३४, foo@example.org"
+    safe = "AC B3, PNR [PNR], ID [ID], [email]"
+    emb.log.clear()
+    assert report(client, text=raw).status_code == 200
+    for endpoint, fields in [
+        ("suggest", {"trip_id": TRIP, "unit": UNIT}),
+        ("jobs/search", {}),
+        ("rules/search", {"mode": "rail"}),
+    ]:
+        assert client.post("/api/" + endpoint, json={"text": raw, **fields}).status_code == 200
+    assert emb.log == [safe] * 4
+    assert client.get("/api/jobs").json()["jobs"][0]["reports"][0]["text"] == safe

@@ -632,3 +632,44 @@ def test_demo_keeps_one_frame_and_explains_the_job_once(ctx, site):
         why.click()
         assert panel.is_hidden() and desk.locator(".rw .txt").is_visible()
     assert not any(w.errors or w.bad for w in ctx.watches)
+
+
+def test_masking_precedes_offline_storage_and_replay(ctx):
+    page = ctx.open("passenger.html?lang=en&reporter=offline-mask")
+    page.wait_for_selector("#text")
+    raw = "Cafe\u0301 B३ · PNR Z7Y8X9 / ID २३४५ ६७८९ १२३४ / foo@example.org / +91 98765 43210"
+    safe = "Café B3 · PNR [PNR] / ID [ID] / [email] / [phone]"
+    suggestion = call(page, "/api/suggest", {"trip_id": TRIP, "unit": UNIT, "text": raw})
+    assert suggestion["body"]["text"] == safe
+    page.evaluate("""() => {
+      const fetch = window.fetch;
+      window.fetch = (url, opts) => url === "/api/reports"
+        ? Promise.reject(new TypeError("offline")) : fetch(url, opts);
+    }""")
+    page.fill("#text", raw)
+    page.locator(".pic[data-card='rail-no-cooling']").click()
+    assert page.inner_text(".quote") == safe
+    page.click("#actions .btn.left")
+    page.wait_for_function("() => JSON.parse(localStorage.getItem('ts:offline-mask:outbox') || '[]').length === 1")
+    assert page.evaluate("JSON.parse(localStorage.getItem('ts:offline-mask:outbox'))[0].text") == safe
+    page.reload()
+    page.wait_for_function("() => localStorage.getItem('ts:offline-mask:outbox') === '[]'")
+    assert call(page, "/api/jobs")["body"]["jobs"][0]["reports"][0]["text"] == safe
+
+
+def test_privacy_matches_the_server_and_cleans_pending_legacy_text(ctx):
+    from app.privacy import mask
+
+    p = ctx.open("passenger.html?reporter=previous")
+    p.wait_for_selector("#text")
+    for text in ["PNR: 123-456-7890", "passport A1234567", "x+1@mail.test", "ticket ౧౨౩౪౫౬౭౮౯౦",
+                 "Café ൨൦, B3", "১২৬২২ on platform ৩", "PNR A2BC34", "ID 1234-1234-1234"]:
+        assert p.evaluate("t => window.TSPages.clean(t)", text) == mask(text)
+    p.evaluate("""() => localStorage.setItem("ts:previous:outbox", JSON.stringify([{
+        text: "booking ref ABC234", reporter_id: "previous", client_id: "prior",
+        lang: "en", trip_id: "12622-2026-12-17", unit: "B3", card_id: "rail-no-cooling",
+        urgent: false, at: Date.now()
+    }]))""")
+    p.reload()
+    p.wait_for_function("() => localStorage.getItem('ts:previous:outbox') === '[]'")
+    assert call(p, "/api/jobs")["body"]["jobs"][0]["reports"][0]["text"] == "booking ref [PNR]"
