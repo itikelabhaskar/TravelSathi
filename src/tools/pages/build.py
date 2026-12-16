@@ -1,0 +1,112 @@
+"""Build the static GitHub Pages copy of TravelSathi. Plain Python, no model, no extra packages.
+
+    python tools/pages/build.py [OUT]      (default: _site)
+
+Copies app/static (as it is at build time), writes the passenger, staff and demo pages at the site root, makes
+paths relative so the site works under /<repo>/, and adds the in-browser backend with the precomputed Param 2 results.
+"""
+
+import json
+import re
+import shutil
+import sys
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parents[2]
+STATIC = ROOT / "app" / "static"
+CONTENT = ROOT / "app" / "content"
+HERE = Path(__file__).parent
+PAGES = {"index.html": "index.html", "staff.html": "staff.html", "demo.html": "demo.html"}
+SCRIPTS = ("pages-rules.js", "pages-store.js", "backend.js")
+BANNER_TEXT = ("Demo copy: Param 2 results were computed in advance for the sample texts. "
+               "The live model runs on the local server.")
+BANNER = ('<div id="pages-banner" role="note" style="margin:0;padding:3px 10px;background:#15171a;color:#fff;'
+          'font:12px/1.4 system-ui,sans-serif;text-align:center">' + BANNER_TEXT + "</div>")
+SKIP_STATIC = {"sw.js", "manifest.webmanifest", *PAGES}
+
+
+def public_content() -> dict:
+    """Same shape as GET /api/content, plus what the browser backend needs (steps, rules of each card)."""
+    read = lambda name: json.loads((CONTENT / name).read_text(encoding="utf-8"))  # noqa: E731
+    cards, rules, ui = read("cards.json"), read("rules.json"), read("ui.json")
+    keys = ("id", "mode", "title", "source", "clause", "checkable", "facts")
+    return {
+        "languages": ui["languages"], "strings": ui["strings"],
+        "trips": {t["id"]: t for t in read("trips.json")},
+        "cards": [{k: c[k] for k in ("id", "mode", "label", "urgent", "desk")} for c in cards["cards"]],
+        "desks": read("desks.json"), "facts": rules["facts"],
+        "rules": [{k: r[k] for k in keys} for r in rules["rules"]],
+        "_pages": {"steps": rules["steps"], "card_rules": {c["id"]: c.get("rules", []) for c in cards["cards"]}},
+    }
+
+
+def fix_url(value: str) -> str | None:
+    """A site-absolute URL as a relative one. None means: drop the element (it needs the server)."""
+    if not value.startswith("/") or value.startswith("//"):
+        return value
+    if value.startswith("/api/"):
+        return None
+    if value.startswith("/static/"):
+        return value[1:]
+    for old, new in (("/staff", "staff.html"), ("/demo", "demo.html"), ("/manifest.webmanifest", "manifest.webmanifest")):
+        if value.startswith(old):
+            return new + value[len(old):]
+    return "./" + value[1:]   # "/" and "/?lang=ta"
+
+
+def fix_html(html: str) -> str:
+    html = re.sub(r"<link\b[^>]*\bhref=\"/api/[^>]*>\s*", "", html)
+    html = re.sub(r'\b(href|src)="([^"]*)"', lambda m: f'{m[1]}="{fix_url(m[2])}"', html)
+    scripts = "".join(f'<script src="{s}"></script>\n' for s in SCRIPTS)
+    html = re.sub(r"<meta charset=[^>]*>", lambda m: m[0] + "\n" + scripts, html, count=1)
+    return re.sub(r"<body\b[^>]*>", lambda m: m[0] + "\n" + BANNER, html, count=1)
+
+
+def fix_css(css: str) -> str:
+    return re.sub(r"url\((['\"]?)/static/", r"url(\1", css)
+
+
+def fix_js(js: str) -> str:
+    return re.sub(r"([\"'])/static/([^\"']+)\1", r'new URL("\2", import.meta.url).href', js)
+
+
+def leftovers(out: Path) -> list[str]:
+    """Absolute paths that would break under a subpath."""
+    bad = []
+    for path in out.rglob("*"):
+        if path.suffix in {".html", ".css", ".js", ".webmanifest"} and path.name not in SCRIPTS:
+            text = path.read_text(encoding="utf-8")
+            for m in re.finditer(r"""(?:["'(=])/(?:static|staff|demo)\b[^"')\s]*""", text):
+                bad.append(f"{path.relative_to(out)}: {m[0]}")
+    return bad
+
+
+def build(out: Path) -> Path:
+    data = HERE / "data.json"
+    if not data.exists():
+        sys.exit("tools/pages/data.json is missing: run tools/pages/precompute.py locally first")
+    if out.exists():
+        shutil.rmtree(out)
+    shutil.copytree(STATIC, out / "static", ignore=lambda d, names: [n for n in names if n in SKIP_STATIC and Path(d) == STATIC])
+    for path in (out / "static").iterdir():
+        if path.suffix == ".css":
+            path.write_text(fix_css(path.read_text(encoding="utf-8")), encoding="utf-8")
+        elif path.suffix == ".js":
+            path.write_text(fix_js(path.read_text(encoding="utf-8")), encoding="utf-8")
+    for name in PAGES:
+        (out / name).write_text(fix_html((STATIC / name).read_text(encoding="utf-8")), encoding="utf-8")
+    manifest = (STATIC / "manifest.webmanifest").read_text(encoding="utf-8")
+    manifest = manifest.replace('"/static/', '"static/').replace('"start_url":"/"', '"start_url":"./"')
+    (out / "manifest.webmanifest").write_text(manifest, encoding="utf-8")
+    for name in SCRIPTS:
+        shutil.copy(HERE / name, out / name)
+    shutil.copy(data, out / "data.json")
+    (out / "pages-content.json").write_text(json.dumps(public_content(), ensure_ascii=False, separators=(",", ":")), encoding="utf-8")
+    (out / ".nojekyll").write_text("", encoding="utf-8")
+    for line in leftovers(out):
+        print("warning: absolute path left:", line, file=sys.stderr)
+    return out
+
+
+if __name__ == "__main__":
+    print(build(Path(sys.argv[1] if len(sys.argv) > 1 else "_site")))
