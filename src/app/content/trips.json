@@ -1,0 +1,10 @@
+[
+ {"id":"12622-2026-12-17","mode":"rail","name":"12622 Tamil Nadu Express","route":"New Delhi to Chennai","date":"2026-12-17","simulated":true,
+  "units":["A1","A2","B1","B2","B3","B4","B5","S1","S2","S3","S4"],
+  "stops":["New Delhi","Agra Cantt","Gwalior","VGL Jhansi","Bhopal","Nagpur","Balharshah","Vijayawada","Chennai Central"],"position":4},
+ {"id":"12622-2026-12-18","mode":"rail","name":"12622 Tamil Nadu Express","route":"New Delhi to Chennai","date":"2026-12-18","simulated":true,
+  "units":["A1","A2","B1","B2","B3","B4","B5","S1","S2","S3","S4"],
+  "stops":["New Delhi","Agra Cantt","Gwalior","VGL Jhansi","Bhopal","Nagpur","Balharshah","Vijayawada","Chennai Central"],"position":0},
+ {"id":"DA214-2026-12-17","mode":"air","name":"Demo Air DA 214","route":"Mumbai to Delhi","date":"2026-12-17","simulated":true,
+  "units":["Departure gate","On board","Arrival belt"],"stops":[],"position":0,"flight_minutes":135,"domestic":true}
+]
