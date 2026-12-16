@@ -10,6 +10,8 @@ from app.privacy import mask
         ("+91 98765 43210 pls", "[phone] pls"),
         ("PNR 2458916302", "PNR [PNR]"),
         ("pnr: 9458916302 ok", "pnr: [PNR] ok"),
+        ("PNR: 245-8916302", "PNR: [PNR]"),
+        ("pnr no 245 8916302", "pnr no [PNR]"),
         ("ticket 2458916302", "ticket [PNR]"),
         ("a.b@c.in", "[email]"),
         ("mail me at raj_k+x@mail.example.com now", "mail me at [email] now"),
