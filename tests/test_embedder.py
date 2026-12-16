@@ -91,6 +91,63 @@ def test_api_rejects_wrong_row_count():
         api(handler).embed(["a", "b"], None, "test")
 
 
+def test_api_empty_key_sends_nothing():
+    sent = []
+
+    def handler(request):
+        sent.append(request)
+        return httpx.Response(200, json={})
+
+    emb = ApiEmbedder("https://example.test", "", httpx.Client(transport=httpx.MockTransport(handler)))
+    with pytest.raises(EmbedderError):
+        emb.embed(["a"], None, "test")
+    assert sent == []
+
+
+def _body(rows):
+    return lambda request: httpx.Response(200, json={"data": rows})
+
+
+def test_api_rejects_duplicate_index():
+    rows = unit_rows(2)
+    with pytest.raises(EmbedderError):
+        api(_body([{"index": 0, "embedding": rows[0]}, {"index": 0, "embedding": rows[1]}])).embed(["a", "b"], None, "t")
+
+
+def test_api_rejects_wrong_width():
+    with pytest.raises(EmbedderError):
+        api(_body([{"index": 0, "embedding": [1.0] * 10}])).embed(["a"], None, "t")
+
+
+@pytest.mark.parametrize("bad", [float("nan"), float("inf")])
+def test_api_rejects_non_finite(bad):
+    row = unit_rows(1)[0]
+    row[5] = bad
+    with pytest.raises(EmbedderError):
+        api(lambda r: httpx.Response(200, content=json.dumps({"data": [{"index": 0, "embedding": row}]}))).embed(["a"], None, "t")
+
+
+def test_api_counters_thread_safe():
+    import threading
+
+    def handler(request):
+        return httpx.Response(200, json={"data": [{"index": 0, "embedding": unit_rows(1)[0]}]})
+
+    emb = api(handler)
+    threads = [threading.Thread(target=lambda: [emb.embed(["a"], None, "t") for _ in range(25)]) for _ in range(8)]
+    [t.start() for t in threads]
+    [t.join() for t in threads]
+    assert emb.calls == 200 and emb.texts == 200
+
+
+def test_local_load_failure_hides_path(tmp_path):
+    secret = str(tmp_path / "private-dir-name")
+    emb = LocalEmbedder(secret)
+    with pytest.raises(EmbedderError) as err:
+        emb.embed(["hello"], None, "t")
+    assert "private-dir-name" not in str(err.value)
+
+
 def test_local_rejects_blank():
     emb = LocalEmbedder("/nonexistent")  # must fail on the text, before any load
     with pytest.raises(ValueError):

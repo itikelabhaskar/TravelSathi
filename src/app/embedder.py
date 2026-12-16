@@ -48,11 +48,14 @@ class _Counted:
         self.calls = 0
         self.texts = 0
         self.log: deque[dict] = deque(maxlen=200)
+        self._count_lock = threading.Lock()
 
     def _record(self, purpose: str, n: int, started: float) -> None:
-        self.calls += 1
-        self.texts += n
-        self.log.append({"purpose": purpose, "texts": n, "ms": round((time.monotonic() - started) * 1000)})
+        ms = round((time.monotonic() - started) * 1000)
+        with self._count_lock:
+            self.calls += 1
+            self.texts += n
+            self.log.append({"purpose": purpose, "texts": n, "ms": ms})
 
 
 class LocalEmbedder(_Counted):
@@ -79,7 +82,10 @@ class LocalEmbedder(_Counted):
         with self._lock:
             started = time.monotonic()
             if self._model is None:
-                self._load()
+                try:
+                    self._load()
+                except Exception as exc:
+                    raise EmbedderError(f"could not load the local model ({type(exc).__name__})") from None
             try:
                 out = self._model.encode(texts, self._tokenizer, instruction=instruction)
             except Exception as exc:
@@ -113,12 +119,20 @@ class ApiEmbedder(_Counted):
             rows = [o["embedding"] for o in items]
         except (ValueError, KeyError, TypeError):
             raise EmbedderError("embedding API returned an unexpected body") from None
-        if len(rows) != len(batch) or any(len(r) != DIM for r in rows):
-            raise EmbedderError("embedding API returned the wrong number or size of vectors")
+        if [o["index"] for o in items] != list(range(len(batch))):
+            raise EmbedderError("embedding API returned inconsistent indexes")
+        try:
+            ok = all(len(r) == DIM and np.isfinite(np.asarray(r, dtype=np.float64)).all() for r in rows)
+        except (ValueError, TypeError):
+            ok = False
+        if not ok:
+            raise EmbedderError("embedding API returned vectors of the wrong size or with invalid values")
         return rows
 
     def embed(self, texts: list[str], instruction: str | None, purpose: str) -> np.ndarray:
         _check_texts(texts)
+        if not self._key.strip():
+            raise EmbedderError("PARAM_API_KEY is not set")
         parts = []
         for i in range(0, len(texts), BATCH):
             started = time.monotonic()

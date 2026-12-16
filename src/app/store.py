@@ -150,8 +150,12 @@ class Store:
         if status not in ("accepted", "fixed"):
             raise ValueError("status must be accepted or fixed")
         with self._lock, self._db:
-            if not self._db.execute("UPDATE jobs SET status = ? WHERE id = ?", (status, job_id)).rowcount:
+            row = self._db.execute("SELECT status FROM jobs WHERE id = ?", (job_id,)).fetchone()
+            if row is None:
                 raise KeyError(job_id)
+            if row["status"] == "fixed" and status != "fixed":
+                raise ValueError("a fixed job cannot change")
+            self._db.execute("UPDATE jobs SET status = ? WHERE id = ?", (status, job_id))
         return self.job(job_id)
 
     def vectors(self, trip_id: str, unit: str) -> list[dict]:

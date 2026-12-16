@@ -73,6 +73,24 @@ def test_rule_table(rule, facts, state, steps, amount, limit):
     assert res["missing"] == []
 
 
+@pytest.mark.parametrize("cls", ["1A", "2A", "3A", "CC", "EC"])
+def test_ac_every_ac_class_supported(cls):
+    on = check(AC, dict(ac_failed_on_my_trip=True, still_on_train=True, travel_class=cls))
+    assert on["state"] == "supported" and on["steps"] == ["get_certificate", "claim_20h"]
+    off = check(AC, dict(ac_failed_on_my_trip=True, still_on_train=False, has_certificate=True, travel_class=cls))
+    assert off["state"] == "supported" and off["steps"] == ["claim_20h"]
+
+
+def test_ac_zero_base_fare_gives_no_amount():
+    res = check(AC, dict(ac_failed_on_my_trip=True, still_on_train=True, travel_class="3A", ac_fare=1450, base_fare=0))
+    assert res["amount"] is None
+
+
+def test_huge_number_is_rejected():
+    with pytest.raises(ValueError):
+        check("R-LATE", {"delay_minutes": 10**400})
+
+
 def test_ac_missing_class():
     res = check(AC, dict(ac_failed_on_my_trip=True, still_on_train=True))
     assert res["state"] == "ask" and res["missing"] == ["travel_class"] and res["steps"] == []

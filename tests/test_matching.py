@@ -63,6 +63,13 @@ def test_rules_only_of_the_mode_and_at_most_three(matcher):
     assert [m.id for m in matcher.search_rules("air-rule", "air")] == ["A-1"]
 
 
+def test_rule_results_capped_at_three(fake, tiny_content):
+    for n in range(2, 6):
+        tiny_content.rules[f"R-X{n}"] = {"id": f"R-X{n}", "mode": "rail", "search": "rule-one text"}
+    found = Matcher(fake, tiny_content).search_rules("rule-one", "rail")
+    assert len(found) == 3 and len({m.id for m in found}) == 3
+
+
 def test_cards_embedded_once(fake, matcher):
     before = fake.calls
     matcher.suggest("alpha", "rail")

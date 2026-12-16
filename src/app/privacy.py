@@ -6,7 +6,7 @@ import unicodedata
 _PATTERN = re.compile(
     r"(?P<email>[\w.+-]+@[\w-]+(?:\.[\w-]+)+)"
     r"|(?<![A-Za-z])PNR(?![A-Za-z])[\s:#.-]*(?P<pnr>\d{10})(?!\d)"
-    r"|(?P<phone>(?<!\d)(?:\+?91[\s-]?|0)?[6-9]\d{4}[\s-]?\d{5}(?!\d))"
+    r"|(?P<phone>(?<!\d)(?:\+?91[\s-]?|0[\s-]?)?[6-9](?:[\s-]?\d){9}(?!\d))"
     r"|(?P<bare>(?<!\d)[0-5]\d{9}(?!\d))",
     re.IGNORECASE,
 )

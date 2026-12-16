@@ -146,13 +146,14 @@ def test_next_stop(store):
     assert store.job(a["job_id"])["next_stop"] is None
 
 
-def test_next_stop_at_last_stop(content, clock):
-    content.trips[RAIL] = {**content.trips[RAIL], "position": 8}
-    try:
-        s = Store(":memory:", content, clock)
-        assert s.job(report(s, 1)["job_id"])["next_stop"] is None
-    finally:
-        content.trips[RAIL] = {**content.trips[RAIL], "position": 4}
+def test_next_stop_at_last_stop(clock):
+    import copy
+
+    own = copy.deepcopy(load_content())
+    own.trips[RAIL]["position"] = 8
+    s = Store(":memory:", own, clock)
+    assert s.job(report(s, 1)["job_id"])["next_stop"] is None
+    assert load_content().trips[RAIL]["position"] == 4
 
 
 def test_job_unknown(store):
@@ -167,6 +168,17 @@ def test_set_status_validates(store):
     with pytest.raises(ValueError):
         store.set_status(r["job_id"], "closed")
     assert store.set_status(r["job_id"], "accepted")["status"] == "accepted"
+
+
+def test_fixed_job_cannot_change(store):
+    r = report(store, 1)
+    fixed = store.set_status(r["job_id"], "fixed")
+    assert store.set_status(r["job_id"], "fixed") == fixed
+    with pytest.raises(ValueError):
+        store.set_status(r["job_id"], "accepted")
+    with pytest.raises(ValueError):
+        store.set_status(r["job_id"], "bogus")
+    assert store.job(r["job_id"])["status"] == "fixed"
 
 
 def test_bad_trip_unit_text(store):

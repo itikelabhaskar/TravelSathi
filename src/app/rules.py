@@ -9,7 +9,6 @@ from typing import Callable
 
 from app.content import load_content
 
-AC_CLASSES = ("2A", "3A")  # the fare comparison is with Sleeper for these classes
 # Sample values used to branch on a missing number; they straddle every threshold below.
 SAMPLES = (0, 6, 7, 14, 15, 48, 49, 60, 61, 120, 121, 150, 151, 180, 181, 240, 300, 301, 360, 361, 1000)
 
@@ -47,7 +46,7 @@ def r_ac(f: Facts) -> dict:
     on_train = f.get("still_on_train")
     if not on_train and not f.get("has_certificate"):
         return _operator("read_rule")
-    covered = f.get("travel_class") in AC_CLASSES
+    covered = f.get("travel_class") != "other"  # every AC class is in clause 9
     if on_train:
         return _supported("get_certificate", "claim_20h") if covered else _operator("get_certificate", "read_rule")
     return _supported("claim_20h") if covered else _operator("read_rule")
@@ -115,8 +114,11 @@ def _clean(spec: dict, name: str, value):
     if kind == "choice" and value in spec["options"]:
         return value
     if kind == "number" and isinstance(value, (int, float)) and not isinstance(value, bool):
-        if math.isfinite(value) and value >= 0:
-            return value
+        try:
+            if math.isfinite(value) and value >= 0:
+                return value
+        except OverflowError:  # an int too large for a float
+            pass
     raise ValueError(f"wrong value for {name}")
 
 
@@ -140,7 +142,7 @@ def _next_needed(fn: Callable[[Facts], dict], values: dict, specs: dict) -> set[
 
 def _amount(facts: dict) -> int | float | None:
     ac, base = facts.get("ac_fare"), facts.get("base_fare")
-    if ac is None or base is None or base >= ac:
+    if ac is None or base is None or base <= 0 or base >= ac:
         return None
     diff = round(ac - base, 2)
     return int(diff) if diff == int(diff) else diff
