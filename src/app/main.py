@@ -9,11 +9,11 @@ from pathlib import Path
 from typing import Any, Literal
 
 import numpy as np
-from fastapi import FastAPI, HTTPException, Request
+from fastapi import FastAPI, HTTPException, Query, Request
 from fastapi.exceptions import RequestValidationError
 from fastapi.responses import FileResponse, JSONResponse, Response
 from fastapi.staticfiles import StaticFiles
-from pydantic import BaseModel, ConfigDict, Field, field_validator
+from pydantic import BaseModel, ConfigDict, Field, StrictBool, field_validator, model_validator
 from starlette.exceptions import HTTPException as StarletteHTTPException
 from starlette.middleware.gzip import GZipMiddleware
 
@@ -22,7 +22,9 @@ from app.content import Content, load_content
 from app.embedder import REVISION, Embedder, EmbedderError, make_embedder
 from app.matching import CARD_INSTRUCTION, Matcher
 from app.privacy import mask
+from app.loop import NotReporter, WrongState
 from app.rules import check
+from app.search import rank
 from app.store import Store
 
 log = logging.getLogger("travelsathi")
@@ -54,16 +56,42 @@ class SuggestIn(TextIn):
     unit: str
 
 
-class ReportIn(SuggestIn):
+class ReportIn(Strict):
+    trip_id: str
+    unit: str
+    text: str
     lang: str
     reporter_id: str = Field(min_length=1, max_length=64)
     card_id: str | None
     urgent: bool
     client_id: str | None = Field(default=None, max_length=64)
+    age_s: float | None = Field(default=None, ge=0, le=86400)
+
+    @field_validator("text")
+    @classmethod
+    def _text(cls, value: str) -> str:
+        if len(value) > MAX_TEXT:
+            raise ValueError("too long")
+        return value if value.strip() else ""
+
+    @model_validator(mode="after")
+    def _blank_is_me_too(self) -> "ReportIn":
+        if not self.text and (self.card_id is None or self.urgent):
+            raise ValueError("blank")
+        return self
+
+
+class ConfirmIn(Strict):
+    reporter_id: str = Field(min_length=1, max_length=64)
+    fixed: StrictBool
 
 
 class StatusIn(Strict):
     status: Literal["accepted", "fixed"]
+
+
+class SearchIn(TextIn):
+    pass
 
 
 class RuleSearchIn(TextIn):
@@ -75,7 +103,7 @@ class RuleCheckIn(Strict):
     facts: dict[str, Any]
 
 
-FIELDS = {name for m in (SuggestIn, ReportIn, StatusIn, RuleSearchIn, RuleCheckIn) for name in m.model_fields}
+FIELDS = {name for m in (SuggestIn, ReportIn, StatusIn, ConfirmIn, RuleSearchIn, RuleCheckIn) for name in m.model_fields}
 
 
 def _fail(status: int, detail: str) -> HTTPException:
@@ -165,18 +193,43 @@ class Service:
             raise _fail(422, "unknown language")
         card = self.card(body.card_id, trip["mode"])
         urgent = body.urgent or bool(card and card["urgent"])
+        if not body.text and urgent:
+            raise _fail(422, "blank text needs a card that is not urgent")
         text = _clean(body.text)
         if body.client_id and (first := self.store.by_client_id(body.client_id)):
             return {**first, "rule_ids": [] if urgent or card is None else list(card.get("rules", []))}
-        vector = None if urgent else self.embed_report(text)
+        vector = None if urgent or not text else self.embed_report(text)
         try:
             saved = self.store.add_report(
                 trip_id=body.trip_id, unit=body.unit, text=text, lang=body.lang, reporter_id=body.reporter_id,
-                card_id=body.card_id, urgent=urgent, vector=vector, client_id=body.client_id)
+                card_id=body.card_id, urgent=urgent, vector=vector, client_id=body.client_id,
+                age_s=body.age_s or 0)
         except ValueError:
             raise _fail(422, "the report was not accepted")
         rule_ids = [] if urgent or card is None else list(card.get("rules", []))
         return {**saved, "rule_ids": rule_ids}
+
+    def confirm(self, job_id: int, body: ConfirmIn) -> dict:
+        try:
+            return self.store.confirm(job_id, body.reporter_id, body.fixed)
+        except KeyError:
+            raise _fail(404, "unknown job")
+        except NotReporter:
+            raise _fail(403, "only passengers who reported this job can answer")
+        except WrongState:
+            raise _fail(409, "staff have not said it is fixed yet")
+
+    def coach(self, trip_id: str, unit: str) -> dict:
+        self.trip(trip_id, unit)
+        return {"jobs": self.store.coach(trip_id, unit)}
+
+    def search(self, body: SearchIn) -> dict:
+        text = _clean(body.text)
+        try:
+            query = self.embedder.embed([text], CARD_INSTRUCTION, "staff search")[0]
+        except EmbedderError:
+            raise _fail(503, MODEL_DOWN)
+        return {"matches": rank(query, text, self.store.recent_reports())}
 
     def why(self, job_id: int) -> dict:
         try:
@@ -325,6 +378,22 @@ def _add_routes(app: FastAPI, service: Service) -> None:
     @app.post("/api/reports")
     def reports(req: ReportIn) -> dict:
         return service.report(req)
+
+    @app.get("/api/coach")
+    def coach(trip_id: str, unit: str) -> dict:
+        return service.coach(trip_id, unit)
+
+    @app.get("/api/updates")
+    def updates(reporter_id: str = Query(min_length=1, max_length=64)) -> dict:
+        return {"jobs": service.store.updates(reporter_id)}
+
+    @app.post("/api/jobs/search")
+    def search(req: SearchIn) -> dict:
+        return service.search(req)
+
+    @app.post("/api/jobs/{job_id}/confirm")
+    def confirm(job_id: int, req: ConfirmIn) -> dict:
+        return service.confirm(job_id, req)
 
     @app.get("/api/jobs")
     def jobs() -> dict:

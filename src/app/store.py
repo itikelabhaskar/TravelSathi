@@ -2,7 +2,7 @@
 
 import sqlite3
 import threading
-from datetime import datetime, timedelta, timezone
+from datetime import datetime, timedelta
 from pathlib import Path
 from typing import Callable
 
@@ -10,13 +10,19 @@ import numpy as np
 
 from app.config import MAX_TEXT, WINDOW_MINUTES
 from app.content import Content
+from app.loop import LoopMixin, iso, parse_iso, utc_now
 
 SCHEMA = """
 CREATE TABLE IF NOT EXISTS jobs (
   id INTEGER PRIMARY KEY AUTOINCREMENT,
   trip_id TEXT NOT NULL, unit TEXT NOT NULL, card_id TEXT,
   urgent INTEGER NOT NULL, status TEXT NOT NULL, repeat INTEGER NOT NULL,
-  desk TEXT NOT NULL, first_at TEXT NOT NULL, last_at TEXT NOT NULL);
+  desk TEXT NOT NULL, first_at TEXT NOT NULL, last_at TEXT NOT NULL,
+  reopened INTEGER NOT NULL DEFAULT 0,
+  accepted_at TEXT, fixed_at TEXT, closed_at TEXT);
+CREATE TABLE IF NOT EXISTS answers (
+  job_id INTEGER NOT NULL REFERENCES jobs(id), reporter_id TEXT NOT NULL,
+  fixed INTEGER NOT NULL, at TEXT NOT NULL, PRIMARY KEY (job_id, reporter_id));
 CREATE TABLE IF NOT EXISTS reports (
   id INTEGER PRIMARY KEY AUTOINCREMENT,
   job_id INTEGER NOT NULL REFERENCES jobs(id),
@@ -26,20 +32,11 @@ CREATE TABLE IF NOT EXISTS reports (
 CREATE INDEX IF NOT EXISTS reports_job ON reports(job_id);
 CREATE INDEX IF NOT EXISTS jobs_key ON jobs(trip_id, unit, card_id);
 """
+SCHEMA_VERSION = 2   # no migrations: an older file has its demo tables recreated
 
 
-def _utc_now() -> datetime:
-    return datetime.now(timezone.utc)
-
-
-def _iso(moment: datetime) -> str:
-    if moment.tzinfo is None:
-        moment = moment.replace(tzinfo=timezone.utc)
-    return moment.astimezone(timezone.utc).isoformat(timespec="microseconds")
-
-
-class Store:
-    def __init__(self, path: str, content: Content, clock: Callable[[], datetime] = _utc_now):
+class Store(LoopMixin):
+    def __init__(self, path: str, content: Content, clock: Callable[[], datetime] = utc_now):
         if path != ":memory:":
             Path(path).parent.mkdir(parents=True, exist_ok=True)
         self._content = content
@@ -48,12 +45,21 @@ class Store:
         self._db = sqlite3.connect(path, check_same_thread=False)
         self._db.row_factory = sqlite3.Row
         with self._lock:
-            self._db.executescript(SCHEMA)
+            self._prepare_schema()
+
+    def _prepare_schema(self) -> None:
+        if self._db.execute("PRAGMA user_version").fetchone()[0] < SCHEMA_VERSION:
+            for table in ("answers", "reports", "jobs"):
+                self._db.execute(f"DROP TABLE IF EXISTS {table}")
+            self._db.execute(f"PRAGMA user_version = {SCHEMA_VERSION}")
+        self._db.executescript(SCHEMA)
 
     def add_report(
         self, *, trip_id: str, unit: str, text: str, lang: str, reporter_id: str,
         card_id: str | None, urgent: bool, vector: np.ndarray | None, client_id: str | None = None,
+        age_s: float = 0,
     ) -> dict:
+        """Save a report. Blank text is a "Me too" tap and needs a card that is not urgent."""
         trip = self._content.trips.get(trip_id)
         if trip is None or unit not in trip["units"]:
             raise ValueError("unknown trip or unit")
@@ -63,6 +69,8 @@ class Store:
         if card_id and card is None:
             raise ValueError("unknown card")
         urgent = urgent or bool(card and card["urgent"])
+        if not text.strip() and (card is None or urgent):
+            raise ValueError("blank text needs a card that is not urgent")
         now = self._clock()
         with self._lock, self._db:
             if client_id is not None:
@@ -74,15 +82,21 @@ class Store:
             if job is None:
                 job_id = self._new_job(trip, unit, card, urgent, now, repeat=groups and self._seen_before(trip_id, unit, card_id))
             else:
-                job_id = job
+                job_id = job["id"]
+                self._join(job, now - timedelta(seconds=age_s))
             blob = None if vector is None else np.asarray(vector, dtype=np.float32).tobytes()
             cur = self._db.execute(
                 "INSERT INTO reports (job_id, trip_id, unit, text, lang, reporter_id, card_id, vector, at, client_id)"
                 " VALUES (?,?,?,?,?,?,?,?,?,?)",
-                (job_id, trip_id, unit, text, lang, reporter_id, card_id, blob, _iso(now), client_id),
+                (job_id, trip_id, unit, text, lang, reporter_id, card_id, blob, iso(now), client_id),
             )
-            self._db.execute("UPDATE jobs SET last_at = ? WHERE id = ?", (_iso(now), job_id))
+            self._db.execute("UPDATE jobs SET last_at = ? WHERE id = ?", (iso(now), job_id))
             return self._result(cur.lastrowid, job_id)
+
+    def _join(self, job: sqlite3.Row, written: datetime) -> None:
+        """A new report reopens a fixed job, unless it was written before staff pressed Fixed."""
+        if job["status"] == "fixed" and written >= parse_iso(job["fixed_at"]):
+            self._reopen(job["id"])
 
     def by_client_id(self, client_id: str) -> dict | None:
         """The result of the report first saved under this client_id, or None."""
@@ -97,14 +111,14 @@ class Store:
     def _people(self, job_id: int) -> int:
         return self._db.execute("SELECT COUNT(DISTINCT reporter_id) FROM reports WHERE job_id = ?", (job_id,)).fetchone()[0]
 
-    def _open_job(self, trip_id: str, unit: str, card_id: str, now: datetime) -> int | None:
-        cutoff = _iso(now - timedelta(minutes=WINDOW_MINUTES))
-        row = self._db.execute(
-            "SELECT id FROM jobs WHERE trip_id=? AND unit=? AND card_id=? AND urgent=0 AND status!='fixed' AND last_at >= ?"
+    def _open_job(self, trip_id: str, unit: str, card_id: str, now: datetime) -> sqlite3.Row | None:
+        """The job a new report joins: same key, not closed, last report within the window."""
+        cutoff = iso(now - timedelta(minutes=WINDOW_MINUTES))
+        return self._db.execute(
+            "SELECT * FROM jobs WHERE trip_id=? AND unit=? AND card_id=? AND urgent=0 AND status!='closed' AND last_at >= ?"
             " ORDER BY last_at DESC, id DESC LIMIT 1",
             (trip_id, unit, card_id, cutoff),
         ).fetchone()
-        return row["id"] if row else None
 
     def _seen_before(self, trip_id: str, unit: str, card_id: str) -> bool:
         return self._db.execute(
@@ -116,9 +130,15 @@ class Store:
         cur = self._db.execute(
             "INSERT INTO jobs (trip_id, unit, card_id, urgent, status, repeat, desk, first_at, last_at)"
             " VALUES (?,?,?,?,?,?,?,?,?)",
-            (trip["id"], unit, card["id"] if card else None, int(urgent), "open", int(repeat), desk, _iso(now), _iso(now)),
+            (trip["id"], unit, card["id"] if card else None, int(urgent), "open", int(repeat), desk, iso(now), iso(now)),
         )
         return cur.lastrowid
+
+    def _tally(self, job_id: int) -> tuple[int, int]:
+        """(yes, no): passengers who said fixed, passengers who said still broken."""
+        row = self._db.execute(
+            "SELECT COALESCE(SUM(fixed), 0), COUNT(*) FROM answers WHERE job_id = ?", (job_id,)).fetchone()
+        return int(row[0]), int(row[1]) - int(row[0])
 
     def _job_dict(self, row: sqlite3.Row) -> dict:
         reports = self._db.execute(
@@ -127,6 +147,7 @@ class Store:
         trip = self._content.trips[row["trip_id"]]
         stops = trip.get("stops") or []
         nxt = trip.get("position", 0) + 1
+        yes, no = self._tally(row["id"])
         return {
             "id": row["id"], "trip_id": row["trip_id"], "unit": row["unit"], "card_id": row["card_id"],
             "urgent": bool(row["urgent"]), "status": row["status"],
@@ -134,6 +155,8 @@ class Store:
             "languages": sorted({r["lang"] for r in reports}),
             "repeat": bool(row["repeat"]), "desk": row["desk"],
             "first_at": row["first_at"], "last_at": row["last_at"],
+            "reopened": row["reopened"], "yes": yes, "no": no,
+            "accepted_at": row["accepted_at"], "fixed_at": row["fixed_at"], "closed_at": row["closed_at"],
             "next_stop": stops[nxt] if trip["mode"] == "rail" and nxt < len(stops) else None,
             "reports": [{"id": r["id"], "text": r["text"], "lang": r["lang"], "at": r["at"]} for r in reports],
         }
@@ -142,7 +165,8 @@ class Store:
         with self._lock:
             rows = self._db.execute("SELECT * FROM jobs").fetchall()
             jobs = [self._job_dict(r) for r in rows]
-        jobs.sort(key=lambda j: (j["status"] == "fixed", not j["urgent"], -j["people"], j["first_at"], j["id"]))
+        done = {"fixed": 1, "closed": 2}
+        jobs.sort(key=lambda j: (done.get(j["status"], 0), not j["urgent"], -j["people"], j["first_at"], j["id"]))
         return jobs
 
     def job(self, job_id: int) -> dict:
@@ -153,15 +177,19 @@ class Store:
             return self._job_dict(row)
 
     def set_status(self, job_id: int, status: str) -> dict:
+        """Staff move a job: accepted only from open, fixed from open or accepted. Repeating the same status is allowed."""
         if status not in ("accepted", "fixed"):
             raise ValueError("status must be accepted or fixed")
         with self._lock, self._db:
             row = self._db.execute("SELECT status FROM jobs WHERE id = ?", (job_id,)).fetchone()
             if row is None:
                 raise KeyError(job_id)
-            if row["status"] == "fixed" and status != "fixed":
+            if row["status"] == status:
+                return self.job(job_id)
+            if row["status"] not in ("open", "accepted") or (status == "accepted" and row["status"] != "open"):
                 raise ValueError("a fixed job cannot change")
-            self._db.execute("UPDATE jobs SET status = ? WHERE id = ?", (status, job_id))
+            stamp = "accepted_at" if status == "accepted" else "fixed_at"
+            self._db.execute(f"UPDATE jobs SET status = ?, {stamp} = ? WHERE id = ?", (status, iso(self._clock()), job_id))
         return self.job(job_id)
 
     def vectors(self, trip_id: str, unit: str) -> list[dict]:
@@ -179,6 +207,6 @@ class Store:
 
     def reset(self) -> None:
         with self._lock, self._db:
-            self._db.execute("DELETE FROM reports")
-            self._db.execute("DELETE FROM jobs")
+            for table in ("answers", "reports", "jobs"):
+                self._db.execute(f"DELETE FROM {table}")
             self._db.execute("DELETE FROM sqlite_sequence WHERE name IN ('jobs','reports')")

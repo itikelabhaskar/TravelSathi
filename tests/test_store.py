@@ -78,11 +78,13 @@ def test_window(store, clock):
     assert late["job_id"] != first["job_id"] and late["repeat"] is True and late["people"] == 1
 
 
-def test_fixed_job_not_reopened(store):
+def test_new_report_reopens_a_fixed_job(store):
     first = report(store, 1)
     store.set_status(first["job_id"], "fixed")
     again = report(store, 2)
-    assert again["job_id"] != first["job_id"] and again["repeat"] is True
+    job = store.job(first["job_id"])
+    assert again["job_id"] == first["job_id"] and again["repeat"] is False
+    assert job["status"] == "open" and job["reopened"] == 1 and job["fixed_at"] is None
 
 
 def test_accepted_job_still_joins(store):

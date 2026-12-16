@@ -75,7 +75,8 @@ def test_blank_text_422_no_model_call(client, emb):
                        ("/api/rules/search", {"text": "", "mode": "rail"})]:
         r = client.post(path, json=body)
         assert r.status_code == 422 and isinstance(r.json()["detail"], str)
-    assert report(client, text="  \n ").status_code == 422
+    assert report(client, text="  \n ", urgent=True).status_code == 422
+    assert report(client, text="  \n ", card_id=None).status_code == 422
     assert emb.calls == before
 
 
@@ -170,14 +171,18 @@ def test_client_id_repeat_returns_same_report(client):
     assert len(client.get("/api/jobs").json()["jobs"][0]["reports"]) == 1
 
 
-def test_fixed_then_new_report_is_repeat(client):
+def test_fixed_then_new_report_reopens_and_closed_one_is_repeat(client):
     first = report(client).json()
     assert client.post(f"/api/jobs/{first['job_id']}/status", json={"status": "accepted"}).json()["status"] == "accepted"
     assert client.post(f"/api/jobs/{first['job_id']}/status", json={"status": "fixed"}).json()["status"] == "fixed"
     again = report(client, reporter_id="p2").json()
-    assert again["job_id"] != first["job_id"] and again["repeat"] is True
+    assert again["job_id"] == first["job_id"] and again["repeat"] is False
+    assert client.post(f"/api/jobs/{first['job_id']}/status", json={"status": "fixed"}).json()["status"] == "fixed"
+    assert client.post(f"/api/jobs/{first['job_id']}/confirm", json={"reporter_id": "p1", "fixed": True}).json()["status"] == "closed"
     r = client.post(f"/api/jobs/{first['job_id']}/status", json={"status": "accepted"})
     assert r.status_code == 409 and isinstance(r.json()["detail"], str)
+    late = report(client, reporter_id="p3").json()
+    assert late["job_id"] != first["job_id"] and late["repeat"] is True
 
 
 def test_bad_status_422_and_unknown_job_404(client):
