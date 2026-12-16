@@ -178,7 +178,9 @@ def test_fixed_then_new_report_reopens_and_closed_one_is_repeat(client):
     again = report(client, reporter_id="p2").json()
     assert again["job_id"] == first["job_id"] and again["repeat"] is False
     assert client.post(f"/api/jobs/{first['job_id']}/status", json={"status": "fixed"}).json()["status"] == "fixed"
-    assert client.post(f"/api/jobs/{first['job_id']}/confirm", json={"reporter_id": "p1", "fixed": True}).json()["status"] == "closed"
+    for who in ("p1", "p2"):
+        done = client.post(f"/api/jobs/{first['job_id']}/confirm", json={"reporter_id": who, "fixed": True}).json()
+    assert done["status"] == "closed"
     r = client.post(f"/api/jobs/{first['job_id']}/status", json={"status": "accepted"})
     assert r.status_code == 409 and isinstance(r.json()["detail"], str)
     late = report(client, reporter_id="p3").json()

@@ -74,21 +74,24 @@ def test_one_reporter_says_still_broken_reopens(store):
     assert out["accepted_at"] is None and out["fixed_at"] is None and out["closed_at"] is None
 
 
-def test_two_reporters_tie_stays_fixed_then_changed_answer_closes(store):
+def test_two_reporters_need_both_to_close(store):
     job = fixed_job(store, "p1", "p2")
-    assert store.confirm(job, "p1", True)["status"] == "closed"   # 1 to 0 closes at once
-    tie = store.confirm(job, "p2", False)
+    one = store.confirm(job, "p1", True)
+    assert one["status"] == "fixed" and (one["yes"], one["no"]) == (1, 0)   # one "fixed" is not two
+    both = store.confirm(job, "p2", True)
+    assert both["status"] == "closed" and both["closed_at"] and (both["yes"], both["no"]) == (2, 0)
+    tie = store.confirm(job, "p2", False)   # a changed answer breaks it: back to fixed
     assert tie["status"] == "fixed" and tie["closed_at"] is None and (tie["yes"], tie["no"]) == (1, 1)
-    again = store.confirm(job, "p2", True)
-    assert again["status"] == "closed" and (again["yes"], again["no"]) == (2, 0) and again["my_answer"] is True
+    assert store.confirm(job, "p2", True)["status"] == "closed"
 
 
 def test_three_reporters_majority_and_changed_answer(store):
     job = fixed_job(store, "p1", "p2", "p3")
-    assert store.confirm(job, "p1", True)["status"] == "closed"
-    assert store.confirm(job, "p2", False)["status"] == "fixed"     # tie
-    third = store.confirm(job, "p3", False)                         # 1 yes, 2 no
-    assert third["status"] == "open" and third["reopened"] == 1 and third["yes"] == 0 and third["no"] == 0
+    assert store.confirm(job, "p1", True)["status"] == "fixed"
+    assert store.confirm(job, "p2", True)["status"] == "closed"
+    assert store.confirm(job, "p3", False)["status"] == "closed"    # 2 to 1 still closes
+    out = store.confirm(job, "p1", False)                           # 1 to 2 reopens
+    assert out["status"] == "open" and out["reopened"] == 1
 
 
 def test_three_reporters_two_yes_one_no_closes(store):
@@ -97,6 +100,22 @@ def test_three_reporters_two_yes_one_no_closes(store):
     store.confirm(job, "p2", False)   # tie, back to fixed
     last = store.confirm(job, "p3", True)
     assert last["status"] == "closed" and (last["yes"], last["no"]) == (2, 1)
+
+
+def test_fifty_reporters_close_with_two_fixed_answers(store):
+    job = fixed_job(store, *[f"p{i}" for i in range(50)])
+    assert store.confirm(job, "p0", True)["status"] == "fixed"
+    out = store.confirm(job, "p1", True)
+    assert out["status"] == "closed" and out["people"] == 50
+    assert store.confirm(job, "p2", False)["status"] == "closed"    # 2 to 1
+    assert store.confirm(job, "p3", False)["status"] == "fixed"     # 2 to 2: not confirmed
+    reopened = store.confirm(job, "p4", False)                      # 2 to 3
+    assert reopened["status"] == "open" and reopened["reopened"] == 1
+
+
+def test_one_still_broken_is_enough_to_reopen_among_many(store):
+    job = fixed_job(store, *[f"p{i}" for i in range(50)])
+    assert store.confirm(job, "p7", False)["status"] == "open"
 
 
 def test_each_reporter_has_one_answer(store):
@@ -143,12 +162,24 @@ def test_late_report_written_before_the_fix_joins_without_reopening(store, clock
     assert fresh["job_id"] == job and store.job(job)["status"] == "open"
 
 
-def test_age_s_does_not_change_grouping_or_order(store, clock):
+def test_age_s_counts_for_the_window_and_last_report_time(store, clock):
     first = add(store, "p1")["job_id"]
     clock.advance(200)   # outside the 90-minute window
-    far = add(store, "p2", age_s=3 * 3600)
-    assert far["job_id"] != first
-    assert store.job(far["job_id"])["first_at"] == "2026-12-17T09:20:00.000000+00:00"
+    far = add(store, "p2", age_s=3 * 3600)   # written 3 hours ago: joins the first job
+    assert far["job_id"] == first
+    assert store.job(first)["last_at"] == "2026-12-17T06:20:00.000000+00:00" and store.job(first)["first_at"] == "2026-12-17T06:00:00.000000+00:00"
+    old = add(store, "p3", card="rail-seat", age_s=5 * 3600)   # a new job from an old report is not fresh
+    assert store.job(old["job_id"])["last_at"] == "2026-12-17T04:20:00.000000+00:00"
+    assert [j["card_id"] for j in store.coach(TRIP, UNIT)] == []
+
+
+def test_two_phones_offline_together_for_three_hours_make_one_job(store, clock):
+    clock.advance(180)
+    a = add(store, "p1", age_s=180 * 60)
+    b = add(store, "p2", age_s=170 * 60)
+    c = add(store, "p3", age_s=100 * 60)
+    assert a["job_id"] == b["job_id"] == c["job_id"] and c["people"] == 3
+    assert len(store.jobs()) == 1
 
 
 def test_closed_job_takes_no_reports_new_job_is_a_repeat(store, clock):
@@ -162,10 +193,13 @@ def test_closed_job_takes_no_reports_new_job_is_a_repeat(store, clock):
 def test_late_still_broken_on_closed_job_with_newer_open_job(store, clock):
     job = fixed_job(store, "p1", "p2")
     store.confirm(job, "p1", True)
+    store.confirm(job, "p2", True)
     clock.advance(5)
     newer = add(store, "p3")["job_id"]
-    out = store.confirm(job, "p2", False)   # a tie: no longer confirmed, but nothing reopens
-    assert out["status"] == "fixed" and out["reopened"] == 0 and store.job(newer)["status"] == "open"
+    out = store.confirm(job, "p2", False)   # answer stored, job stays closed and out of the active lists
+    assert out["status"] == "closed" and out["reopened"] == 0 and out["my_answer"] is False and (out["yes"], out["no"]) == (1, 1)
+    assert [j["job_id"] for j in store.coach(TRIP, UNIT)] == [newer]
+    assert [j["status"] for j in store.jobs()] == ["open", "closed"]
 
 
 def test_late_majority_still_broken_does_not_reopen_when_newer_job_exists(store, clock):
@@ -177,7 +211,7 @@ def test_late_majority_still_broken_does_not_reopen_when_newer_job_exists(store,
     newer = add(store, "p4")["job_id"]
     store.confirm(job, "p1", False)
     out = store.confirm(job, "p3", False)   # 1 yes, 2 no
-    assert out["status"] != "open" and out["reopened"] == 0 and (out["yes"], out["no"]) == (1, 2)
+    assert out["status"] == "closed" and out["reopened"] == 0 and (out["yes"], out["no"]) == (1, 2)
     assert store.job(newer)["status"] == "open"
 
 
@@ -245,6 +279,35 @@ def test_updates_window_order_and_limit(store, clock):
     assert [u["job_id"] for u in store.updates("me")] == [second]
     clock.advance(10)
     assert store.updates("me") == []
+
+
+def test_staff_action_after_the_last_report_keeps_the_update_visible(store, clock):
+    job = add(store, "me")["job_id"]
+    clock.advance(23 * 60)
+    store.set_status(job, "accepted")
+    clock.advance(23 * 60)   # 46 hours after the report, 23 after the staff action
+    assert [u["job_id"] for u in store.updates("me")] == [job]
+    other = add(store, "me", card="rail-no-water")["job_id"]
+    clock.advance(60)
+    store.set_status(job, "fixed")   # newest activity now: first in the list
+    assert [u["job_id"] for u in store.updates("me")] == [job, other]
+    clock.advance(24 * 60 + 1)
+    assert store.updates("me") == []
+
+
+def test_search_window_counts_staff_actions(client, clock):
+    job = post(client).json()["job_id"]
+    clock.advance(23 * 60)
+    status(client, job, "fixed")
+    clock.advance(23 * 60)
+    assert len(client.post("/api/jobs/search", json={"text": "cooling"}).json()["matches"]) == 1
+
+
+def test_urgent_jobs_do_not_block_each_other_or_regular_ones(store, clock):
+    job = fixed_job(store, "p1")
+    store.confirm(job, "p1", True)
+    add(store, "p2", card="rail-medical")   # urgent, other kind: not a newer job of the same kind
+    assert store.confirm(job, "p1", False)["status"] == "open"
 
 
 def test_updates_limit_20(store, content):

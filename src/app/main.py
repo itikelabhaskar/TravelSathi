@@ -13,7 +13,7 @@ from fastapi import FastAPI, HTTPException, Query, Request
 from fastapi.exceptions import RequestValidationError
 from fastapi.responses import FileResponse, JSONResponse, Response
 from fastapi.staticfiles import StaticFiles
-from pydantic import BaseModel, ConfigDict, Field, StrictBool, field_validator, model_validator
+from pydantic import BaseModel, ConfigDict, Field, StrictBool, field_validator
 from starlette.exceptions import HTTPException as StarletteHTTPException
 from starlette.middleware.gzip import GZipMiddleware
 
@@ -72,13 +72,7 @@ class ReportIn(Strict):
     def _text(cls, value: str) -> str:
         if len(value) > MAX_TEXT:
             raise ValueError("too long")
-        return value if value.strip() else ""
-
-    @model_validator(mode="after")
-    def _blank_is_me_too(self) -> "ReportIn":
-        if not self.text and (self.card_id is None or self.urgent):
-            raise ValueError("blank")
-        return self
+        return value if value.strip() else ""   # blank is a "Me too" tap; the store decides if it is allowed
 
 
 class ConfirmIn(Strict):
@@ -193,8 +187,6 @@ class Service:
             raise _fail(422, "unknown language")
         card = self.card(body.card_id, trip["mode"])
         urgent = body.urgent or bool(card and card["urgent"])
-        if not body.text and urgent:
-            raise _fail(422, "blank text needs a card that is not urgent")
         text = _clean(body.text)
         if body.client_id and (first := self.store.by_client_id(body.client_id)):
             return {**first, "rule_ids": [] if urgent or card is None else list(card.get("rules", []))}

@@ -12,6 +12,8 @@ from typing import Callable
 from app.config import WINDOW_MINUTES
 
 RECENT_HOURS = 24
+# The latest time anything happened to a job: a report or a staff action.
+ACTIVITY = "MAX(last_at, COALESCE(accepted_at, ''), COALESCE(fixed_at, ''), COALESCE(closed_at, ''))"
 UPDATES_MAX = 20
 
 
@@ -64,21 +66,26 @@ class LoopMixin:
             return self._update(job_id, reporter_id)
 
     def _apply_majority(self, job: sqlite3.Row, now: str) -> None:
+        """Reopen on one more "still broken" than "fixed"; close on a majority of at least min(2, people) "fixed"."""
+        newer = self._newer_active(job)
+        if job["status"] == "closed" and newer:
+            return   # its place was taken: keep it closed, out of the active lists
         yes, no = self._tally(job["id"])
         if no > yes:
-            if not self._newer_active(job):
+            if not newer:
                 self._reopen(job["id"])
-        elif yes > no:
-            if job["status"] == "fixed":
-                self._db.execute("UPDATE jobs SET status='closed', closed_at=? WHERE id=?", (now, job["id"]))
-        elif job["status"] == "closed":   # a changed answer made a tie: not confirmed any more
+            return
+        confirmed = yes > no and yes >= min(2, self._people(job["id"]))
+        if confirmed and job["status"] == "fixed":
+            self._db.execute("UPDATE jobs SET status='closed', closed_at=? WHERE id=?", (now, job["id"]))
+        elif not confirmed and job["status"] == "closed":
             self._db.execute("UPDATE jobs SET status='fixed', closed_at=NULL WHERE id=?", (job["id"],))
 
     def _newer_active(self, job: sqlite3.Row) -> bool:
-        """A late "still broken" must not reopen a job whose place was taken by a newer job."""
+        """A late "still broken" must not reopen a job whose place was taken by a newer job of the same kind."""
         return self._db.execute(
-            "SELECT 1 FROM jobs WHERE trip_id=? AND unit=? AND card_id=? AND urgent=0 AND id>? AND status!='closed'",
-            (job["trip_id"], job["unit"], job["card_id"], job["id"]),
+            "SELECT 1 FROM jobs WHERE trip_id=? AND unit=? AND card_id IS ? AND urgent=? AND id>? AND status!='closed'",
+            (job["trip_id"], job["unit"], job["card_id"], job["urgent"], job["id"]),
         ).fetchone() is not None
 
     def _reopen(self, job_id: int) -> None:
@@ -107,8 +114,8 @@ class LoopMixin:
         cutoff = iso(self._clock() - timedelta(hours=RECENT_HOURS))
         with self._lock:
             rows = self._db.execute(
-                "SELECT id FROM jobs WHERE last_at >= ? AND id IN (SELECT job_id FROM reports WHERE reporter_id = ?)"
-                " ORDER BY last_at DESC, id DESC LIMIT ?",
+                f"SELECT id FROM jobs WHERE {ACTIVITY} >= ? AND id IN (SELECT job_id FROM reports WHERE reporter_id = ?)"
+                f" ORDER BY {ACTIVITY} DESC, id DESC LIMIT ?",
                 (cutoff, reporter_id, UPDATES_MAX),
             ).fetchall()
             return [self._update(r["id"], reporter_id) for r in rows]
@@ -134,7 +141,7 @@ class LoopMixin:
         with self._lock:
             rows = self._db.execute(
                 "SELECT r.id, r.job_id, r.text, r.lang, r.vector FROM reports r JOIN jobs j ON j.id = r.job_id"
-                " WHERE j.last_at >= ? AND (r.vector IS NOT NULL OR r.text != '') ORDER BY r.id",
+                f" WHERE MAX(j.last_at, COALESCE(j.accepted_at, ''), COALESCE(j.fixed_at, ''), COALESCE(j.closed_at, '')) >= ? AND (r.vector IS NOT NULL OR r.text != '') ORDER BY r.id",
                 (cutoff,),
             ).fetchall()
         return [{"report_id": r["id"], "job_id": r["job_id"], "text": r["text"], "lang": r["lang"],

@@ -1,5 +1,6 @@
 """SQLite reports and jobs. A job is keyed by trip, unit and card; similarity never merges reports."""
 
+import logging
 import sqlite3
 import threading
 from datetime import datetime, timedelta
@@ -12,6 +13,7 @@ from app.config import MAX_TEXT, WINDOW_MINUTES
 from app.content import Content
 from app.loop import LoopMixin, iso, parse_iso, utc_now
 
+log = logging.getLogger("travelsathi")
 SCHEMA = """
 CREATE TABLE IF NOT EXISTS jobs (
   id INTEGER PRIMARY KEY AUTOINCREMENT,
@@ -48,10 +50,15 @@ class Store(LoopMixin):
             self._prepare_schema()
 
     def _prepare_schema(self) -> None:
-        if self._db.execute("PRAGMA user_version").fetchone()[0] < SCHEMA_VERSION:
-            for table in ("answers", "reports", "jobs"):
-                self._db.execute(f"DROP TABLE IF EXISTS {table}")
-            self._db.execute(f"PRAGMA user_version = {SCHEMA_VERSION}")
+        version = self._db.execute("PRAGMA user_version").fetchone()[0]
+        if version < SCHEMA_VERSION:
+            with self._db:   # one transaction: a crash cannot leave a half-new file
+                self._db.execute("BEGIN")
+                for table in ("answers", "reports", "jobs"):
+                    self._db.execute(f"DROP TABLE IF EXISTS {table}")
+                self._db.execute(f"PRAGMA user_version = {SCHEMA_VERSION}")
+            if version:
+                log.warning("database schema %s is old: demo tables recreated (version %s)", version, SCHEMA_VERSION)
         self._db.executescript(SCHEMA)
 
     def add_report(
@@ -78,19 +85,21 @@ class Store(LoopMixin):
                 if seen:
                     return self._result(seen["id"], seen["job_id"])
             groups = card is not None and not urgent
-            job = self._open_job(trip_id, unit, card_id, now) if groups else None
+            written = now - timedelta(seconds=age_s)   # a report that waited on a phone counts from when it was written
+            job = self._open_job(trip_id, unit, card_id, written) if groups else None
             if job is None:
-                job_id = self._new_job(trip, unit, card, urgent, now, repeat=groups and self._seen_before(trip_id, unit, card_id))
+                job_id = self._new_job(trip, unit, card, urgent, now, written,
+                                       repeat=groups and self._seen_before(trip_id, unit, card_id))
             else:
                 job_id = job["id"]
-                self._join(job, now - timedelta(seconds=age_s))
+                self._join(job, written)
             blob = None if vector is None else np.asarray(vector, dtype=np.float32).tobytes()
             cur = self._db.execute(
                 "INSERT INTO reports (job_id, trip_id, unit, text, lang, reporter_id, card_id, vector, at, client_id)"
                 " VALUES (?,?,?,?,?,?,?,?,?,?)",
                 (job_id, trip_id, unit, text, lang, reporter_id, card_id, blob, iso(now), client_id),
             )
-            self._db.execute("UPDATE jobs SET last_at = ? WHERE id = ?", (iso(now), job_id))
+            self._db.execute("UPDATE jobs SET last_at = MAX(last_at, ?) WHERE id = ?", (iso(written), job_id))
             return self._result(cur.lastrowid, job_id)
 
     def _join(self, job: sqlite3.Row, written: datetime) -> None:
@@ -111,9 +120,9 @@ class Store(LoopMixin):
     def _people(self, job_id: int) -> int:
         return self._db.execute("SELECT COUNT(DISTINCT reporter_id) FROM reports WHERE job_id = ?", (job_id,)).fetchone()[0]
 
-    def _open_job(self, trip_id: str, unit: str, card_id: str, now: datetime) -> sqlite3.Row | None:
+    def _open_job(self, trip_id: str, unit: str, card_id: str, written: datetime) -> sqlite3.Row | None:
         """The job a new report joins: same key, not closed, last report within the window."""
-        cutoff = iso(now - timedelta(minutes=WINDOW_MINUTES))
+        cutoff = iso(written - timedelta(minutes=WINDOW_MINUTES))
         return self._db.execute(
             "SELECT * FROM jobs WHERE trip_id=? AND unit=? AND card_id=? AND urgent=0 AND status!='closed' AND last_at >= ?"
             " ORDER BY last_at DESC, id DESC LIMIT 1",
@@ -125,12 +134,12 @@ class Store(LoopMixin):
             "SELECT 1 FROM jobs WHERE trip_id=? AND unit=? AND card_id=? AND urgent=0", (trip_id, unit, card_id)
         ).fetchone() is not None
 
-    def _new_job(self, trip: dict, unit: str, card: dict | None, urgent: bool, now: datetime, repeat: bool) -> int:
+    def _new_job(self, trip: dict, unit: str, card: dict | None, urgent: bool, now: datetime, written: datetime, repeat: bool) -> int:
         desk = card["desk"] if card else f"{trip['mode']}-other"
         cur = self._db.execute(
             "INSERT INTO jobs (trip_id, unit, card_id, urgent, status, repeat, desk, first_at, last_at)"
             " VALUES (?,?,?,?,?,?,?,?,?)",
-            (trip["id"], unit, card["id"] if card else None, int(urgent), "open", int(repeat), desk, iso(now), iso(now)),
+            (trip["id"], unit, card["id"] if card else None, int(urgent), "open", int(repeat), desk, iso(now), iso(written)),
         )
         return cur.lastrowid
 
