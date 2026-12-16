@@ -149,6 +149,8 @@ class ApiEmbedder(_Counted):
         super().__init__()
         self._url = url
         self._key = key
+        # A warm index alone says nothing about request-time credentials.
+        self.available = bool(key.strip())
         self._client = client or httpx.Client(timeout=TIMEOUT)
         self._sleep = sleep
         self._cache = _DiskCache(Path(cache_dir), self.name + "-" + API_MODEL) if cache_dir else None
@@ -169,7 +171,10 @@ class ApiEmbedder(_Counted):
         if resp.status_code != 200:
             raise EmbedderError(f"embedding API returned HTTP {resp.status_code}")
         try:
-            items = sorted(resp.json()["data"], key=lambda o: o["index"])
+            payload = resp.json()
+            if not isinstance(payload, dict) or payload.get("model", API_MODEL) != API_MODEL:
+                raise EmbedderError("unexpected model in the embedding response")
+            items = sorted(payload["data"], key=lambda o: o["index"])
             rows = [o["embedding"] for o in items]
         except (ValueError, KeyError, TypeError):
             raise EmbedderError("embedding API returned an unexpected body") from None
@@ -198,7 +203,12 @@ class ApiEmbedder(_Counted):
         for i in range(0, len(texts), BATCH):
             started = time.monotonic()
             batch = texts[i : i + BATCH]
-            parts.append(self._post(batch, instruction))
+            try:
+                parts.append(self._post(batch, instruction))
+            except EmbedderError:
+                self.available = False
+                raise
+            self.available = True
             self._record(purpose, len(batch), started)
         return _unit(np.array([r for p in parts for r in p]))
 

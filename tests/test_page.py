@@ -733,7 +733,7 @@ def test_pictures_are_in_view_below_one_open_problem(browser, base, content, lan
     bottom = p.evaluate("document.getElementById('screen').getBoundingClientRect().bottom")
     first = p.locator(".pic").first.bounding_box()
     assert first["y"] + first["height"] / 2 <= bottom                    # the first row of pictures can be seen and tapped
-    assert p.locator(".pictures h1").inner_text() == words(content, "something_new", lang)
+    assert p.locator(".pictures h2").inner_text() == words(content, "something_new", lang)
     assert p.evaluate("window.__cls") < 0.05
 
 
@@ -805,7 +805,7 @@ def test_why_shows_whole_percentages_and_me_too(browser, base, content):
     assert nums and all(re.fullmatch(r"\d{1,3}%", n) for n in nums), nums
     bar = page.locator(".why progress").first
     assert bar.get_attribute("max") == "1" and 0 <= float(bar.get_attribute("value")) <= 1
-    assert 'Tapped "Me too"' in page.locator(".why").inner_text()
+    assert "without typing" in page.locator(".why").inner_text()
     assert page.locator(".why blockquote").count() == 1
     assert "No scores" not in page.locator(".why").inner_text()
 

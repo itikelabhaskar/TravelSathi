@@ -32,13 +32,18 @@ iframe{position:absolute;inset:0;width:100%;height:100%;border-radius:25px;borde
 iframe.selected{z-index:1;pointer-events:auto;opacity:1}
 #caption.bad{color:#982c2c}
 @media(max-width:840px){
-  .top{height:56px}.mode,.details,.kicker{display:none}
+  .top{height:56px}.details,.kicker{display:none}.mode{position:absolute;left:4%;top:38px;font-size:12px}.top{position:relative;margin-bottom:7px;align-items:flex-start;padding-top:7px}.top .try{min-height:37px}
   main{display:block;margin:0 auto;padding:0 12px 12px;max-width:570px}
   .guide{display:grid;grid-template-columns:1fr auto;align-items:center;gap:8px;padding:0 5px}
-  h1{font-size:22px;margin:0;letter-spacing:-.6px}.actions{margin:0;gap:5px}.actions button{font-size:13px;padding:4px 12px;min-height:43px}
+  h1{font-size:clamp(17px,5vw,22px);margin:0;letter-spacing:-.6px;white-space:nowrap}.actions{margin:0;gap:5px}.actions button{font-size:13px;padding:4px 12px;min-height:44px}
   #caption{grid-column:1/-1;grid-row:2}
   .meter{font-size:12px}#line{font-size:15px;letter-spacing:-.15px;min-height:4.15em;margin:2px 0 0}
   .roles{margin-bottom:6px}.roles button{font-size:13px;padding:3px}
   .stage{height:max(430px,calc(100dvh - 271px))}iframe{border-radius:17px}
 }
-@media(max-width:360px){.actions button{font-size:12px;padding:4px 9px}h1{font-size:18px}.brand{font-size:19px}.top{gap:4px}.try{font-size:12px}}
+@media(max-width:440px){
+ #reset span{display:none}#reset{padding-inline:8px}
+ .actions{gap:4px}
+ .guide{gap:5px}
+}
+@media(max-width:360px){.actions button{font-size:12px;padding:4px 9px}h1{font-size:16px}.brand{font-size:19px}.top{gap:4px}.try{font-size:12px}}

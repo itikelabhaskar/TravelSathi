@@ -1,0 +1,93 @@
+[
+  {
+    "language": "te",
+    "text": "నా రైలు 4 గంటలు ఆలస్యమైంది, నేను ప్రయాణం చేయకపోతే టికెట్ డబ్బులు వెనక్కి వస్తాయా?",
+    "expected": "R-LATE",
+    "before": "R-CONNECT",
+    "after": "R-LATE"
+  },
+  {
+    "language": "ta",
+    "text": "ரயில் நான்கு மணி நேரம் தாமதமாக வருகிறது. நான் போகவில்லை. பணத்தைத் திரும்பப் பெற முடியுமா?",
+    "expected": "R-LATE",
+    "before": "R-CONNECT",
+    "after": "R-LATE"
+  },
+  {
+    "language": "hi",
+    "text": "ट्रेन साढ़े तीन घंटे देर से आएगी। अगर मैं न जाऊँ तो पूरा किराया मिलेगा?",
+    "expected": "R-LATE",
+    "before": "R-LATE",
+    "after": "R-LATE"
+  },
+  {
+    "language": "en",
+    "text": "Our departure is four hours late and we have decided to skip the trip. Can we get a refund?",
+    "expected": "R-LATE",
+    "before": "R-LATE",
+    "after": "R-LATE"
+  },
+  {
+    "language": "te",
+    "text": "మొదటి రైలు ఆలస్యంగా రావడంతో తర్వాత ఎక్కాల్సిన రైలు వెళ్లిపోయింది. దాని డబ్బులు తిరిగి వస్తాయా?",
+    "expected": "R-CONNECT",
+    "before": "R-CONNECT",
+    "after": "R-CONNECT"
+  },
+  {
+    "language": "ta",
+    "text": "முதல் ரயில் தாமதமானதால் இணைப்பு ரயிலைத் தவறவிட்டேன். என்ன செய்யலாம்?",
+    "expected": "R-CONNECT",
+    "before": "R-CONNECT",
+    "after": "R-CONNECT"
+  },
+  {
+    "language": "hi",
+    "text": "पहली ट्रेन देर से पहुंची और मेरी अगली गाड़ी छूट गई। उसका पैसा कैसे मिलेगा?",
+    "expected": "R-CONNECT",
+    "before": "R-CONNECT",
+    "after": "R-CONNECT"
+  },
+  {
+    "language": "en",
+    "text": "My incoming train ran late and the connecting service left without me. What can I claim?",
+    "expected": "R-CONNECT",
+    "before": "R-CONNECT",
+    "after": "R-CONNECT"
+  },
+  {
+    "language": "te",
+    "text": "రైల్వే వాళ్లు రైలును రద్దు చేశారు. నా సొమ్ము వెనక్కి రావాలంటే ఏం చెయ్యాలి?",
+    "expected": "R-CANCEL",
+    "before": "R-CANCEL",
+    "after": "R-CANCEL"
+  },
+  {
+    "language": "te",
+    "text": "మేము ప్రయాణిస్తున్న బోగీలో ఏసీ ఆగిపోయింది. టికెట్ ధరలో తేడా తిరిగి ఇస్తారా?",
+    "expected": "R-AC",
+    "before": "R-AC",
+    "after": "R-AC"
+  },
+  {
+    "language": "en",
+    "text": "Which team won the cricket tournament this season?",
+    "expected": null,
+    "before": null,
+    "after": null
+  },
+  {
+    "language": "te",
+    "text": "ఈ రోజు ఐపీఎల్ క్రికెట్ మ్యాచ్ ఎక్కడ జరుగుతుంది మరియు స్కోరు ఎంత?",
+    "expected": null,
+    "before": null,
+    "after": null
+  },
+  {
+    "language": "hi",
+    "text": "होटल के कमरे की चाबी खो गई, अब क्या करूँ?",
+    "expected": null,
+    "before": null,
+    "after": null
+  }
+]

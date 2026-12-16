@@ -17,7 +17,7 @@ function ticket(trip, lang) {
   const [from, to] = trip.route.split(" to ");
   return h("section", { class: "ticket " + trip.mode },
     h("div", { class: "service" }, icon(rail ? "train" : "plane"), trip.name),
-    h("div", { class: "destination" }, from, icon("arrow"), to),
+    h("div", { class: "destination", role: "img", "aria-label": trip.route }, from, icon("arrow"), to),
     h("time", { datetime: trip.date, text: journeyDate(trip, lang) }));
 }
 

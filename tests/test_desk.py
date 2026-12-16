@@ -152,6 +152,7 @@ def test_pages_load_without_errors_and_officer_is_chosen(browser, base):
     welcome.watch = Watch(welcome, base)
     welcome.goto(base + "/welcome")
     assert " ".join(welcome.locator("h1").inner_text().split()) == "Travel help in your language."
+    welcome.wait_for_function("document.querySelector('.byline').textContent.includes('Local Param 2 model')")
     assert welcome.locator("main a[href='/']").count() == 1 and welcome.locator("main a[href='/rail']").count() == 1
     assert welcome.locator("a[href='/demo']").count() == 1 and welcome.locator("a[href='/rail/crew']").count() == 1
     for p in (page, welcome):

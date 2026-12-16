@@ -47,9 +47,9 @@ export function createPlayer({ phones, crew, board, ui, reset }) {
 
   function mark(f, el) {
     el.scrollIntoView({ block: "center", behavior: reduced ? "auto" : "smooth" });
-    el.style.outline = "4px solid #123c7c";
+    el.style.outline = "3px solid #007563";
     el.style.outlineOffset = "3px";
-    el.style.boxShadow = "0 0 0 9px rgba(18,60,124,.25)";
+    el.style.boxShadow = "0 0 0 8px rgba(0,117,99,.18)";
     f.classList.add("live");
     return () => { el.style.outline = el.style.outlineOffset = el.style.boxShadow = ""; f.classList.remove("live"); };
   }
@@ -113,7 +113,7 @@ export function createPlayer({ phones, crew, board, ui, reset }) {
     await glance(board, job, my, 900);
     await tap(board, job.querySelector("[data-act=why]"), my);
     await until("the Why panel", () => job.querySelectorAll(".why .rep").length === 3 && job.querySelector(".why .scores"), my);
-    job.querySelector(".why").scrollIntoView({ block: "nearest", behavior: reduced ? "auto" : "smooth" });
+    job.querySelector(".why").scrollIntoView({ block: "start", behavior: reduced ? "auto" : "smooth" });
     await wait(READ_MS + 1500);
 
     say(4);

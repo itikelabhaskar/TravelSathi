@@ -28,14 +28,23 @@ export function choose(screen, view) {
     disc(cardIcon(id), kind ? "disc" : "disc sm"), h("span", { text: say(cardOf(id).label) }));
   screen.append(h("h1", { text: tr(view.shortcut ? "confirm_issue" : "report_review") }));
   if (s.text) screen.append(quote(s.text));
-  screen.append(h("p", { class: "soft", text: tr(view.manual ? "manual_note" : "send_hint") }));
+  const edit = () => h("button", { class: "btn quiet edit", type: "button", text: tr("back_review"), onclick: () => history.back() });
+  if (view.weak && !view.all) {
+    screen.append(h("p", { class: "note", text: tr("not_sure") }),
+      h("div", { id: "actions" }, h("button", { class: "btn", type: "button", text: tr("back_review"), onclick: () => history.back() }),
+        h("button", { class: "btn ghost", type: "button", text: tr("tell_us"), onclick: () => show({ ...view, all: true }, true) })));
+    return;
+  }
+  if (view.manual) screen.append(h("p", { class: "note", text: tr("manual_note") }));
+  else screen.append(h("p", { class: "soft", text: tr("send_hint") }));
+  if (view.all) screen.append(edit());
   if (view.offline) screen.append(h("p", { class: "note", text: tr("offline_pick") }));
-  if (!view.manual && !s.sure) screen.append(h("p", { class: "note", text: tr("not_sure") }));
+  if (!view.all && !s.sure) screen.append(h("p", { class: "note", text: tr("not_sure") }));
   if (!view.all) {
     screen.append(h("div", { id: "actions" }, s.suggestions.map((x) => row(x.card_id, "pick")),
       h("button", { class: "btn quiet", type: "button", onclick: () => show({ ...view, all: true }, true) },
         h("span", { text: tr("something_else") }), icon("chev"))));
-    screen.append(h("button", { class: "btn quiet", type: "button", text: tr("back_review"), onclick: () => history.back() }));
+    screen.append(edit());
     return;
   }
   const mode = isRail() ? "rail" : "air";

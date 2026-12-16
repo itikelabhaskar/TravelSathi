@@ -55,13 +55,15 @@ class Matcher:
         self._mean = np.stack([v for vs in grouped.values() for v in vs]).mean(axis=0)
         self._centred = {k: self._centre(v) for k, v in self._card_vecs.items()}
         self._card_decoys = self._centre(vecs[len(examples):])
-        rule_ids = list(content.rules)
-        rvecs = embedder.embed(
-            [content.rules[r]["search"] for r in rule_ids] + content.rule_decoys, None, "rules"
-        )
-        self._rule_ids = rule_ids
-        self._rule_vecs = rvecs[: len(rule_ids)]
-        self._rule_decoys = rvecs[len(rule_ids):]
+        # Extra phrasings help distinguish near-neighbours such as a late
+        # departure and a missed connection. They cannot bypass abstention.
+        self._rule_ids = list(content.rules)
+        variants = [(rid, example) for rid, rule in content.rules.items() for example in rule.get("examples", [])]
+        docs = [content.rules[r]["search"] for r in self._rule_ids] + content.rule_decoys
+        vectors = embedder.embed(docs + [text for _, text in variants], None, "rules")
+        self._rule_vecs = vectors[:len(self._rule_ids)]
+        self._rule_decoys = vectors[len(self._rule_ids):len(docs)]
+        self._variants = [(rid, vector) for (rid, _), vector in zip(variants, vectors[len(docs):])]
 
     def _centre(self, vectors: np.ndarray) -> np.ndarray:
         rows = np.atleast_2d(vectors) - self._mean
@@ -107,4 +109,11 @@ class Matcher:
             return []
         if float((self._rule_decoys @ query).max()) >= ranked[0].score:
             return []
-        return [s for s in ranked if s.score >= self._content.cutoff][:MAX_RULES]
+        # Give the canonical rule as much weight as the strongest paraphrase.
+        # A close example alone must not overturn clear evidence about another rule.
+        best = dict(scores)
+        for rid, vector in self._variants:
+            if rid in scores:
+                best[rid] = max(best[rid], float(vector @ query))
+        candidates = {s.id: (s.score + best[s.id]) / 2 for s in ranked if s.score >= self._content.cutoff}
+        return _best_first(candidates)[:MAX_RULES]

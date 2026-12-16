@@ -1,6 +1,6 @@
 // Navigation: each screen is a history entry, so Back moves between screens. Also the bars around the screen.
 import { h } from "./api.js";
-import { $, app, day, isRail, tr, trip } from "./core.js";
+import { $, app, day, isRail, place, tr, trip } from "./core.js";
 import { icon } from "./icons.js";
 
 const views = [];
@@ -86,10 +86,11 @@ function bars(view) {
   const rail = isRail();
   $("urgent").replaceChildren(icon("danger"), h("span", { class: "big", text: tr("danger") }),
     h("span", { class: "small", text: rail ? "139" : "112" }));
-  $("urgent").dataset.tip = tr("tip_danger");
+  if (view.name === "urgent") delete $("urgent").dataset.tip;
+  else $("urgent").dataset.tip = tr("tip_danger");
   const bar = $("tripbar");
   bar.dataset.mode = t.mode;
-  const unit = rail ? tr("coach") + " " + app.unit : app.unit;
+  const unit = rail ? tr("coach") + " " + app.unit : place(app.unit);
   const [from, to] = t.route.split(" to ");
   const route = h("span", { class: "route" }, from, h("span", { "aria-hidden": "true" }, "→"), to);
   bar.replaceChildren(h("span", { class: "name" }, icon(rail ? "train" : "plane"), t.name),
@@ -100,7 +101,7 @@ function bars(view) {
     h("ol", {}, stops.map((stop, i) => h("li", { class: i === t.position ? "here" : i < t.position ? "past" : "" },
       stop, i === t.position && rail ? h("strong", { text: tr("last_stop") }) : null))),
     h("p", { text: tr("demo_note") }));
-  bar.setAttribute("aria-label", `${tr("trip")}: ${t.name}, ${tr(rail ? "coach" : "place")}: ${app.unit}`);
+  bar.setAttribute("aria-label", `${tr("trip")}: ${t.name}, ${tr(rail ? "coach" : "place")}: ${place(app.unit)}`);
   bar.title = tr("tip_trip");
   const rights = view.name === "rights";
   $("tabs").replaceChildren(

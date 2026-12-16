@@ -1,6 +1,6 @@
 // The two quieter screens: ask about refunds, and change the trip or coach.
 import { api, h } from "./api.js";
-import { app, day, isRail, replay, say, setBusy, store, tr, trip } from "./core.js";
+import { app, day, isRail, place, replay, say, setBusy, store, tr, trip } from "./core.js";
 import { changedTrip, nav, show } from "./nav.js";
 import { mountRule } from "./rule-card.js";
 
@@ -15,21 +15,35 @@ export function rights(screen, view) {
       view.results = { found: true, matches: [{ rule_id: rule.id }] };
       out.replaceChildren();
       results(out, view.results);
-      out.scrollIntoView({ block: "start" });
+      out.firstElementChild?.scrollIntoView({ block: "start" });
     }})));
   screen.append(h("h1", {}, h("label", { for: "rq", text: tr("ask_rights") })),
     h("p", { class: "hint", text: tr(replay ? "replay_note" : "private_hint") }), box,
     h("div", { id: "actions" }, h("button", { class: "btn", type: "button", text: tr("rights_search"), onclick: (e) => search(e.currentTarget, box, out, view) })), out, browse);
   if (view.results) results(out, view.results);
+  const toggle = h("button", { class: "btn quiet browse-more", type: "button", text: tr("back_topics"),
+    onclick: () => { browse.hidden = false; toggle.hidden = true; browse.scrollIntoView({ block: "start" }); } });
+  browse.before(toggle);
+  function syncBrowse() {
+    const matched = !!out.querySelector(".rule");
+    browse.hidden = matched;
+    toggle.hidden = !matched;
+  }
+  syncBrowse();
+  new MutationObserver(syncBrowse).observe(out, { childList: true });
 }
 
 function results(out, r) {
   if (!r.found || !r.matches.length) { out.append(h("p", { class: "note", text: tr(replay ? "manual_note" : "no_match") })); return; }
-  for (const m of r.matches) {
+  for (const [index, m] of r.matches.entries()) {
     const rule = app.C.rules.find((x) => x.id === m.rule_id);
     if (!rule) continue;
     const host = h("section");
-    out.append(host);
+    if (index === 0) out.append(host);
+    else {
+      if (index === 1) out.append(h("h2", { class: "label", text: tr("other_rules") }));
+      out.append(h("details", { class: "alt-rule" }, h("summary", { text: say(rule.title) }), host));
+    }
     mountRule(host, { rule, content: app.C, lang: app.lang });
   }
 }
@@ -46,7 +60,7 @@ async function search(btn, box, out, view) {
     if (t !== nav.count) return;
     view.results = found;
     results(out, found);
-    out.firstElementChild?.scrollIntoView({ block: "start" });
+    out.closest("main").scrollTop = 0;
   } catch {
     if (t !== nav.count) return;
     out.append(h("p", { class: "err", role: "alert", text: tr("failed") }));
@@ -72,9 +86,9 @@ export function pickTrip(screen, view) {
   screen.append(h("h1", { text: tr("trip") }),
     h("div", { class: "trips" }, Object.values(app.C.trips).map((x) => h("button", { class: "btn ghost left", type: "button", "aria-pressed": String(x.id === pick),
       onclick: () => show({ name: "trip", pick: x.id }, true) },
-      h("span", { text: x.name }), h("small", { text: `${x.route}, ${day(x.date)}` })))),
+      h("span", { text: x.name }), h("small", { text: `${x.route.replace(" to ", " → ")}, ${day(x.date)}` })))),
     h("h2", { text: tr(t.mode === "rail" ? "coach" : "place") }),
-    h("div", { class: t.mode === "rail" ? "units" : "units places" }, t.units.map((u) => h("button", { class: "btn ghost", type: "button", text: u,
+    h("div", { class: t.mode === "rail" ? "units" : "units places" }, t.units.map((u) => h("button", { class: "btn ghost", type: "button", text: place(u),
       "aria-pressed": String(pick === app.tripId && u === app.unit), onclick: () => {
         if (pick === app.tripId && u === app.unit) return show({ name: "home" }, true);
         setTrip(pick, u);

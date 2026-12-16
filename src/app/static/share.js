@@ -1,12 +1,12 @@
 // The record a passenger can keep: plain text to the phone's share sheet, or to the clipboard.
-import { day, isRail, issue, people, stateWords, tr, trip } from "./core.js";
+import { day, isRail, issue, people, place as placeLabel, recordNote, stateWords, tr, trip } from "./core.js";
 import { times } from "./job.js";
 
 export function recordText(j) {
   const t = trip(j.trip_id);
-  const place = isRail(j.trip_id) ? `${tr("coach")} ${j.unit}` : j.unit;
+  const place = isRail(j.trip_id) ? `${tr("coach")} ${j.unit}` : placeLabel(j.unit);
   const names = [...new Set([issue(j), issue(j, "en")])];
-  return [`${place}, ${t.name}, ${day(t.date)}`, ...names, "", ...times(j), people(j.people), stateWords(j), "", tr("record_note")].join("\n");
+  return [`${place}, ${t.name}, ${day(t.date)}`, ...names, "", ...times(j), people(j.people), stateWords(j), "", recordNote(j)].join("\n");
 }
 
 // "shared", "copied", or "" when the passenger closed the share sheet or nothing worked.

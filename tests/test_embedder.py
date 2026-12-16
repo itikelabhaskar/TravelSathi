@@ -283,3 +283,17 @@ def test_real_model_suggests_no_cooling():
     matcher = Matcher(make_embedder(s), load_content())
     top = matcher.suggest("ஏசி ஓடுது ஆனா குளிர்ந்த காற்று வரல.", "rail").top
     assert top[0].id == "rail-no-cooling"
+
+
+def test_api_health_tracks_provider_recovery_and_rejects_other_models():
+    models = iter(["unexpected", "param2-embedding"])
+
+    def handler(request):
+        return httpx.Response(200, json={"model": next(models), "data": [{"index": 0, "embedding": unit_rows(1)[0]}]})
+
+    emb = api(handler)
+    with pytest.raises(EmbedderError, match="unexpected model"):
+        emb.embed(["a"], None, "test")
+    assert not emb.available and emb.calls == 0
+    assert emb.embed(["a"], None, "test").shape == (1, 2048)
+    assert emb.available and emb.calls == 1

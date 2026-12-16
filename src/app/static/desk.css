@@ -45,7 +45,7 @@ h1.big .tip .ic{font-size:22px}
 .trip .count{min-width:24px;height:24px;padding:0 7px;border-radius:12px;background:var(--ink);color:#fff;font-size:14px;line-height:24px;text-align:center}
 .trip .count.bad{background:var(--red)}
 .trip .count:empty{display:none}
-.route{margin:10px 0 0;overflow-x:auto}
+.route{margin:10px 0 0;overflow-x:auto;overflow-y:hidden;padding:4px 0}
 .route-svg{display:block;width:100%;min-width:720px;height:auto;max-height:230px;overflow:visible}
 .route-svg .t-name{font:700 21px var(--display);fill:var(--ink)}
 .route-svg .t-sub{font:400 15px var(--body);fill:var(--grey)}
@@ -111,7 +111,10 @@ h1.big .tip .ic{font-size:22px}
 .t[data-tip]:hover::after,.t[data-tip]:focus-visible::after,.t[data-tip].open::after{transform:none}
 .why-btn{color:var(--grey)}
 .why-btn[aria-expanded=true]{color:var(--acc-ink)}
-.why-btn[data-tip]::after{font-size:14px;letter-spacing:0;font-weight:400}
+.why-btn{display:inline-flex;align-items:center;vertical-align:middle;gap:5px;background:#edf5f1;color:var(--acc-ink);border:0;border-radius:10px;padding:5px 10px;margin-left:6px;min-height:38px;font:660 14px var(--body)}
+.why-btn[aria-expanded=true]{background:var(--ink);color:#fff}
+.why-summary{font-size:15px;line-height:1.5;color:var(--grey);max-width:61ch}
+.why-btn .ic{font-size:16px}
 
 /* The reused Why panel */
 .why{margin:0 0 18px;padding:18px 22px;border-radius:12px;background:var(--wash);display:flex;flex-direction:column;gap:18px}
@@ -130,7 +133,7 @@ h1.big .tip .ic{font-size:22px}
 
 /* Numbers and bars */
 .stats{display:grid;grid-template-columns:repeat(4,auto);gap:28px;justify-content:start;margin-top:6px}
-.stats.wide{grid-template-columns:repeat(auto-fit,minmax(150px,1fr));margin-top:30px;padding-top:22px;border-top:1px solid var(--ink)}
+.stats.wide{grid-template-columns:repeat(3,minmax(0,1fr));margin-top:30px;padding-top:22px;border-top:1px solid var(--ink)}
 .stat{display:flex;flex-direction:column;gap:4px}
 .stat .v{display:flex;align-items:baseline}
 .stat b{font-size:52px;letter-spacing:-2px;line-height:1}
@@ -259,4 +262,34 @@ h1{letter-spacing:-.045em;line-height:1.14}
  .why blockquote{font-size:16px}
  .stats.wide .stat b,.stat b{font-size:34px}
  .row,.rw-grid .main,.why,.rw-grid .acts,.rw-grid,.main{min-width:0}
+}
+
+/* A compact job appears in one half of the control room. Reserve the second row for actions. */
+@media(min-width:1181px){
+  .rw.compact .rw-grid{grid-template-columns:minmax(0,1fr) auto;gap:9px 16px;align-items:start}
+  .rw.compact .acts{grid-column:1/-1;justify-content:flex-start}
+}
+.tools form,.filters,.fl,main,.side,.me,.nvs,.search,.rw,.rw-grid>*{min-width:0}
+.filters .fl,select.f,.who-btn{max-width:100%}
+#who-dlg [data-close]{margin-top:14px}
+@media(max-width:520px){
+  .search{max-width:100%;flex-basis:100%;gap:6px}
+  .search .q{font-size:16px}
+  .search>.ic,.search>.tip{display:none}
+  .tools,.filters{margin-top:12px;gap:8px}
+  .fl,.f{width:100%}
+  .dtop{flex-wrap:wrap;gap:6px}
+  .dtop .right{gap:9px}
+  .rw-grid .who,.rw-grid .time{grid-column:1/-1;overflow-wrap:anywhere}
+  .rw-grid .time .st{justify-content:flex-start}
+  .rw-grid{gap:9px}
+  .why-btn{min-height:44px}
+  .ttl{font-size:20px}
+  .nvs .nv{font-size:14px;padding:0 5px}
+  .nvs .ic{display:none}
+  .stats,.stats.wide{gap:15px}
+  h1.big{font-size:34px;line-height:1.08}
+  .sub{font-size:16px}
+  .side{padding:12px 16px;gap:6px}
+  main{padding:14px}
 }

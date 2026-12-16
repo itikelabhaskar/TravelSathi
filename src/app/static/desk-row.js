@@ -38,11 +38,8 @@ export function makeRow(id, compact, onAction) {
 }
 
 function whyButton(r, job) {
-  const langs = job.languages.length;
-  const text = `Why grouped? Param 2 matched ${job.reports.length} ${job.reports.length === 1 ? "report" : "reports"}` +
-    ` in ${langs} ${langs === 1 ? "language" : "languages"} to one problem. Press to see each report and its closest cards.`;
-  const btn = h("button", { type: "button", class: "tip why-btn", "data-act": "why", "data-tip": text, "aria-label": "Why grouped?",
-    "aria-expanded": String(r.open), "aria-controls": `why-${r.id}` }, icon("info"));
+  const btn = h("button", { type: "button", class: "why-btn", "data-act": "why", "aria-label": "Why grouped?",
+    "aria-expanded": String(r.open), "aria-controls": `why-${job.id}` }, icon("info"), "Why?");
   btn.addEventListener("click", () => toggleWhy(r));
   return btn;
 }
@@ -77,7 +74,7 @@ function texts(job) {
   });
   const more = [];
   if (said.length > 3) more.push(`${said.length - 3} more written`);
-  if (taps) more.push(`${taps} tapped "Me too"`);
+  if (taps) more.push(`${taps} reported without typing`);
   return h("div", { class: "txt" },
     h("p", { class: "cap" }, "In their words",
       h("span", { class: "tip", tabindex: "0", role: "note", "data-tip": "Each report as the passenger wrote it. The grey line is the English name of the card Param 2 found closest: a gist, not a translation." }, icon("info"))),

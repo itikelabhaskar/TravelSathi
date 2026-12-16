@@ -61,8 +61,8 @@ export async function refresh() {
     h("p", {}, h("b", { class: "num", "data-stat": "repeat", text: String(an.repeat_problems) }), ` ${an.repeat_problems === 1 ? "repeat problem" : "repeat problems"}`,
       tip("Jobs where the same problem came back in the same coach after an earlier job on that trip.", "left")),
     h("p", {}, h("b", { class: "num", "data-stat": "answers", text: String(an.confirmation.answers) }),
-      ` passenger ${an.confirmation.answers === 1 ? "answer" : "answers"}, ${an.confirmation.fixed} said fixed`,
-      tip("After staff mark a job fixed, the passengers who reported it are asked whether it is fixed.", "left")));
+      ` current ${an.confirmation.answers === 1 ? "answer" : "answers"}, ${an.confirmation.fixed} said fixed`,
+      tip("Only the latest repair attempt counts. Reopening clears the previous answers.", "left")));
   first = false;
 }
 

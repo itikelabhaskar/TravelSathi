@@ -6,6 +6,7 @@ import { syncList } from "./desk-row.js";
 
 export const meta = { name: "Job queue", path: "/queue" };
 
+const replay = document.documentElement.hasAttribute("data-replay");
 const STATUS = [
   ["live", "Not closed"], ["open", "Open"], ["accepted", "Accepted"], ["fixed", "Fixed, waiting"], ["closed", "Closed"], ["any", "Any status"],
 ];
@@ -52,17 +53,17 @@ export function mount(root, refresh) {
   el.sub = h("p", { class: "sub rise" });
   el.sub.style.setProperty("--d", "2");
   el.q = h("input", { type: "search", id: "q", class: "q", name: "q", autocomplete: "off", maxlength: "500",
-    placeholder: "Search by meaning, like \"no cold air\"" });
+    placeholder: replay ? "Search report words" : "Search by meaning" });
   el.go = h("button", { type: "submit", class: "pill-btn ghost go" }, "Search");
   el.clear = h("button", { type: "button", class: "pill-btn quiet", hidden: true, onclick: clearSearch }, icon("close"), "Clear search");
   const form = h("form", { class: "search", role: "search" },
-    h("label", { for: "q", class: "sr", text: "Search jobs by meaning" }), icon("search"), el.q, el.go,
+    h("label", { for: "q", class: "sr", text: replay ? "Search report words" : "Search jobs by meaning" }), icon("search"), el.q, el.go,
     h("span", { class: "tip", tabindex: "0", role: "note",
-      "data-tip": "Param 2 compares the meaning of your words with every report, in any language. Typed words that match a report exactly also count." },
+      "data-tip": replay ? "Saved examples use Param 2. Other searches match exact words." : "Param 2 matches related reports across languages. Exact words also count." },
     icon("info")));
   form.addEventListener("submit", (e) => { e.preventDefault(); search(); });
   const trips = [["", "All trains and flights"], ...desk.tripList.map((t) => [t.id, `${t.name}, ${tripShort(t.id).split(", ")[1]}`])];
-  const desks = [["", "All desks"], ...Object.keys(desk.content.desks).map((k) => [k, deskName(k)])];
+  const desks = [["", "All desks"], ...Object.keys(desk.content.desks).map((k) => [k, (k.startsWith("air-") ? "Air · " : "Rail · ") + deskName(k)])];
   el.overdue = h("button", { type: "button", class: "f toggle", "aria-pressed": String(f.overdue), "data-filter": "overdue" }, icon("warn"), "Overdue only");
   el.overdue.addEventListener("click", () => {
     f.overdue = !f.overdue;
@@ -126,14 +127,19 @@ function paint() {
     shown.sort(worstFirst);
   }
   const open = shown.filter(active).length;
-  const text = `${open} open ${open === 1 ? "job" : "jobs"}`;
+  const text = found ? plural(shown.length, "matching job")
+    : f.status === "live" ? plural(open, "open job") : plural(shown.length, "job");
   if (el.h1.textContent !== text) el.h1.textContent = text;
   const late = shown.filter((j) => j.overdue).length;
-  el.sub.textContent = `Showing ${shown.length} of ${plural(jobs.length, "job")}. ${late} overdue. ` +
-    (found ? "Closest meaning first." : "Worst first: overdue, urgent, most passengers, longest wait.");
-  el.note.textContent = found
-    ? `${plural(found.order.length, "job")} found for "${found.q}"${shown.length < found.order.length ? `, ${shown.length} pass the filters` : ""}.`
-    : "";
+  el.sub.textContent = replay ? "Replay uses saved queries or exact words."
+    : found ? "" : `${late} overdue · Highest priority first`;
+  if (found) {
+    const excluded = found.order.length - shown.length;
+    el.note.textContent = `${plural(found.order.length, "job")} found for "${found.q}"` +
+      (excluded ? ` · ${excluded} hidden by filters` : "");
+  } else {
+    el.note.textContent = "";
+  }
   syncList(el.list, rows, shown, false, again, { now: Date.now(), fresh: news.fresh, newest: news.newest });
   for (const [id, r] of rows) {
     const m = found && found.hit.get(id);
@@ -143,4 +149,5 @@ function paint() {
       h("span", { class: "grey", text: m.score == null ? " (same words)" : ` similarity ${m.score.toFixed(2)}` }));
   }
   el.empty.hidden = shown.length > 0;
+  if (!shown.length) el.empty.textContent = found ? "No matching reports. Try different words or clear the search." : "No jobs match these filters.";
 }

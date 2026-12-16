@@ -1,3 +1,7 @@
+import { showModelStatus } from "./model-status.js";
+
+showModelStatus(document.querySelector(".byline"), "Simulated journeys");
+
 const language = document.getElementById("language");
 const journeys = document.querySelectorAll(".primary, .open, .trip");
 

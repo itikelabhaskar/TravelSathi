@@ -134,3 +134,15 @@ def test_embedder_error_propagates(fake, matcher):
     fake.fail = True
     with pytest.raises(EmbedderError):
         matcher.suggest("alpha", "rail")
+
+
+def test_rule_examples_break_ties_but_cannot_bypass_abstention(tiny_content, fake):
+    query = "rule-one rule-two"
+    tiny_content.rules["R-2"]["examples"] = [query, "decoy-rule"]
+    strict = Matcher(fake, tiny_content)
+    assert strict.search_rules(query, "rail") == []
+    assert strict.search_rules("decoy-rule", "rail") == []
+    tiny_content.cutoff = 0.7
+    matches = Matcher(fake, tiny_content).search_rules(query, "rail")
+    assert [m.id for m in matches] == ["R-2", "R-1"]
+    assert matches[0].score == pytest.approx((1 + 2**-0.5) / 2)

@@ -1,0 +1,124 @@
+{
+  "checked_at": "2026-12-16T22:28:44+00:00",
+  "model": "param2-embedding",
+  "backend": "api",
+  "calls_before": 13,
+  "calls_after": 22,
+  "cases": [
+    {
+      "route": "suggest",
+      "language": "ta",
+      "mode": "rail",
+      "text": "பி மூன்று பெட்டியில் ஏசி காற்று வருது ஆனா கொஞ்சமும் குளிர்ச்சி இல்லை",
+      "expected": "rail-no-cooling",
+      "returned": [
+        "rail-no-cooling",
+        "rail-too-cold"
+      ],
+      "elapsed_ms": 110,
+      "sure": true,
+      "ask_urgent": false
+    },
+    {
+      "route": "suggest",
+      "language": "hi",
+      "mode": "rail",
+      "text": "बर्थ के ऊपर वाली एसी की जाली से बस गरम हवा आ रही है",
+      "expected": "rail-no-cooling",
+      "returned": [
+        "rail-no-cooling",
+        "rail-too-cold"
+      ],
+      "elapsed_ms": 93,
+      "sure": true,
+      "ask_urgent": false
+    },
+    {
+      "route": "suggest",
+      "language": "te",
+      "mode": "rail",
+      "text": "మా బోగీలో ఏసీ నడుస్తోంది కానీ అసలు చల్లబడటం లేదు",
+      "expected": "rail-no-cooling",
+      "returned": [
+        "rail-no-cooling",
+        "rail-too-cold"
+      ],
+      "elapsed_ms": 94,
+      "sure": true,
+      "ask_urgent": false
+    },
+    {
+      "route": "suggest",
+      "language": "hi-Latn",
+      "mode": "rail",
+      "text": "B3 ke dono washbasin ke nal bilkul sookhe pade hain",
+      "expected": "rail-no-water",
+      "returned": [
+        "rail-no-water",
+        "rail-dirty-toilet"
+      ],
+      "elapsed_ms": 188,
+      "sure": true,
+      "ask_urgent": false
+    },
+    {
+      "route": "suggest",
+      "language": "en",
+      "mode": "air",
+      "text": "All the other bags have come off the carousel except my checked suitcase.",
+      "expected": "air-bag-missing",
+      "returned": [
+        "air-bag-missing",
+        "air-belt"
+      ],
+      "elapsed_ms": 109,
+      "sure": true,
+      "ask_urgent": false
+    },
+    {
+      "route": "suggest",
+      "language": "hi",
+      "mode": "air",
+      "text": "मेरी माँ के लिए गेट तक जाने को व्हीलचेयर नहीं आई है।",
+      "expected": "air-wheelchair",
+      "returned": [
+        "air-wheelchair",
+        "air-medical"
+      ],
+      "elapsed_ms": 94,
+      "sure": true,
+      "ask_urgent": false
+    },
+    {
+      "route": "rules/search",
+      "language": "hi",
+      "mode": "rail",
+      "text": "सफर के आधे रास्ते तक एसी नहीं चला। किराए का अंतर कैसे वापस पाऊँ?",
+      "expected": "R-AC",
+      "returned": [
+        "R-AC"
+      ],
+      "elapsed_ms": 109
+    },
+    {
+      "route": "rules/search",
+      "language": "en",
+      "mode": "air",
+      "text": "My surname on the ticket has one extra letter. Can I correct the spelling?",
+      "expected": "A-NAME",
+      "returned": [
+        "A-NAME"
+      ],
+      "elapsed_ms": 125
+    },
+    {
+      "route": "rules/search",
+      "language": "en",
+      "mode": "rail",
+      "text": "Where do I return the room key after checking out of my hotel?",
+      "expected": null,
+      "returned": [],
+      "elapsed_ms": 94
+    }
+  ]
+}

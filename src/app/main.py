@@ -289,8 +289,9 @@ class Service:
         return {**result, "steps_text": steps_text}
 
     def health(self) -> dict:
-        return {"status": "ok" if self._matcher is not None else "degraded", "backend": self.settings.backend,
-                "model": "param2-embedding", "revision": REVISION,
+        ready = self._matcher is not None and getattr(self.embedder, "available", True)
+        return {"status": "ok" if ready else "degraded", "backend": self.settings.backend,
+                "model": "param2-embedding", "revision": REVISION if self.settings.backend == "local" else None,
                 "calls": getattr(self.embedder, "calls", 0), "texts": getattr(self.embedder, "texts", 0)}
 
 

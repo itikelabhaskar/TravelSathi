@@ -123,6 +123,7 @@ def test_welcome_links_reach_all_modes(ctx):
     w = ctx.open("")
     w.wait_for_selector("#service:visible")
     assert "saved Param 2 matches" in w.inner_text("#service")
+    assert "Saved Param 2 results" in w.inner_text(".byline")
     assert w.locator("main a[href='passenger.html']").count() == 1
     assert w.locator("main a[href='desk.html']").count() == 1
     assert w.locator("main a[href='crew.html']").count() == 1
@@ -472,3 +473,118 @@ def test_demo_crew_cannot_change_an_independent_shift(ctx):
     assert staff.locator("html").get_attribute("lang") == "ta"
     assert staff.locator("#seg-all").get_attribute("aria-pressed") == "true"
     assert not any(w.errors or w.bad for w in ctx.watches)
+
+
+def test_mobile_demo_frame_keeps_actions_visible(ctx):
+    demo = ctx.open("demo.html")
+    for width in [320, 375, 390]:
+        demo.set_viewport_size({"width": width, "height": 667})
+        demo.evaluate("document.fonts.ready")
+        demo.locator(".roles [lang='ta']").click()
+        phone = demo.frame_locator(".stage iframe").first
+        phone.locator("#text").wait_for()
+        assert "Param 2" in demo.inner_text(".mode") and demo.locator(".mode").is_visible()
+        assert demo.evaluate("document.documentElement.scrollWidth <= innerWidth")
+        assert demo.locator("h1").evaluate("e => e.scrollWidth <= e.clientWidth + 1")
+        assert phone.locator("#actions .btn").evaluate("""el => el.getBoundingClientRect().bottom <=
+            el.ownerDocument.querySelector("#tabs").getBoundingClientRect().top + 1""")
+        demo.get_by_role("button", name="Desk", exact=True).click()
+        desk = demo.frame_locator("iframe.board")
+        desk.locator("#q").wait_for()
+        assert desk.locator("html").evaluate("el => el.scrollWidth <= el.clientWidth + 1"), width
+
+
+def test_report_history_and_fare_editing(ctx):
+    p = ctx.open("passenger.html")
+    p.locator(".pic[data-card='rail-no-cooling']").click()
+    p.locator("#actions .btn.left").click()
+    p.wait_for_selector(".history")
+    assert not p.locator(".times").is_visible()
+    p.locator(".history summary").click()
+    assert p.locator(".times").is_visible()
+    p.locator(".rule .opts button", has_text="3A").click()
+    p.locator(".fares summary").click()
+    p.fill("#f-R-AC-ac_fare", "1850")
+    p.fill("#f-R-AC-base_fare", "520")
+    p.locator(".fares button").click()
+    p.wait_for_selector(".amount")
+    assert "1330" in p.inner_text(".amount")
+    assert not p.locator(".fares form").is_visible()
+    p.locator(".fares summary").click()
+    assert p.input_value("#f-R-AC-ac_fare") == "1850"
+    assert "1850" not in p.locator(".answers").text_content()
+    assert not p.watch.errors
+
+
+def test_flight_report_and_share_have_no_rail_certificate(ctx, site):
+    p = ctx.open("passenger.html?trip=DA214-2026-12-17&lang=hi")
+    p.evaluate("Object.defineProperty(navigator, 'share', {value: async o => window.record=o.text})")
+    p.locator(".pic[data-card='air-delay']").click()
+    p.locator("#actions .btn.left").click()
+    p.wait_for_selector(".record")
+    assert "Departure gate" not in p.inner_text("#tripbar")
+    assert "टीटीई" not in p.inner_text("#screen")
+    assert p.locator(".refunds .rule:visible").count() == 1
+    p.locator(".record button").click()
+    assert text_of(site, "report_log", "hi") in p.evaluate("window.record")
+    p.locator(".alt-rule summary").first.click()
+    assert p.locator(".refunds .rule:visible").count() == 2
+
+
+def test_uncertain_replay_preserves_input_on_edit(ctx):
+    p = ctx.open("passenger.html")
+    message = "Which bus goes to the city market?"
+    p.fill("#text", message)
+    p.click("#actions .btn")
+    p.click(".edit")
+    assert p.input_value("#text") == message
+    assert call(p, "/api/jobs")["body"]["jobs"] == []
+
+
+def test_desk_search_empty_and_filter_navigation(ctx):
+    p = ctx.open("desk.html?screen=queue&officer=S-TTE-1")
+    p.select_option("#f-desk", "rail-water")
+    p.fill("#q", "no cold air")
+    p.press("#q", "Enter")
+    p.wait_for_selector(".tools button:not([hidden]).quiet")
+    assert p.inner_text("h1") == "0 matching jobs"
+    assert "Replay" in p.inner_text("#screen .sub")
+    p.click(".nv[data-screen=control]")
+    assert "desk=rail-water" not in p.url
+    assert not p.watch.errors
+
+
+def test_desktop_helpline_and_small_tamil_ticket(ctx):
+    p = ctx.open("passenger.html?lang=te")
+    p.wait_for_selector("#text")
+    for width in (900, 1280):
+        p.set_viewport_size({"width": width, "height": 800})
+        p.evaluate("document.fonts.ready")
+        assert p.locator("#urgent .small").evaluate("el => el.clientHeight <= parseFloat(getComputedStyle(el).lineHeight) + 1")
+        assert p.evaluate("document.querySelector('#lang').getBoundingClientRect().right <= document.querySelector('#urgent').getBoundingClientRect().left")
+    p.set_viewport_size({"width": 320, "height": 640})
+    p.locator('[data-lang="ta"]').click()
+    p.wait_for_selector("#text")
+    assert p.locator("#screen h1").count() == 1
+    change = p.locator(".change-trip").bounding_box()
+    assert change["y"] + change["height"] <= p.locator(".route").bounding_box()["y"]
+    assert p.evaluate("document.documentElement.scrollWidth <= innerWidth")
+
+
+def test_unrelated_live_question_does_not_offer_a_zero_score_emergency(ctx):
+    p = ctx.open("passenger.html")
+    p.wait_for_selector("#text")
+    p.evaluate("""() => {
+      const original = window.fetch;
+      window.fetch = (url, opts) => url === '/api/suggest'
+        ? Promise.resolve(new Response(JSON.stringify({
+          text: "cricket score", sure: false, ask_urgent: false,
+          suggestions: [{card_id: "rail-medical", score: 0}, {card_id: "rail-late", score: 0}]
+        }))) : original(url, opts);
+    }""")
+    p.fill("#text", "cricket score")
+    p.click("#actions .btn")
+    p.wait_for_selector(".note")
+    assert not p.locator("#actions .pick").count()
+    assert "Edit my report" in p.inner_text("#actions")
+    assert call(p, "/api/jobs")["body"]["jobs"] == []

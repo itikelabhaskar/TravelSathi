@@ -173,8 +173,8 @@ function patchRow(r, job) {
   if (job.urgent && job.status !== "fixed") marks.push(h("span", { class: "mark ur", "data-tip": T("tip_urgent"), tabindex: "0" }, icon("alert"), T("urgent")));
   if (job.escalated) marks.push(h("span", { class: "mark", text: T("escalated") }));
   const owner = S.staff.find(p => p.id === job.assigned_to);
-  r.owner.hidden = !owner;
-  setText(r.owner, owner ? T("assigned", { name: owner.name }) : "");
+  r.owner.hidden = !owner && !S.allDesks;
+  setText(r.owner, [S.allDesks && deskName(job.desk), owner && T("assigned", { name: owner.name })].filter(Boolean).join(" · "));
   r.mark.replaceChildren(...marks);
   r.mark.hidden = !marks.length;
   r.disc.replaceChildren(jobIcon(job));
@@ -207,17 +207,15 @@ function patchRow(r, job) {
 // The passengers' own words, then the English gist (the card's English name) when they did not write English.
 function paintSaid(r, job) {
   const reps = job.reports;
-  const shown = reps.slice(-3);
+  const typed = reps.filter(rep => rep.text);
+  const shown = typed.slice(-3);
   const kids = [];
   for (const rep of shown) {
-    if (rep.text) {
-      kids.push(h("div", { class: "q" }, h("blockquote", { lang: rep.lang, text: `“${rep.text}”` }),
+    kids.push(h("div", { class: "q" }, h("blockquote", { lang: rep.lang, text: `“${rep.text}”` }),
         rep.lang !== "en" && whatEn(job) ? h("p", { class: "gist" }, h("b", { text: T("in_english") + ": " }), whatEn(job)) : null));
-    } else {
-      kids.push(h("div", { class: "q pic" }, h("blockquote", { text: T("picture_only") })));
-    }
   }
-  if (reps.length > shown.length) kids.push(h("p", { class: "gist", text: T("more_quotes", { n: reps.length - shown.length }) }));
+  if (!typed.length) kids.push(h("p", { class: "gist", text: T("picture_only") }));
+  if (typed.length > shown.length) kids.push(h("p", { class: "gist", text: T("more_quotes", { n: typed.length - shown.length }) }));
   r.said.replaceChildren(...kids);
   r.said.hidden = !kids.length;
 }
@@ -362,6 +360,9 @@ async function start() {
   S.me = S.staff.find((p) => p.id === wanted && p.trip_id) || null;
   S.tripId = S.me?.trip_id;
   render();
+  if (replay) window.addEventListener("storage", e => {
+    if (e.key === (story ? "travelsathi-story-state" : "travelsathi-pages-state")) poll();
+  });
   document.addEventListener("visibilitychange", () => { if (!document.hidden) poll(); });
   await poll();
 }

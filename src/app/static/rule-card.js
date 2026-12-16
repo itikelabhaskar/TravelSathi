@@ -31,9 +31,9 @@ export function mountRule(host, { rule, content, lang, prefill = {} }) {
     } catch {
       running = false;
       if (busyBtn) { busyBtn.removeAttribute("aria-busy"); busyBtn.disabled = false; }
-      host.querySelector(".err")?.remove();
+      host.querySelectorAll(".err,.retry-rule").forEach(el => el.remove());
       host.append(h("p", { class: "err", role: "alert", text: tr("failed") }),
-        h("button", { class: "btn ghost", type: "button", text: tr("retry"), onclick: (e) => run(e.currentTarget) }));
+        h("button", { class: "btn ghost retry-rule", type: "button", text: tr("retry"), onclick: (e) => run(e.currentTarget) }));
       return;
     }
     running = false;
@@ -86,9 +86,10 @@ export function mountRule(host, { rule, content, lang, prefill = {} }) {
     const kids = [h("h2", { text: text(rule.title, lang) })];
     const source = h("a", { class: "src", href: rule.source, target: "_blank", rel: "noopener noreferrer",
       text: `${tr("official_rule")}: ${rule.clause}` });
-    const shown = answered.filter((n) => content.facts[n]);
-    const log = shown.length ? h("ul", { class: "answers" }, shown.map((n) =>
-      h("li", {}, text(content.facts[n].q, lang) + " ", h("b", { text: valueText(content.facts[n], facts[n]) })))) : null;
+    const shown = answered.filter((n) => content.facts[n] && !content.facts[n].optional);
+    const log = shown.length ? h("details", { class: "answers" },
+      h("summary", { text: tr("answer_log") + " (" + shown.length + ")" }), h("ul", {}, shown.map((n) =>
+      h("li", {}, text(content.facts[n].q, lang) + " ", h("b", { text: valueText(content.facts[n], facts[n]) }))))) : null;
 
     let focus = null;
     let next = null;
@@ -96,7 +97,7 @@ export function mountRule(host, { rule, content, lang, prefill = {} }) {
       const name = res.missing[0];
       const spec = content.facts[name];
       focus = h("p", { class: "q", tabindex: "-1", text: text(spec.q, lang) });
-      kids.push(source, focus, control(name, spec), log);
+      kids.push(focus, control(name, spec), log, source);
     } else {
       kids.push(h("p", { class: "state", text: tr("state_" + res.state) }));
       if (res.steps.length) {
@@ -107,18 +108,24 @@ export function mountRule(host, { rule, content, lang, prefill = {} }) {
       }
       if (res.amount != null) kids.push(h("p", { class: "amount", text: `${tr("possible_amount")}: ₹${res.amount}` }));
       if (res.limit != null) kids.push(h("p", { class: "amount", text: `${tr("limit")}: ${res.limit}` }));
-      kids.push(source, log);
+
       const optional = rule.facts.filter((n) => content.facts[n]?.optional);
       if (res.state === "supported" && optional.length) {
-        kids.push(numberForm(optional, optional.map((n) => content.facts[n]), true));
+        kids.push(h("details", { class: "fares" },
+          h("summary", { text: tr(res.amount == null ? "fares" : "edit_fares") }),
+          numberForm(optional, optional.map((n) => content.facts[n]), true)));
       }
+      kids.push(log, source);
       if (answered.length) {
         kids.push(h("button", { class: "btn quiet", type: "button", text: tr("change_answers"), onclick: () => {
           facts = { ...prefill }; answered = []; run(); } }));
       }
     }
     host.replaceChildren(...kids.filter((k) => k != null));   // a null child would print the word "null"
-    if (focus && host.dataset.started) focus.focus({ preventScroll: true });
+    if (focus && host.dataset.started) {
+      focus.focus({ preventScroll: true });
+      focus.scrollIntoView({ block: "nearest" });
+    }
     if (next && host.dataset.started) next.scrollIntoView({ block: "center" });
     host.dataset.started = "1";
   }

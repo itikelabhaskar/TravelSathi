@@ -76,6 +76,7 @@ for (const a of document.querySelectorAll(".nv")) {
     let next = railBase() + (SCREENS[name].meta.path || "");
     if (location.pathname.endsWith(".html")) {
       const q = new URLSearchParams(location.search);
+      for (const filter of ["train", "desk", "status", "overdue"]) q.delete(filter);
       if (name === "control") q.delete("screen"); else q.set("screen", name);
       next = location.pathname + (q.toString() ? "?" + q.toString() : "");
     }
@@ -114,6 +115,7 @@ function pickOfficer() {
     });
     return h("li", {}, b);
   }));
+  whoDlg.querySelector("[data-close]").hidden = !desk.officer;
   whoDlg.showModal();
   const first = list.querySelector("button[aria-pressed=true]") || list.querySelector("button");
   if (first) first.focus();

@@ -367,3 +367,15 @@ def test_guided_story_has_separate_jobs_and_reset(client):
     assert client.post("/api/demo/reset", headers=demo).status_code == 200
     assert not client.get("/api/jobs", headers=demo).json()["jobs"]
     assert client.get("/api/jobs").json()["jobs"][0]["people"] == 1
+
+
+def test_api_health_distinguishes_a_warm_index_from_a_working_api(emb):
+    from dataclasses import replace
+
+    settings = replace(load_settings(), backend="api", api_key="")
+    with TestClient(create_app(settings, emb, Store(":memory:", load_content()))) as c:
+        assert c.get("/api/health").json()["revision"] is None
+        emb.available = False
+        assert c.get("/api/health").json()["status"] == "degraded"
+        emb.available = True
+        assert c.get("/api/health").json()["status"] == "ok"

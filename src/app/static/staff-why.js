@@ -28,5 +28,6 @@ export function paintWhy(r) {
     kids.push(h("div", { class: "other" }, h("p", {}, T("nearest") + " ", h("b", { text: cardLabel(o.card_id) })), said(o),
       h("p", { class: "sim-line", text: T("separate", { n: o.similarity.toFixed(2) }) })));
   }
-  r.panel.replaceChildren(...kids);
+  r.panel.replaceChildren(h("p", { class: "why-summary",
+    text: "Same trip, location and issue within 90 minutes. Repeat reports count once per passenger. Scores show relative matches for typed reports." }), ...kids);
 }

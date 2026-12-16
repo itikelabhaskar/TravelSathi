@@ -1,6 +1,6 @@
 // Home: requests for confirmation, reports nearby, free text, shortcuts and past reports.
 import { api, h } from "./api.js";
-import { $, app, cardOf, intent, isRail, issue, people, replay, say, setBusy, stateWords, tr } from "./core.js";
+import { $, app, cardOf, intent, isRail, issue, people, place, replay, say, setBusy, stateWords, tr } from "./core.js";
 import { cardIcon, disc, icon, PICTURES } from "./icons.js";
 import { steps, statusIcon } from "./steps.js";
 import { keepPlace, nav, show } from "./nav.js";
@@ -41,7 +41,7 @@ export function home(screen) {
     const open = mine.filter(updates.needsAnswer);
     list(asks, open, true);
     list(rest, mine.filter((j) => !open.includes(j) && !rows.has(j.job_id)), false);
-    if (!late) pics.querySelector("h1").textContent = tr(rows.size ? "something_new" : "tell_us");
+    if (!late) pics.querySelector("h2").textContent = tr(rows.size ? "something_new" : "tell_us");
   };
   const first = () => {
     if (shown || t !== nav.count) return;
@@ -133,7 +133,7 @@ function list(box, jobs, asking) {
   box.replaceChildren(h("h2", { class: "label", text: tr("your_reports") }), ...jobs.map((j) => {
     const strip = steps(true);
     strip.set(j);
-    const where = `${isRail(j.trip_id) ? tr("coach") + " " : ""}${j.unit}, ${issue(j)}`;
+    const where = `${isRail(j.trip_id) ? tr("coach") + " " : ""}${place(j.unit)}, ${issue(j)}`;
     return h("article", { class: asking ? "report asking" : "report" },
       h("button", { class: "mine", type: "button", onclick: () => openJob(j.job_id) },
         disc(cardIcon(j.card_id, j.urgent)),
@@ -164,7 +164,7 @@ function pictures() {
     h("b", { text: tr(`pic_${p.key}`) }));
   const other = h("button", { class: "btn ghost else", type: "button", "data-tip": tr("tip_more"), onclick: () => show({ name: "cards" }) },
     icon("more", "ic dots"), h("span", { text: tr("something_else") }), icon("chev", "ic chev"));
-  return h("section", { class: "pictures" }, h("h1", { text: tr("tell_us") }), h("div", { class: "pics" }, shown.map(pic)), other);
+  return h("section", { class: "pictures" }, h("h2", { text: tr("tell_us") }), h("div", { class: "pics" }, shown.map(pic)), other);
 }
 
 // Every card of this trip's mode as a picture row, for "Something else".
@@ -207,7 +207,8 @@ async function suggest(btn, box) {
     const s = await api("/api/suggest", { trip_id: app.tripId, unit: app.unit, text }, nav.signal);
     if (t !== nav.count) return;
     const manual = replay && !s.suggestions.length;
-    show({ name: s.ask_urgent ? "urgentq" : "choose", s, all: manual, manual });
+    const weak = !manual && !s.ask_urgent && !s.sure && !s.suggestions.some(x => x.score > 0);
+    show({ name: s.ask_urgent ? "urgentq" : "choose", s, all: manual, manual, weak });
   } catch (e) {
     if (t !== nav.count) return;
     // No answer (offline, slow, down): the passenger picks from the full list; the report still goes out later.

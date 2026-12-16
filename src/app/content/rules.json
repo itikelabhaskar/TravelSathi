@@ -6,6 +6,11 @@
    "title":{"en":"AC failed: refund of fare difference","hi":"एसी खराब: किराए के अंतर की वापसी","ta":"ஏசி பழுது: கட்டண வித்தியாசம் திரும்பப் பெறலாம்","te":"ఏసీ పాడైంది: ఛార్జీ తేడా వాపసు"},
    "source":"https://contents.irctc.co.in/en/RefundCancellationRules.pdf#page=5","clause":"IRCTC refund rules, clause 9"},
   {"id":"R-LATE","mode":"rail","checkable":true,"facts":["delay_minutes","travelled","train_departed"],
+   "examples":[
+    "రైలు గంటల తరబడి ఆలస్యంగా నడుస్తోంది. ప్రయాణం మానుకుంటే టికెట్ డబ్బులు తిరిగి ఇస్తారా?",
+    "ரயில் பல மணி நேரம் தாமதமாக இருந்ததால் பயணம் செய்யவில்லை. டிக்கெட் கட்டணம் திரும்பக் கிடைக்குமா?",
+    "मेरी ट्रेन कई घंटे लेट है और मैं इसमें नहीं बैठूँगा। पैसे वापस चाहिए।"
+   ],
    "search":"Full refund when the train is more than three hours late at the boarding station and the passenger does not travel.",
    "title":{"en":"Train over 3 hours late: full refund if you do not travel","hi":"ट्रेन 3 घंटे से ज़्यादा लेट: यात्रा न करने पर पूरा रिफ़ंड","ta":"ரயில் 3 மணி நேரத்திற்கு மேல் தாமதம்: பயணிக்காவிட்டால் முழுப் பணம்","te":"రైలు 3 గంటలకు పైగా ఆలస్యం: ప్రయాణించకపోతే పూర్తి వాపసు"},
    "source":"https://contents.irctc.co.in/en/RefundCancellationRules.pdf#page=4","clause":"IRCTC refund rules, clause 6"},
@@ -14,6 +19,11 @@
    "title":{"en":"Train cancelled by the railway: full refund","hi":"रेलवे ने ट्रेन रद्द की: पूरा रिफ़ंड","ta":"ரயில்வே ரயிலை ரத்து செய்தது: முழுப் பணம் திரும்ப","te":"రైల్వే రైలును రద్దు చేసింది: పూర్తి వాపసు"},
    "source":"https://contents.irctc.co.in/en/RefundCancellationRules.pdf#page=4","clause":"IRCTC refund rules, clause 5(a)"},
   {"id":"R-CONNECT","mode":"rail","checkable":false,"facts":[],
+   "examples":[
+    "రైలు ఆలస్యంతో కనెక్షన్ రైలు మిస్ అయింది. రెండో టికెట్ డబ్బులు వస్తాయా?",
+    "ரயில் தாமதத்தால் அடுத்த ரயிலை விட்டுவிட்டேன். இரண்டாவது டிக்கெட்டுக்கு பணம் கிடைக்குமா?",
+    "देरी की वजह से कनेक्शन छूट गया। दूसरी ट्रेन के टिकट का रिफंड मिलेगा?"
+   ],
    "search":"Refund for a missed connecting train when the first train was late.",
    "title":{"en":"Missed connecting train","hi":"अगली कनेक्टिंग ट्रेन छूट गई","ta":"இணைப்பு ரயிலைத் தவறவிட்டீர்கள்","te":"కనెక్టింగ్ రైలు తప్పిపోయింది"},
    "source":"https://contents.irctc.co.in/en/RefundCancellationRules.pdf#page=10","clause":"IRCTC refund rules, TDR reason 17"},

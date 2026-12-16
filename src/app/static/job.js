@@ -1,7 +1,7 @@
 // One job as its reporter sees it: picture and name, the four-step strip, times, the question, refund help and the record to share.
 // It is built once and patched in place, so an update never moves focus or restarts a refund question.
 import { h } from "./api.js";
-import { app, clock, isRail, issue, people, say, stateWords, tr } from "./core.js";
+import { app, clock, isRail, issue, people, place, recordNote, say, stateWords, tr } from "./core.js";
 import { cardIcon, disc, icon } from "./icons.js";
 import { steps } from "./steps.js";
 import { home, keepPlace, nav } from "./nav.js";
@@ -20,13 +20,13 @@ const setText = (el, s) => { if (el.textContent !== s) el.textContent = s; };
 export const times = (j) => [["first_reported", j.first_at], ["accepted_at", j.accepted_at], ["fixed_at", j.fixed_at]]
   .filter(([, at]) => at).map(([key, at]) => tr(key, { time: clock(at) }));
 
-// The job's picture, its name in the passenger's language, and where: the English name below helps when showing staff.
+// The passenger sees a single label. The share sheet retains the English copy.
 function head(about, heading) {
-  const names = [...new Set([issue(about), issue(about, "en")])];
-  const where = `${isRail(about.trip_id) ? tr("coach") + " " : ""}${about.unit}`;
+  const name = issue(about);
+  const where = `${isRail(about.trip_id) ? tr("coach") + " " : ""}${place(about.unit)}`;
   return h("div", { class: "head" }, disc(cardIcon(about.card_id, about.urgent), "disc big"),
-    h("div", {}, h(heading, { class: "issue", text: names[0] }),
-      h("p", { class: "where" }, h("b", { text: where }), names[1] ? h("span", { lang: "en", text: `, ${names[1]}` }) : null)));
+    h("div", {}, h(heading, { class: "issue", text: name }),
+      h("p", { class: "where", text: where })));
 }
 
 // view: {id, item, people, fresh}. item is the report just sent, used until the first update arrives.
@@ -49,10 +49,12 @@ export function jobPanel(host, view) {
   } }, icon("share"), h("span", { text: tr("share_record") }));
   const refunds = h("div", { class: "refunds" });
   host.className = "jobview";
+  const history = h("details", { class: "history" }, h("summary", { text: tr("history") }), when);
   host.replaceChildren(...[note, head(about, note ? "h2" : "h1"),
+    h("section", { class: "progress" }, strip.el, h("div", { class: "now" }, words, count)), ask,
     about.card_id === "rail-no-cooling" && h("aside", { class: "evidence" }, icon("doc"), h("span", { text: tr("now_evidence") })),
-    h("section", { class: "progress" }, strip.el, h("div", { class: "now" }, words, count), when), ask, refunds,
-    h("section", { class: "record" }, share, done, h("p", { class: "soft", text: tr("record_note") })),
+    refunds,
+    h("section", { class: "record" }, history, share, done, h("p", { class: "soft", text: recordNote(about) })),
     h("button", { class: "btn quiet", type: "button", text: tr("back"), onclick: home })].filter(Boolean));
   if (note) setText(noteText, saved(view.people));
   mountRefunds(refunds, view.id, about.urgent);
@@ -99,8 +101,8 @@ function mountRefunds(box, id, urgent) {
   const ids = rulesOf(id);
   if (!ids.length && !urgent) { box.append(h("p", { class: "soft", text: tr("no_rule") })); return; }
   const rules = ids.map((ruleId) => app.C.rules.find((r) => r.id === ruleId)).filter(Boolean);
-  if (rules.length) box.append(h("h2", { class: "refund-head" }, icon("rupee"), h("span", { text: tr("refund_help") })));
-  for (const rule of rules) {
+  if (rules.length > 1) box.append(h("h2", { class: "refund-head" }, icon("rupee"), h("span", { text: tr("refund_help") })));
+  for (const [index, rule] of rules.entries()) {
     const host = h("section", { "aria-label": say(rule.title) });
     if (rule.id === "R-AC") {
       const other = h("button", { class: "btn quiet recheck", type: "button", text: tr("edit_facts"), onclick: () => {
@@ -111,7 +113,8 @@ function mountRefunds(box, id, urgent) {
       }});
       box.append(other);
     }
-    box.append(host);
+    if (index === 0) box.append(host);
+    else box.append(h("details", { class: "alt-rule" }, h("summary", { text: say(rule.title) }), host));
     // Offer the onboard shortcut, with an explicit way to recheck both assumptions.
     mountRule(host, { rule, content: app.C, lang: app.lang, prefill: rule.id === "R-AC" ? { ac_failed_on_my_trip: true, still_on_train: true } : {} });
   }

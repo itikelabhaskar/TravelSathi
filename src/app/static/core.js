@@ -24,6 +24,10 @@ export function tr(key, vars) {
 }
 export const trip = (id = app.tripId) => app.C.trips[id];
 export const isRail = (id) => trip(id).mode === "rail";
+// Keep the server's canonical unit in API calls and translate only its label.
+const places = { "Departure gate": "gate", "On board": "board", "Arrival belt": "belt" };
+export const place = unit => places[unit] ? tr(places[unit]) : unit;
+export const recordNote = job => tr(job.card_id === "rail-no-cooling" ? "record_note" : "report_log");
 export const cardOf = (id) => app.C.cards.find((c) => c.id === id);
 export const setBusy = (btn, on) => (on ? btn.setAttribute("aria-busy", "true") : btn.removeAttribute("aria-busy"));
 

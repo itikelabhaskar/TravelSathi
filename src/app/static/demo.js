@@ -1,6 +1,7 @@
 // Guide the visitor through the same passenger, crew and desk screens they can use themselves.
 import { createPlayer, STORY } from "./demo-story.js";
 import { api } from "./api.js";
+import { showModelStatus } from "./model-status.js";
 
 const $ = (id) => document.getElementById(id);
 const frames = [...document.querySelectorAll(".stage iframe")];
@@ -10,9 +11,7 @@ const tabs = [...document.querySelectorAll(".roles button")];
 const scenes = [ta, te, hi, board, crew, crew, crew, crew, hi];
 const meter = document.querySelector("progress");
 const intro = $("line").textContent;
-if (document.documentElement.hasAttribute("data-replay")) {
-  document.querySelector(".mode").textContent = "Guided demo · Saved Param 2 results";
-}
+showModelStatus(document.querySelector(".mode"), "Guided demo");
 
 function follow(frame) {
   frames.forEach((f, i) => {

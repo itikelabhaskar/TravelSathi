@@ -83,10 +83,12 @@ export async function refresh() {
 }
 
 function headline(need, list, ctl) {
-  const text = need ? `${plural(need, "job")} need${need === 1 ? "s" : ""} you now` : "Nothing needs you now";
+  const text = need
+    ? `${plural(need, "job")} need${need === 1 ? "s" : ""} you now`
+    : list.length ? `${plural(list.length, "job")} in progress` : "No open jobs";
   if (el.h1.dataset.text !== text) {
     el.h1.dataset.text = text;
-    el.h1.replaceChildren(text, tip("Open jobs on this trip that are past their due time, urgent, or not yet given to anyone.", "below left"));
+    el.h1.replaceChildren(text, tip("Urgent, overdue and unassigned new jobs need attention first.", "below left"));
   }
   const late = list.filter((j) => j.overdue).length;
   const trip = desk.trips.get(ctl.trip_id);
@@ -185,7 +187,7 @@ function drawToday(an) {
     stat("reports", an.reports, "", "reports"),
     stat("jobs", an.jobs, "", "jobs"),
     stat("merged", an.merged_duplicates, "", "merged",
-      `Param 2 merged ${plural(an.merged_duplicates, "report")} into jobs that already existed, so staff see ${plural(an.jobs, "job")}, not ${plural(an.reports, "message")}.`),
+      `${plural(an.merged_duplicates, "report")} joined an existing job for the same trip, location and issue within 90 minutes.`),
     stat("fix", an.median_fix_min == null ? null : Math.round(an.median_fix_min), "min", "median fix",
       "Median minutes from a job's first report to staff marking it fixed."));
   const cards = an.top_cards.slice(0, 4);
