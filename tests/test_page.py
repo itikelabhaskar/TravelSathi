@@ -319,6 +319,26 @@ def test_demo_page(browser, base, content):
     page.frame_locator("iframe").nth(3).get_by_text("3 passengers").wait_for()
 
 
+
+def test_demo_story_plays_itself(browser, base, content):
+    ctx = browser.new_context(viewport={"width": 1440, "height": 900})
+    page = ctx.new_page()
+    page.watch = Watch(page, base)
+    page.goto(base + "/demo")
+    page.click("#play")
+    end = time.time() + 180
+    while time.time() < end:  # the story ends on "9 of 9" with Play enabled again, or stops on a failed step
+        if page.inner_text("#line").startswith("Step failed") or (page.inner_text("#step") == "9 of 9" and page.locator("#play").is_enabled()):
+            break
+        time.sleep(1)
+    assert not page.inner_text("#line").startswith("Step failed"), page.inner_text("#line")
+    jobs = json.load(urllib.request.urlopen(base + "/api/jobs"))["jobs"]
+    assert len(jobs) == 1 and jobs[0]["status"] == "closed" and jobs[0]["people"] == 3
+    hindi = page.frame_locator("iframe").nth(2)
+    assert "GC/EFT" in hindi.locator(".rule .next").inner_text()
+    assert not page.watch.errors and not page.watch.foreign
+
+
 LATE = """
 window.__late = {};
 const f = window.fetch;

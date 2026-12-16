@@ -12,9 +12,15 @@
 <body>
 <header class="top on-coach">
   <h1>TravelSathi</h1>
-  <p>Three passengers, three languages, one job. In each phone tap a sample, then the first suggestion.</p>
+  <p>Three passengers, three languages, one job.</p>
+  <button id="play" class="btn" type="button">Play the story</button>
+  <button id="pause" class="btn ghost" type="button" hidden>Pause</button>
   <button id="reset" class="btn ghost" type="button">Reset demo</button>
 </header>
+<section id="caption" aria-live="polite">
+  <span id="step" hidden></span>
+  <p id="line">Press Play the story to watch one problem go from report to fix, or tap a sample in any phone yourself.</p>
+</section>
 <div class="stage">
   <iframe class="phone" title="Passenger phone in Tamil" src="/?lang=ta&amp;reporter=demo-ta&amp;trip=12622-2026-12-17&amp;unit=B3"></iframe>
   <iframe class="phone" title="Passenger phone in Telugu" src="/?lang=te&amp;reporter=demo-te&amp;trip=12622-2026-12-17&amp;unit=B3"></iframe>
