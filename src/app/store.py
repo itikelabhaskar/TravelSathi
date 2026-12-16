@@ -12,6 +12,7 @@ import numpy as np
 from app.config import MAX_TEXT, WINDOW_MINUTES
 from app.content import Content
 from app.loop import LoopMixin, iso, parse_iso, utc_now
+from app.ops import OpsMixin
 
 log = logging.getLogger("travelsathi")
 SCHEMA = """
@@ -21,7 +22,9 @@ CREATE TABLE IF NOT EXISTS jobs (
   urgent INTEGER NOT NULL, status TEXT NOT NULL, repeat INTEGER NOT NULL,
   desk TEXT NOT NULL, first_at TEXT NOT NULL, last_at TEXT NOT NULL,
   reopened INTEGER NOT NULL DEFAULT 0,
-  accepted_at TEXT, fixed_at TEXT, closed_at TEXT);
+  accepted_at TEXT, fixed_at TEXT, closed_at TEXT,
+  assigned_to TEXT, assigned_at TEXT,
+  escalated INTEGER NOT NULL DEFAULT 0, escalated_at TEXT);
 CREATE TABLE IF NOT EXISTS answers (
   job_id INTEGER NOT NULL REFERENCES jobs(id), reporter_id TEXT NOT NULL,
   fixed INTEGER NOT NULL, at TEXT NOT NULL, PRIMARY KEY (job_id, reporter_id));
@@ -34,10 +37,10 @@ CREATE TABLE IF NOT EXISTS reports (
 CREATE INDEX IF NOT EXISTS reports_job ON reports(job_id);
 CREATE INDEX IF NOT EXISTS jobs_key ON jobs(trip_id, unit, card_id);
 """
-SCHEMA_VERSION = 2   # no migrations: an older file has its demo tables recreated
+SCHEMA_VERSION = 3   # no migrations: an older file has its demo tables recreated
 
 
-class Store(LoopMixin):
+class Store(LoopMixin, OpsMixin):
     def __init__(self, path: str, content: Content, clock: Callable[[], datetime] = utc_now):
         if path != ":memory:":
             Path(path).parent.mkdir(parents=True, exist_ok=True)
@@ -166,6 +169,9 @@ class Store(LoopMixin):
             "first_at": row["first_at"], "last_at": row["last_at"],
             "reopened": row["reopened"], "yes": yes, "no": no,
             "accepted_at": row["accepted_at"], "fixed_at": row["fixed_at"], "closed_at": row["closed_at"],
+            "due_at": self._due_at(row), "overdue": self._overdue(row),
+            "assigned_to": row["assigned_to"], "assigned_at": row["assigned_at"],
+            "escalated": row["escalated"], "escalated_at": row["escalated_at"],
             "next_stop": stops[nxt] if trip["mode"] == "rail" and nxt < len(stops) else None,
             "reports": [{"id": r["id"], "text": r["text"], "lang": r["lang"], "at": r["at"]} for r in reports],
         }

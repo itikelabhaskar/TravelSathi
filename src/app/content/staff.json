@@ -1,0 +1,12 @@
+[
+ {"id": "S-TTE-1", "name": "Ramesh Kumar", "role": "Ticket examiner", "desk": "rail-ticketing", "trip_id": "12622-2026-12-17", "station": null, "division": "Southern Railway, Chennai division"},
+ {"id": "S-ELE-1", "name": "Suresh Babu", "role": "Electrical (AC) technician", "desk": "rail-electrical", "trip_id": "12622-2026-12-17", "station": null, "division": "Southern Railway, Chennai division"},
+ {"id": "S-HK-1", "name": "Lakshmi Narayanan", "role": "Onboard housekeeping supervisor", "desk": "rail-cleaning", "trip_id": "12622-2026-12-17", "station": null, "division": "Southern Railway, Chennai division"},
+ {"id": "S-RPF-1", "name": "Imran Sheikh", "role": "RPF escort", "desk": "rail-police", "trip_id": "12622-2026-12-17", "station": null, "division": "Southern Railway, Chennai division"},
+ {"id": "S-TTE-2", "name": "Anitha Raj", "role": "Ticket examiner", "desk": "rail-ticketing", "trip_id": "12622-2026-12-18", "station": null, "division": "Southern Railway, Chennai division"},
+ {"id": "S-ELE-2", "name": "Manoj Pillai", "role": "Electrical (AC) technician", "desk": "rail-electrical", "trip_id": "12622-2026-12-18", "station": null, "division": "Southern Railway, Chennai division"},
+ {"id": "S-CAB-1", "name": "Priya Menon", "role": "Cabin crew lead", "desk": "air-cabin", "trip_id": "DA214-2026-12-17", "station": null, "division": "Demo Air, Mumbai operations"},
+ {"id": "S-OPS-1", "name": "Arjun Deshmukh", "role": "Duty officer", "desk": "air-operations", "trip_id": "DA214-2026-12-17", "station": null, "division": "Demo Air, Mumbai operations"},
+ {"id": "ST-BZA", "name": "Vijayawada station control team", "role": "Station control team", "desk": "rail-control", "trip_id": null, "station": "Vijayawada", "division": "Southern Railway, Chennai division"},
+ {"id": "ST-NGP", "name": "Nagpur station control team", "role": "Station control team", "desk": "rail-control", "trip_id": null, "station": "Nagpur", "division": "Southern Railway, Chennai division"}
+]

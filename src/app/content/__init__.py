@@ -1,7 +1,7 @@
 """Loads the JSON content files once into a Content object."""
 
 import json
-from dataclasses import dataclass
+from dataclasses import dataclass, field
 from functools import lru_cache
 from pathlib import Path
 
@@ -21,6 +21,7 @@ class Content:
     desks: dict[str, str]
     languages: dict[str, str]
     strings: dict[str, dict]
+    staff: dict[str, dict] = field(default_factory=dict)
 
 
 def _read(name: str):
@@ -42,4 +43,5 @@ def load_content() -> Content:
         desks=_read("desks.json"),
         languages=ui["languages"],
         strings=ui["strings"],
+        staff={p["id"]: p for p in _read("staff.json")},
     )

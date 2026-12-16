@@ -216,7 +216,7 @@ def test_content_has_no_internal_fields(client):
     assert set(body) == {"languages", "strings", "trips", "cards", "desks", "facts", "rules"}
     for bad in ('"examples"', '"search"', '"decoys"'):
         assert bad not in r.text
-    assert set(body["cards"][0]) == {"id", "mode", "label", "urgent", "desk"}
+    assert set(body["cards"][0]) == {"id", "mode", "label", "urgent", "desk", "due_min"}
     assert set(body["rules"][0]) == {"id", "mode", "title", "source", "clause", "checkable", "facts"}
 
 

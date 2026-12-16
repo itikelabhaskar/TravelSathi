@@ -23,6 +23,7 @@ from app.embedder import REVISION, Embedder, EmbedderError, make_embedder
 from app.matching import CARD_INSTRUCTION, Matcher
 from app.privacy import mask
 from app.loop import NotReporter, WrongState
+from app.ops import JobClosed, UnknownStaff
 from app.rules import check
 from app.search import rank
 from app.store import Store
@@ -84,6 +85,10 @@ class StatusIn(Strict):
     status: Literal["accepted", "fixed"]
 
 
+class AssignIn(Strict):
+    staff_id: str = Field(min_length=1, max_length=64)
+
+
 class SearchIn(TextIn):
     pass
 
@@ -97,7 +102,7 @@ class RuleCheckIn(Strict):
     facts: dict[str, Any]
 
 
-FIELDS = {name for m in (SuggestIn, ReportIn, StatusIn, ConfirmIn, RuleSearchIn, RuleCheckIn) for name in m.model_fields}
+FIELDS = {name for m in (SuggestIn, ReportIn, StatusIn, AssignIn, ConfirmIn, RuleSearchIn, RuleCheckIn) for name in m.model_fields}
 
 
 def _fail(status: int, detail: str) -> HTTPException:
@@ -114,7 +119,7 @@ def _clean(text: str) -> str:
 
 
 def public_content(content: Content) -> dict:
-    cards = [{k: c[k] for k in ("id", "mode", "label", "urgent", "desk")} for c in content.cards.values()]
+    cards = [{k: c[k] for k in ("id", "mode", "label", "urgent", "desk", "due_min") if k in c} for c in content.cards.values()]
     keys = ("id", "mode", "title", "source", "clause", "checkable", "facts")
     rules = [{k: r[k] for k in keys} for r in content.rules.values()]
     return {"languages": content.languages, "strings": content.strings, "trips": content.trips, "cards": cards,
@@ -399,6 +404,40 @@ def _add_routes(app: FastAPI, service: Service) -> None:
             raise _fail(404, "unknown job")
         except ValueError:
             raise _fail(409, "a fixed job cannot change")
+
+    @app.post("/api/jobs/{job_id}/assign")
+    def assign(job_id: int, req: AssignIn) -> dict:
+        try:
+            return service.store.assign(job_id, req.staff_id)
+        except KeyError:
+            raise _fail(404, "unknown job")
+        except UnknownStaff:
+            raise _fail(400, "unknown staff")
+        except JobClosed:
+            raise _fail(409, "the job is closed")
+
+    @app.post("/api/jobs/{job_id}/escalate")
+    def escalate(job_id: int) -> dict:
+        try:
+            return service.store.escalate(job_id)
+        except KeyError:
+            raise _fail(404, "unknown job")
+        except JobClosed:
+            raise _fail(409, "the job is closed")
+
+    @app.get("/api/staff")
+    def staff() -> dict:
+        return {"staff": service.store.staff()}
+
+    @app.get("/api/control")
+    def control(trip_id: str) -> dict:
+        if trip_id not in service.content.trips:
+            raise _fail(404, "unknown trip")
+        return service.store.control(trip_id)
+
+    @app.get("/api/analytics")
+    def analytics() -> dict:
+        return service.store.analytics()
 
     @app.get("/api/jobs/{job_id}/why")
     def why(job_id: int) -> dict:
