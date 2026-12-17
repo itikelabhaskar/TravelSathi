@@ -83,9 +83,9 @@
     </nav>
     <section id="rail" aria-label="Public rail posts">
       <h2>Did the first suggestion lead to the right desk?</h2>
-      <p>We mapped eight categories in public posts about Indian Railways to crew desks. We counted every retained post, including $uncertain uncertain matches. Passengers still choose the final issue.</p>
+      <p>We mapped eight categories in public posts about Indian Railways to crew desks. We counted every post we kept, including $uncertain flagged as unsure. Passengers still choose the final issue.</p>
       <div class="stats">$rail_stats</div>
-      <div class="legend"><span>Source category</span><span>Param 2</span><span>Character TF-IDF</span></div>
+      <div class="legend"><span>Source category</span><span>Param 2</span><span>Letter-pattern matching (TF-IDF)</span></div>
       $rail_rows
       <div class="notes">
         <p><b>Open a row to see the mix-ups.</b> Across $rail_n posts, the first two suggestions included the expected desk $rail_two times. Giving each category equal weight, first-choice recall was $rail_macro for Param 2 and $lexical_macro for character matching.</p>
@@ -98,11 +98,11 @@
       <h2>Did the correct issue come first?</h2>
       <p>Each language and script group has one test per issue. These synthetic examples cover 11 rail and 11 flight issues. They test a different question from the public rail posts.</p>
       <div class="stats">$synthetic_stats</div>
-      <div class="legend"><span>Language</span><span>Param 2</span><span>Character TF-IDF</span></div>
+      <div class="legend"><span>Language</span><span>Param 2</span><span>Letter-pattern matching (TF-IDF)</span></div>
       $language_rows
       <div class="notes">
         <p><b>Across scripts.</b> With only $examples Latin-script examples in the index, Param 2 still found the correct issue first for $cross_first of $cross_n Hindi, Marathi, Tamil and Telugu messages. It found $cross_two in the first two. The index included romanized Hindi and Tamil.</p>
-        <p><b>Small groups matter.</b> Each answer shifts the score by 4.5 percentage points. Character matching did better on Tamil written in Latin script. Open any row for the urgent prompts and second choices.</p>
+        <p><b>Small groups matter.</b> Each language group has 22 messages, so one answer is 4.5 points. Character matching did better on Tamil written in Latin script. Open any row for the urgent prompts and second choices.</p>
         <p><b>One consequential miss.</b> On a Telugu report of a fight, a seat dispute ranked first and security second. The passenger can correct the suggestion. All 28 unrelated prompts received an uncertainty warning.</p>
       </div>
     </section>
@@ -111,8 +111,8 @@
       <p>We shortened the saved Param 2 vectors and normalized them again before centering. Each row uses the same 154 in-scope synthetic messages. Open a row to see memory use and changed answers.</p>
       <div class="stats">
         <div><span>Top two agree</span><strong>$both_in_order/$n</strong><small>API and local, in order</small></div>
-        <div><span>Median response</span><strong>$p50_ms ms</strong><small>Event API</small></div>
-        <div><span>95th percentile</span><strong>$p95_ms ms</strong><small>Event API</small></div>
+        <div><span>Typical response</span><strong>$p50_ms ms</strong><small>Event API</small></div>
+        <div><span>Slowest 1 in 20</span><strong>$p95_ms ms</strong><small>Event API</small></div>
       </div>
       <div class="legend"><span>Vector size</span><span>Correct first</span><span>Correct in first two</span></div>
       $width_rows

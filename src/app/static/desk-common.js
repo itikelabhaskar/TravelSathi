@@ -62,7 +62,7 @@ export function label(job) {
   const card = desk.cards.get(job.card_id);
   if (card) return card.label.en;
   if (job.urgent) return desk.content.strings.urgent_button.en;
-  return "Not matched to a card";
+  return "No issue chosen yet";
 }
 export const title = (job) => `${label(job)}, ${job.unit}`;
 

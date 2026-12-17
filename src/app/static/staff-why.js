@@ -31,7 +31,7 @@ function comparison(reports) {
   if (!scored.length) return null;
   return h("details", { class: "comparison" },
     h("summary", { text: "Compare all matches" }),
-    h("p", { class: "by", text: "Param 2 ranks issue labels for each message. Percentages show relative scores. Passengers choose the issue." }),
+    h("p", { class: "by", text: "Param 2 puts the issues in order of fit. The percentages are only for comparing them. Passengers choose the issue." }),
     scored.map(rep => h("div", { class: "comparison-row" },
       h("div", { class: "message" }, tag(rep), said(rep)), rep.scores.map(scoreRow))));
 }

@@ -14,8 +14,8 @@ window.addEventListener("ts-matching", () => {
   const live = window.TSPages.live.active;
   el.q.placeholder = live ? "Search by meaning" : "Search report words";
   el.q.setAttribute("aria-label", el.q.placeholder);
-  el.q.closest("form").querySelector(".tip").dataset.tip = live ? "Param 2 matches related reports across languages." : "Saved examples use Param 2. Other searches match exact words.";
-  el.sub.textContent = live ? "Live matching with Param 2." : "Replay uses saved queries or exact words.";
+  el.q.closest("form").querySelector(".tip").dataset.tip = live ? "Param 2 matches related reports across languages." : "In this online sample, only some searches use Param 2. Others match your exact words.";
+  el.sub.textContent = live ? "Live matching with Param 2." : "In this online sample, only some searches use Param 2. Others match your exact words.";
 });
 const STATUS = [
   ["live", "Not closed"], ["open", "Open"], ["accepted", "Accepted"], ["fixed", "Fixed, waiting"], ["closed", "Closed"], ["any", "Any status"],
@@ -70,7 +70,7 @@ export function mount(root, refresh) {
   const form = h("form", { class: "search", role: "search" },
     h("label", { for: "q", class: "sr", text: replay && !window.TSPages?.live?.active ? "Search report words" : "Search jobs by meaning" }), icon("search"), el.q, el.go,
     h("span", { class: "tip", tabindex: "0", role: "note",
-      "data-tip": replay && !window.TSPages?.live?.active ? "Saved examples use Param 2. Other searches match exact words." : "Param 2 matches related reports across languages. Exact words also count." },
+      "data-tip": replay && !window.TSPages?.live?.active ? "In this online sample, only some searches use Param 2. Others match your exact words." : "Param 2 matches related reports across languages. Exact words also count." },
     icon("info")));
   form.addEventListener("submit", (e) => { e.preventDefault(); search(); });
   const trips = [["", "All trains and flights"], ...desk.tripList.map((t) => [t.id, `${t.name}, ${tripShort(t.id).split(", ")[1]}`])];
@@ -177,7 +177,7 @@ function paint() {
     : f.status === "live" ? plural(open, "open job") : plural(shown.length, "job");
   if (el.h1.textContent !== text) el.h1.textContent = text;
   const late = shown.filter((j) => j.overdue).length;
-  el.sub.textContent = replay && !window.TSPages?.live?.active ? "Searches use saved Param 2 results or exact words."
+  el.sub.textContent = replay && !window.TSPages?.live?.active ? "In this online sample, only some searches use Param 2. Others match your exact words."
     : found ? "" : `${late} overdue${waiting ? ` · ${waiting} waiting for passengers` : ""} · Highest priority first`;
   if (found) {
     const excluded = found.order.length - shown.length;
