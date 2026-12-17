@@ -63,6 +63,7 @@ All trips, staff and reports are fictional. Nothing goes to a railway or airline
 - **Grouping and repair loop** ([store.py](src/app/store.py), [loop.py](src/app/loop.py)): one job per fault. Passengers answer "fixed" or "still broken", and "still broken" reopens the job.
 - **Desk** ([ops.py](src/app/ops.py)): assignments, due times per issue, overdue and repeat problems. Original messages appear beside the English issue name.
 - **Privacy** ([privacy.py](src/app/privacy.py)): phone numbers, emails, booking references and common IDs are masked before text is stored, searched or embedded.
+- **Installable web app** ([manifest](src/app/static/manifest.webmanifest), [service worker](src/app/static/sw.js), [outbox](src/app/static/outbox.js)): add it to the home screen and it opens full screen like an app. On the self-hosted server the service worker answers from its cache when the network is slow or gone, and a report is saved on the phone first and sent once the server confirms it, so a lost signal doesn't lose the report. The crew phone raises a system notification, a vibration and a tone for a new job. The GitHub Pages replay skips the service worker.
 - **Three ways to run matching:** saved results on GitHub Pages, the [ZeroGPU Space](https://huggingface.co/spaces/itikelabhaskar/TravelSathi) with the released checkpoint, or your own BharatGen API key. A self-hosted FastAPI server adds shared state across devices and an offline outbox.
 
 Code map: [docs/structure.md](docs/structure.md) · Full write-up: [docs/details.md](docs/details.md)
