@@ -23,9 +23,12 @@ CARDS = SOURCE / "app/content/cards.json"
 INDEX = SOURCE / "tools/pages/index.f32"
 FROZEN = {
     "questions": "fd8fac57215e72338f857b53e4b2351e1af8a2ea27a8e1694660618add54eab9",
-    "cards": "bd9cd67623077adbb608911af20399700603f0ad2b12d8527c3ae2ef521fb763",
+    "cards": "349bf4fd629bc2540f7021dc7f1ff0073fcd6dea588d6de187897eda1f3f1378",
     "index": "ce1e7b23b3f4d4266774c87c2ffad075d89e4dd832f8926bdfbf31532259f526",
 }
+# cards.json when the saved run was captured. Only Tamil display labels changed after it;
+# the examples Param 2 embeds are the same (see evaluation/challenge.md).
+CAPTURED = {**FROZEN, "cards": "bd9cd67623077adbb608911af20399700603f0ad2b12d8527c3ae2ef521fb763"}
 
 
 def verify_inputs():

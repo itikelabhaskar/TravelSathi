@@ -18,8 +18,10 @@ SHA-256 for UTF-8 with LF line endings, or raw bytes for the matrix.
 | Input | SHA-256 |
 | --- | --- |
 | `evaluation/challenge.csv` | `fd8fac57215e72338f857b53e4b2351e1af8a2ea27a8e1694660618add54eab9` |
-| `src/app/content/cards.json` | `bd9cd67623077adbb608911af20399700603f0ad2b12d8527c3ae2ef521fb763` |
+| `src/app/content/cards.json` | `349bf4fd629bc2540f7021dc7f1ff0073fcd6dea588d6de187897eda1f3f1378` |
 | `src/tools/pages/index.f32` | `ce1e7b23b3f4d4266774c87c2ffad075d89e4dd832f8926bdfbf31532259f526` |
+
+Tamil display labels in `cards.json` changed on 17 December, after the run, which recorded `bd9cd67623077adbb608911af20399700603f0ad2b12d8527c3ae2ef521fb763`. The examples Param 2 embeds are unchanged: with every `label` removed (compact JSON, sorted keys), both versions hash to `e62b2581cf8f365821791983ceb4d01f4ae5d3bacb4ca1f5670633474d2ed1b4`.
 
 
 ## Results
