@@ -1,39 +1,30 @@
 // The start page: train or flight, then one of three links. Without this script the links open the train.
 import { menuLanguage, t } from "./menu.js";
-import { TEXT } from "./welcome-text.js";
+import { LANGS, TEXT } from "./welcome-text.js";
 import { startTour } from "./tour.js";
 
 const replay = document.documentElement.hasAttribute("data-replay");
 // Links shared before the details moved to their own page.
 if (["#param", "#how"].includes(location.hash)) location.replace("about" + (replay ? ".html" : "") + location.hash);
-if (replay) {
-  document.getElementById("service").textContent = "Demo with made-up trips. Reports stay in this browser.";
-}
-
 const lang = menuLanguage();
-const home = {
-  hi: ["सफ़र में मदद, आपकी भाषा में", "ट्रेन", "फ़्लाइट", "यात्री", "स्टाफ़", "डेमो यात्रा। कोई आधिकारिक शिकायत दर्ज नहीं होती।"],
-  ta: ["உங்கள் மொழியில் பயண உதவி", "ரயில்", "விமானம்", "பயணி", "ஊழியர்", "இது ஒரு டெமோ. அதிகாரப்பூர்வப் புகார் பதிவு செய்யப்படாது."],
-  te: ["ప్రయాణంలో మీ భాషలో సాయం", "రైలు", "విమానం", "ప్రయాణికులు", "సిబ్బంది", "ఇది డెమో మాత్రమే. అధికారికంగా ఫిర్యాదు నమోదు కాదు."],
-  mr: ["प्रवासात मदत, तुमच्या भाषेत", "रेल्वे", "विमान", "प्रवासी", "कर्मचारी", "हा डेमो आहे. अधिकृत तक्रार नोंदवली जात नाही."],
-};
-if (home[lang]) {
-  const [title, train, flight, passenger, crew, notice] = home[lang];
+const i = Math.max(0, LANGS.indexOf(lang));
+const T = key => TEXT[key][i];
+document.getElementById("service").textContent = T(replay ? "service_replay" : "service");
+if (i > 0) {
   document.documentElement.lang = lang;
-  document.title = "TravelSathi · " + title;
-  document.querySelector("main h1").textContent = title;
-  document.querySelector(".modes").setAttribute("aria-label", train + " / " + flight);
+  document.title = T("title");
+  document.querySelector("main h1").textContent = T("headline");
+  document.querySelector(".modes").setAttribute("aria-label", T("modes"));
   document.querySelector(".roles").setAttribute("aria-label", t("go"));
-  document.querySelector('[data-mode="train"]').lastChild.textContent = train;
-  document.querySelector('[data-mode="flight"]').lastChild.textContent = flight;
-  for (const [role, name] of Object.entries({ passenger, crew, desk: t("desk") })) {
+  document.querySelector('[data-mode="train"]').lastChild.textContent = T("train");
+  document.querySelector('[data-mode="flight"]').lastChild.textContent = T("flight");
+  for (const role of ["passenger", "crew", "desk"]) {
     const link = document.querySelector(".role." + role);
-    link.querySelector("b").textContent = name;
-    link.querySelector("small").textContent = t(role + "_sub");
+    link.querySelector("b").textContent = T(role);
+    link.querySelector("small").textContent = T(role + "_sub");
   }
-  document.querySelector(".more a").textContent = t("about");
-  document.querySelector(".more a:last-child").lastChild.textContent = t("demo");
-  document.getElementById("service").textContent = notice;
+  document.querySelector(".more a").textContent = T("about");
+  document.querySelector(".more a:last-child").lastChild.textContent = T("demo");
 }
 
 const modes = document.querySelectorAll("[data-mode]");

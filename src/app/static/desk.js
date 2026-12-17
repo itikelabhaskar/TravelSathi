@@ -63,7 +63,7 @@ async function tick() {
   try {
     await screen.refresh();
     live.dataset.state = "ok";
-    live.lastChild.textContent = document.documentElement.hasAttribute("data-replay") ? (window.TSPages?.live?.active ? window.TSPages.live.name : "Demo") : "Connected";
+    live.lastChild.textContent = document.documentElement.hasAttribute("data-replay") ? (window.TSPages?.live?.active ? window.TSPages.live.name : "Sample data") : "Connected";
   } catch {
     live.dataset.state = "down";
     live.lastChild.textContent = "Offline, retrying";
@@ -136,7 +136,7 @@ function selectTrip(id) {
 function pickOfficer() {
   const people = roster();
   const trip = desk.trips.get(desk.tripId);
-  whoDlg.querySelector(".sub").textContent = `${trip.name} · ${trip.date} · Simulation`;
+  whoDlg.querySelector(".sub").textContent = `${trip.name} · ${trip.date} · Made-up trips`;
   const list = whoDlg.querySelector(".pick");
   list.replaceChildren(...people.map((s) => {
     const b = h("button", { type: "button", class: "who-opt", "data-staff": s.id, "aria-pressed": String(desk.officer && desk.officer.id === s.id) },

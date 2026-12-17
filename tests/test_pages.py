@@ -131,7 +131,7 @@ def test_welcome_links_reach_all_modes(ctx):
     assert w.locator("main a[href='demo.html']").count() == 1
     w.get_by_role("link", name="What is this?").click()
     w.wait_for_selector(".row-score")
-    assert "Saved Param 2 results" in w.inner_text(".byline")
+    assert "Sample answers" in w.inner_text(".byline")
 
 
 def test_passenger_sample_flow_reaches_staff_board(ctx, site):
@@ -489,7 +489,7 @@ def test_mobile_demo_frame_keeps_actions_visible(ctx):
         demo.locator(".roles [lang='ta']").click()
         phone = demo.frame_locator(".stage iframe").first
         phone.locator("#text").wait_for()
-        assert "Param 2" in demo.inner_text(".mode") and demo.locator(".mode").is_visible()
+        assert "Sample answers" in demo.inner_text(".mode") and demo.locator(".mode").is_visible()
         assert demo.evaluate("document.documentElement.scrollWidth <= innerWidth")
         assert demo.locator("h1").evaluate("e => e.scrollWidth <= e.clientWidth + 1")
         assert phone.locator("#actions .btn").evaluate("""el => el.getBoundingClientRect().bottom <=
@@ -560,7 +560,7 @@ def test_desk_search_empty_and_filter_navigation(ctx):
     p.press("#q", "Enter")
     p.wait_for_selector(".tools button:not([hidden]).quiet")
     assert p.inner_text("h1") == "0 matching jobs"
-    assert "saved Param 2 results" in p.inner_text("#screen .sub")
+    assert "only some searches use Param 2" in p.inner_text("#screen .sub")
     p.click(".nv[data-screen=control]")
     assert "desk=rail-water" not in p.url
     assert not p.watch.errors

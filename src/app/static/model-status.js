@@ -3,15 +3,15 @@ import { api } from "./api.js";
 
 export async function showModelStatus(label, context) {
   if (document.documentElement.hasAttribute("data-replay")) {
-    label.textContent = context + (window.TSPages?.live?.active ? " · " + window.TSPages.live.name : " · Saved Param 2 results");
+    label.textContent = context + (window.TSPages?.live?.active ? " · " + window.TSPages.live.name : " · Sample answers");
     return;
   }
   try {
     const health = await api("/api/health", undefined, undefined, 3000);
     if (health.status === "ok") {
-      label.textContent = context + (health.backend === "api" ? " · Live Param 2 API" : " · Local Param 2 model");
+      label.textContent = context + (health.backend === "api" ? " · Param 2 online" : " · Param 2 on this server");
       return;
     }
   } catch { /* the passenger can still use the issue picker */ }
-  label.textContent = context + " · Matching unavailable";
+  label.textContent = context + " · Matching is off";
 }

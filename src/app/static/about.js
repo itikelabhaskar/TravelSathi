@@ -1,6 +1,6 @@
 import { showModelStatus } from "./model-status.js";
 
-showModelStatus(document.querySelector(".byline"), "Simulated journeys");
+showModelStatus(document.querySelector(".byline"), "Made-up journeys");
 
 const section = document.querySelector(".how");
 if ("IntersectionObserver" in window) {
