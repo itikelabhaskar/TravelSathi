@@ -840,3 +840,54 @@ def test_crew_language_link_and_manual_change_survive_reload(ctx):
     crew.click(".lang[lang=te]")
     crew.reload()
     crew.wait_for_selector("html[lang=te] .lang[lang=te][aria-pressed=true]")
+
+
+@pytest.mark.parametrize("lang", ["hi", "ta", "te", "mr"])
+def test_menu_language_survives_save_and_navigation(ctx, lang):
+    p = ctx.open("")
+    p.set_default_timeout(5000)
+    p.set_viewport_size({"width": 320, "height": 690})
+    p.click('[data-mode="flight"]')
+    p.click(".ts-menu")
+    panel = p.locator(".ts-panel[open]")
+    panel.locator("select[name=lang]").select_option(lang)
+    assert panel.locator("select[name=trip]").input_value() == "DA214-2026-12-17"
+    panel.locator("select[name=unit]").select_option("Arrival belt")
+    with p.expect_navigation():
+        panel.locator(".ts-save").click()
+    p.wait_for_selector(f"html[lang={lang}] .ts-menu")
+    assert "Travel help" not in p.inner_text("main h1")
+    assert p.evaluate("document.documentElement.scrollWidth <= innerWidth")
+    p.click(".ts-menu")
+    assert panel.locator("select[name=lang]").input_value() == lang
+    assert panel.locator("select[name=unit]").input_value() == "Arrival belt"
+    assert panel.locator(".ts-info").count() == 5
+    info = panel.locator(".ts-info").first
+    info.tap()
+    assert panel.locator("[role=tooltip]:visible").count() == 1
+    info.tap()
+    assert panel.locator("[role=tooltip]:visible").count() == 0
+    p.keyboard.press("Escape")
+    p.click(".role.passenger")
+    p.wait_for_selector(f"html[lang={lang}] #text")
+    assert "unit=Arrival+belt" in p.url or "unit=Arrival%20belt" in p.url
+    crew = ctx.open("crew.html")
+    crew.wait_for_selector(f"html[lang={lang}] .lang[aria-pressed=true]")
+    assert not any(w.errors or w.bad for w in ctx.watches)
+
+
+def test_menu_help_keyboard_and_saved_language_on_english_page(ctx):
+    p = ctx.open("about.html")
+    p.set_default_timeout(5000)
+    p.evaluate("localStorage.setItem('ts:lang', 'ta')")
+    p.reload()
+    p.click(".ts-menu")
+    panel = p.locator(".ts-panel[open]")
+    assert panel.locator("select[name=lang]").input_value() == "ta"
+    panel.locator("select[name=lang]").focus()
+    p.keyboard.press("Tab")
+    panel.locator("#ts-setting-trip-tip").wait_for()
+    p.keyboard.press("Escape")
+    assert panel.is_visible() and panel.locator("[role=tooltip]:visible").count() == 0
+    p.keyboard.press("Escape")
+    assert not panel.is_visible()

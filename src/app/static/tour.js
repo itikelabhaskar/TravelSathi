@@ -2,7 +2,7 @@
 // Never in the demo's frames, with ?demo, or under automation (navigator.webdriver).
 const LANGS = ["en", "hi", "ta", "te", "mr"];
 const WORDS = { next: ["Next", "आगे", "அடுத்து", "తదుపరి", "पुढे"], done: ["Got it", "समझ गया", "சரி", "అర్థమైంది", "समजले"],
-  skip: ["Skip", "छोड़ें", "தவிர்", "వదిలేయండి", "वगळा"] };
+  skip: ["Skip", "छोड़ें", "தவிர்க்கவும்", "వదిలేయండి", "वगळा"] };
 const key = (page) => "ts:tips:" + page;
 
 export function startTour(page, steps, lang) {
@@ -37,16 +37,33 @@ export function startTour(page, steps, lang) {
     removeEventListener("keydown", onKey, true);
     removeEventListener("resize", place);
     target?.classList.remove("ts-tour-on");
+    document.body.style.paddingBottom = pad;
     box.remove();
   };
+  // Beside the target when there is room; otherwise docked at the bottom of the screen with the
+  // page padded so the bubble never sits on top of content.
+  const pad = document.body.style.paddingBottom;
   function place() {
     if (!target) return;
     const r = target.getBoundingClientRect();
     const bw = Math.min(300, innerWidth - 16);
-    box.style.width = bw + "px";
-    box.style.left = Math.max(8, Math.min(innerWidth - bw - 8, r.left + r.width / 2 - bw / 2)) + "px";
-    const below = !still[n].above && r.bottom + 12 + box.offsetHeight < innerHeight || r.top < box.offsetHeight + 16;
-    box.style.top = (below ? r.bottom + 12 : r.top - box.offsetHeight - 12) + scrollY + "px";
+    const right = innerWidth - r.right - 24 >= bw, left = r.left - 24 >= bw;
+    box.classList.toggle("docked", !right && !left);
+    if (right || left) {
+      document.body.style.paddingBottom = pad;
+      box.style.width = bw + "px";
+      box.style.left = (right ? r.right + 16 : r.left - bw - 16) + "px";
+      const top = Math.max(8, Math.min(innerHeight - box.offsetHeight - 8, r.top + r.height / 2 - box.offsetHeight / 2));
+      box.style.top = top + scrollY + "px";
+      box.style.bottom = "";
+      return;
+    }
+    box.style.width = box.style.left = box.style.top = "";
+    document.body.style.paddingBottom = box.offsetHeight + 24 + "px";
+    const room = innerHeight - box.offsetHeight - 24;
+    const fits = r.height < room - 16;
+    if (r.top < 8 || !fits) scrollBy({ top: r.top - 8, behavior: "instant" });
+    else if (r.bottom > room) scrollBy({ top: r.bottom - room + 8, behavior: "instant" });
   }
   function show() {
     target?.classList.remove("ts-tour-on");
@@ -65,6 +82,7 @@ export function startTour(page, steps, lang) {
   skip.addEventListener("click", close);
   addEventListener("keydown", onKey, true);
   addEventListener("resize", place);
+  addEventListener("scroll", () => { if (!box.classList.contains("docked")) place(); }, { passive: true });
   document.body.append(box);
   show();
 }
