@@ -19,8 +19,8 @@
     <a class="brand" href="/welcome"><img src="/static/icon.svg" alt="" width="35" height="35">TravelSathi</a>
     <nav aria-label="Primary">
       <a href="#how">How it works</a>
-      <a href="#param">What Param 2 does</a>
-      <a href="#who">Try a role</a>
+      <a href="#param">Where we use Param 2</a>
+      <a href="#who">Choose a role</a>
       <a class="open" href="/">Open app <span aria-hidden="true">↗</span></a>
     </nav>
     <button class="ts-menu" data-menu="home" type="button" aria-haspopup="dialog" aria-expanded="false" hidden></button>
@@ -28,6 +28,7 @@
   <main>
     <section class="hero" aria-labelledby="headline">
       <img class="hero-photo" src="/static/images/rail.webp" alt="A red and cream train winding through misty green hills at sunrise" fetchpriority="high">
+      <img class="hero-air" src="/static/images/air.webp" alt="An aircraft wing above the hills at sunrise">
       <div class="copy">
         <div class="eyebrow"><span></span> Rail &amp; air · India</div>
         <h1 id="headline">Travel help in<br><em>your language.</em></h1>
@@ -39,49 +40,48 @@
       <div class="byline">Simulated journeys · Powered by BharatGen Param 2</div>
     </section>
     <section id="who" class="who" aria-labelledby="who-h">
-      <h2 id="who-h">Who are you today?</h2>
-      <div class="roles">
-        <a class="role" href="/">
-          <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="7.5" r="3.6"/><path d="M4.8 20.5c.5-4 3.3-6.3 7.2-6.3s6.7 2.3 7.2 6.3"/></svg>
-          <strong>Passenger</strong>
-          <span>Report a problem in your language, see what the crew does and check your refund.</span>
-          <b>Open the passenger app</b>
-        </a>
-        <a class="role" href="/rail/crew">
-          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14.8 6.200a4.3 4.3 0 0 0-5.7 5.300L3.6 17a2.1 2.1 0 0 0 3 3l5.5-5.500a4.3 4.3 0 0 0 5.3-5.700l-2.7 2.7-2.5-.6-.6-2.500z"/></svg>
-          <strong>On-board crew</strong>
-          <span>Get one job for many reports of the same problem. Accept it, fix it, mark it done.</span>
-          <b>Open the crew phone</b>
-        </a>
-        <a class="role" href="/rail">
-          <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="4.5" width="18" height="12" rx="2"/><path d="M8.5 20.500h7M12 16.500v4M7 12.500l3-3 2.5 2 4-4"/></svg>
-          <strong>Operations desk</strong>
-          <span>See every coach on the route, assign staff and spot problems that keep coming back.</span>
-          <b>Open the control room</b>
-        </a>
-      </div>
-      <p class="linked">The three are connected. Send a report as a passenger, then switch with the Menu button to see it on the crew phone and the desk.</p>
-    </section>
-    <section class="journeys" aria-labelledby="select">
       <div class="row">
-        <h2 id="select">Start on a train or a flight</h2>
+        <div>
+          <h2 id="who-h">Who are you today?</h2>
+          <p class="lead">Pick a role, then a train or a flight.</p>
+        </div>
         <label>Passenger language
           <select id="language" aria-label="Passenger app language">
             <option value="en">English</option><option value="hi">हिन्दी</option><option value="ta">தமிழ்</option><option value="te">తెలుగు</option>
           </select>
         </label>
       </div>
-      <div class="tickets">
-        <a class="trip door" href="/?trip=12622-2026-12-17&amp;unit=B3">
-          <img src="/static/images/rail.webp" alt="">
-          <div><small>12622 · Tamil Nadu Express</small><strong>New Delhi <b>→</b> Chennai</strong><span>17 Dec · Coach B3</span></div><i aria-hidden="true">↗</i>
-        </a>
-        <a class="trip door" href="/?trip=DA214-2026-12-17&amp;unit=Departure%20gate">
-          <img src="/static/images/air.webp" alt="">
-          <div><small>DA 214 · Demo Air</small><strong>Mumbai <b>→</b> Delhi</strong><span>17 Dec · Departure gate</span></div><i aria-hidden="true">↗</i>
-        </a>
+      <div class="roles">
+        <article class="role passenger" aria-labelledby="role-passenger">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="7.5" r="3.6"/><path d="M4.8 20.5c.5-4 3.3-6.3 7.2-6.3s6.7 2.3 7.2 6.3"/></svg>
+          <h3 id="role-passenger">Passenger</h3>
+          <p>Report a problem in your language, see what the crew does and check your refund.</p>
+          <div class="go">
+            <a href="/?trip=12622-2026-12-17&amp;unit=B3" data-passenger aria-label="Passenger, train"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="3.500" width="14" height="13.500" rx="3"/><path d="M5 11h14M8.500 20.500l1.500-3.500M15.500 20.500 14 17M9 14h.01M15 14h.01"/></svg>Train</a>
+            <a href="/?trip=DA214-2026-12-17&amp;unit=Departure%20gate" data-passenger aria-label="Passenger, flight"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M21 15.500v-2l-7.500-4.700V4.200a1.500 1.500 0 0 0-3 0v4.600L3 13.500v2l7.500-2.300v4.600L8.300 19.400V21l3.700-1 3.700 1v-1.600l-2.200-1.600v-4.600z"/></svg>Flight</a>
+          </div>
+        </article>
+        <article class="role crew" aria-labelledby="role-crew">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14.8 6.200a4.3 4.3 0 0 0-5.7 5.300L3.6 17a2.1 2.1 0 0 0 3 3l5.5-5.500a4.3 4.3 0 0 0 5.3-5.700l-2.7 2.7-2.5-.6-.6-2.500z"/></svg>
+          <h3 id="role-crew">On-board crew</h3>
+          <p>Get one job for many reports of the same problem. Accept it, fix it, mark it done.</p>
+          <div class="go">
+            <a href="/rail/crew?trip=12622-2026-12-17" aria-label="On-board crew, train"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="3.500" width="14" height="13.500" rx="3"/><path d="M5 11h14M8.500 20.500l1.500-3.500M15.500 20.500 14 17M9 14h.01M15 14h.01"/></svg>Train</a>
+            <a href="/rail/crew?trip=DA214-2026-12-17" aria-label="On-board crew, flight"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M21 15.500v-2l-7.500-4.700V4.200a1.500 1.500 0 0 0-3 0v4.600L3 13.500v2l7.500-2.300v4.600L8.300 19.400V21l3.700-1 3.700 1v-1.600l-2.200-1.600v-4.600z"/></svg>Flight</a>
+          </div>
+        </article>
+        <article class="role desk" aria-labelledby="role-desk">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="4.5" width="18" height="12" rx="2"/><path d="M8.5 20.500h7M12 16.500v4M7 12.500l3-3 2.5 2 4-4"/></svg>
+          <h3 id="role-desk">Operations desk</h3>
+          <p>See the whole train or flight, assign staff and spot problems that keep coming back.</p>
+          <div class="go">
+            <a href="/rail?trip=12622-2026-12-17" aria-label="Operations desk, train"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="3.500" width="14" height="13.500" rx="3"/><path d="M5 11h14M8.500 20.500l1.500-3.500M15.500 20.500 14 17M9 14h.01M15 14h.01"/></svg>Train</a>
+            <a href="/rail?trip=DA214-2026-12-17" aria-label="Operations desk, flight"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M21 15.500v-2l-7.500-4.700V4.200a1.500 1.500 0 0 0-3 0v4.600L3 13.500v2l7.500-2.300v4.600L8.300 19.400V21l3.700-1 3.700 1v-1.600l-2.200-1.600v-4.600z"/></svg>Flight</a>
+          </div>
+        </article>
       </div>
-      <p class="disclosure" id="service">Try a fictional trip. No reports go to railway or airline staff.</p>
+      <p class="linked">The three are connected. Send a report as a passenger, then use the Menu button to see it on the crew phone and the desk.</p>
+      <p class="disclosure" id="service">The trips are fictional. No reports go to railway or airline staff.</p>
     </section>
     <section id="how" class="how">
       <div class="example">
@@ -100,15 +100,14 @@
     </section>
     <section id="param" class="param" aria-labelledby="param-h">
       <div class="param-copy">
-        <h2 id="param-h">What Param 2 does</h2>
-        <p>Param 2 is BharatGen’s Indian-language model. It turns a message into 2,048 numbers that stand for its meaning. Messages that mean the same thing get similar numbers, even in different scripts.</p>
-        <p>It is the only AI in TravelSathi and it has three jobs:</p>
-        <ol>
-          <li><b>Find the problem.</b> It compares a passenger’s words with 21 known issues and offers the two closest.</li>
-          <li><b>Find the refund rule.</b> It compares a question in any language with the English text of the IRCTC and DGCA documents and shows the passage, word for word.</li>
-          <li><b>Search reports.</b> Staff type one phrase and get the same problem in every language.</li>
+        <h2 id="param-h">Where we use Param 2</h2>
+        <p>Param 2 is the only AI in TravelSathi. The app calls it in three places:</p>
+        <ol class="places">
+          <li><small>Passenger app, report box</small><b>Match the problem</b>It compares the passenger’s words with the known issues and offers the two closest. Reports with the same confirmed issue become one crew job.</li>
+          <li><small>Passenger app, My rights</small><b>Find the refund rule</b>It compares a question in any language with the English IRCTC and DGCA documents and shows the passage, word for word.</li>
+          <li><small>Operations desk, job queue</small><b>Search every report</b>Staff type one phrase and find the same problem in every language.</li>
         </ol>
-        <p>Param 2 never writes an answer. A person confirms each match, and plain code checks the refund conditions.</p>
+        <p>Each call turns text into 2,048 numbers that stand for its meaning, so the same complaint lands close together in any script. Param 2 never writes an answer. A person confirms each match, and plain code groups the jobs and checks the refund conditions.</p>
       </div>
       <div id="match" class="match"></div>
       <figure class="score">

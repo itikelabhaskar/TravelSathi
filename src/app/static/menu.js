@@ -25,7 +25,7 @@ const TEXT = {
   ask: ["Choose on that screen", "उसी स्क्रीन पर चुनें", "அந்தத் திரையில் தேர்வு", "ఆ స్క్రీన్‌లో ఎంచుకోండి"],
   save: ["Save settings", "सेटिंग सहेजें", "சேமிக்க", "సేవ్ చేయండి"],
   matching: ["Matching", "मिलान", "பொருத்தம்", "సరిపోలిక"],
-  explain: ["What Param 2 does", "Param 2 क्या करता है", "Param 2 என்ன செய்கிறது", "Param 2 ఏమి చేస్తుంది"],
+  explain: ["Where we use Param 2", "Param 2 कहाँ इस्तेमाल होता है", "Param 2 எங்கே பயன்படுகிறது", "Param 2 ఎక్కడ వాడుతున్నాం"],
 };
 const LANGS = ["en", "hi", "ta", "te"];
 const replay = document.documentElement.hasAttribute("data-replay");

@@ -88,7 +88,7 @@ select{padding:8px 10px;margin-left:6px;font:600 14px DM,system-ui;min-height:44
 }
 @media(max-width:365px){.actions a{padding:0 9px;font-size:12px}.trip i{display:none}.byline{font-size:10px}.row h2{font-size:22px}}
 @media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important;scroll-behavior:auto!important}}
-/* What Param 2 does */
+/* Where we use Param 2 */
 .param{margin:74px auto 0;width:93%;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.1fr);gap:44px 7%;align-items:start;scroll-margin-top:24px}
 .param h2{font-size:clamp(34px,3.4vw,52px)}
 .param-copy p{margin-top:16px;max-width:520px;color:var(--muted)}
@@ -127,16 +127,35 @@ select{padding:8px 10px;margin-left:6px;font:600 14px DM,system-ui;min-height:44
 .header .ts-menu{margin-left:18px}
 @media(max-width:800px){.param{grid-template-columns:minmax(0,1fr);gap:28px;margin-top:54px;width:97%}.score{grid-column:auto}}
 @media(max-width:640px){.match{padding:20px 16px;border-radius:20px}.said blockquote{font-size:19px}.score div{grid-template-columns:minmax(0,1fr) 44px;gap:3px 12px}.score div span{grid-column:1/-1;font-size:15px}.header .ts-menu{margin-left:8px}}
-/* Three ways in */
-.who{margin:26px auto 0;width:93%;scroll-margin-top:20px}
-.who .roles{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px;margin-top:16px}
-.role{display:grid;grid-template-columns:auto minmax(0,1fr);gap:2px 15px;align-content:start;padding:20px 22px;border:1px solid var(--edge);border-radius:22px;background:#fff;color:var(--ink);transition:border-color .2s,background .2s}
-.role svg{grid-row:1;width:34px;height:34px;fill:none;stroke:var(--jade);stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
-.role strong{align-self:center;font-size:22px;letter-spacing:-.04em;line-height:1.2}
-.role span{grid-column:1/-1;margin-top:9px;font-size:15.5px;line-height:1.45;color:var(--muted)}
-.role b{grid-column:1/-1;margin-top:12px;font-size:15px;font-weight:650;color:var(--jade);text-decoration:underline;text-underline-offset:5px;text-decoration-thickness:1px}
-.role:hover{border-color:var(--jade);background:#f3f8f4}
-.linked{margin-top:14px;font-size:15px;color:var(--muted)}
+.places{list-style:none;padding:0!important}
+.places li{padding:13px 0;border-top:1px solid var(--edge);margin:0!important}
+.places small{display:block;letter-spacing:0;text-transform:none;font-size:13.5px;font-weight:650;color:var(--jade)}
+.places b{display:block;font-size:18px;letter-spacing:-.02em}
 .param{margin-bottom:70px}
-@media(max-width:800px){.who{width:97%}.who .roles{grid-template-columns:minmax(0,1fr);gap:10px}}
-@media(max-width:640px){.who{margin-top:20px}.who h2{font-size:25px}.role{padding:14px 16px;border-radius:18px}.role svg{width:28px;height:28px}.role strong{font-size:19px}.role span{margin-top:5px;font-size:14.5px}.role b{margin-top:7px;font-size:14.5px}}
+/* Train on the left, flight on the right, one slanted seam */
+.hero-air{position:absolute;inset:0 0 0 auto;z-index:-2;width:37%;height:100%;object-fit:cover;object-position:88% 40%;clip-path:polygon(22% 0,100% 0,100% 100%,0 100%);animation:arrive 1.35s var(--ease)}
+.hero .hero-photo{width:72%;object-position:100% 54%}
+/* The role choice is the main thing on this page */
+.who{margin:38px auto 64px;scroll-margin-top:20px}
+.who h2{font-size:clamp(40px,4.5vw,68px);line-height:1}
+.who .row{align-items:end;gap:20px}
+.lead{margin-top:10px;font-size:19px;color:var(--muted)}
+.roles{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:18px;margin-top:26px}
+.role{--on:#fff;display:flex;flex-direction:column;min-height:352px;padding:30px 28px 28px;border-radius:28px;background:var(--jade);color:var(--on)}
+.role.crew{background:#ffbe66;--on:#132d2b}
+.role.desk{background:var(--ink)}
+.role>svg{width:58px;height:58px;margin-left:-5px;fill:none;stroke:currentColor;stroke-width:1.5;stroke-linecap:round;stroke-linejoin:round}
+.role h3{margin:18px 0 0;font-size:clamp(27px,2.5vw,36px);font-weight:660;letter-spacing:-.05em;line-height:1.05}
+.role p{margin:11px 0 24px;font-size:17px;line-height:1.45}
+.go{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:auto}
+.go a{display:flex;align-items:center;justify-content:center;gap:9px;min-height:58px;border-radius:99px;background:#fff;color:#132d2b;font-size:17px;font-weight:700;transition:background .2s}
+.go a:hover{background:#e2efe8}
+.go a:active{transform:scale(.98)}
+.go svg{width:23px;height:23px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.linked{margin-top:20px;font-size:16px;color:var(--ink)}
+.who .disclosure{margin-top:5px;font-size:14px}
+@media(max-width:1000px){.role{padding:24px 20px 20px}.go{grid-template-columns:1fr}.go a{min-height:52px}}
+@media(max-width:800px){.who{width:97%;margin:26px auto 44px}.roles{grid-template-columns:minmax(0,1fr);gap:12px;margin-top:18px}.role{display:grid;grid-template-columns:auto minmax(0,1fr);column-gap:13px;align-items:center;min-height:0;padding:20px 18px 18px;border-radius:24px}.role>svg{width:42px;height:42px;margin:0}.role h3{margin:0;font-size:27px}.role p{grid-column:1/-1;margin:9px 0 15px;font-size:16px}.go{grid-column:1/-1;grid-template-columns:1fr 1fr}
+.hero .hero-photo{width:100%;object-position:74% 54%}.hero-air{inset:0 0 auto auto;width:46%;height:47%;clip-path:polygon(30% 0,100% 0,100% 100%)}}
+/* Short hero on desktop, so all three roles and their buttons fit on the first screen */
+@media(min-width:1001px){.hero{min-height:340px}.copy{padding:26px 6% 44px}.copy h1{margin:12px 0;font-size:clamp(50px,4.2vw,62px)}.copy p{max-width:540px;font-size:18px}.actions{margin-top:16px}.actions a{min-height:50px}.byline{bottom:15px}.who{margin-top:28px}.who h2{font-size:clamp(40px,3.9vw,58px)}.lead{margin-top:6px}.roles{margin-top:20px}.role{min-height:296px;padding:22px 26px 24px}.role>svg{width:48px;height:48px}.role h3{margin-top:10px}.role p{margin:8px 0 18px}}

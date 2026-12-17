@@ -357,8 +357,9 @@ async function start() {
   S.lang = ["en", "hi", "ta", "te"].includes(saved) ? saved : "en";
   S.allDesks = !story && store.get("desks") === "all";
   const wanted = new URLSearchParams(location.search).get("staff") || store.get("staff");
-  S.me = S.staff.find((p) => p.id === wanted && p.trip_id) || null;
-  S.tripId = S.me?.trip_id;
+  const linked = new URLSearchParams(location.search).get("trip");   // from the landing page: this trip's crew, not the last one used
+  S.me = S.staff.find((p) => p.id === wanted && p.trip_id && (!S.content.trips[linked] || p.trip_id === linked)) || null;
+  S.tripId = S.me?.trip_id || linked;
   render();
   if (replay) window.addEventListener("storage", e => {
     if (e.key === (story ? "travelsathi-story-state" : "travelsathi-pages-state")) poll();

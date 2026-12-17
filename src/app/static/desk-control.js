@@ -10,6 +10,7 @@ let el = {};
 let rows = new Map();
 let routeSig = "";
 let tripId = null;
+let linked = new URLSearchParams(location.search).get("trip");   // a link to one trip wins once, then the choice is saved
 let again = () => {};
 
 const pickTrip = (id) => (desk.trips.has(id) ? id : desk.tripList[0].id);
@@ -18,7 +19,9 @@ export function mount(root, refresh) {
   again = refresh;
   rows = new Map();
   routeSig = "";
-  tripId = pickTrip(store.get("trip"));
+  tripId = pickTrip(linked || store.get("trip"));
+  if (linked) store.set("trip", tripId);
+  linked = null;
   el = {};
   el.h1 = h("h1", { class: "big rise", tabindex: "-1" }, "Loading the control room");
   el.h1.style.setProperty("--d", "1");

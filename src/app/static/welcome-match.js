@@ -1,4 +1,4 @@
-// "What Param 2 does": one message in, Param 2's closest issues or official rule out. Same endpoints as the passenger app.
+// "Where we use Param 2": one message in, Param 2's closest issues or official rule out. Same endpoints as the passenger app.
 import { api, h } from "./api.js";
 
 const TRIP = { trip_id: "12622-2026-12-17", unit: "B3" };

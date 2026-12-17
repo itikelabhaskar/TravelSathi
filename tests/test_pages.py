@@ -124,9 +124,9 @@ def test_welcome_links_reach_all_modes(ctx):
     w.wait_for_selector("#service:visible")
     assert "saved Param 2 matches" in w.inner_text("#service")
     assert "Saved Param 2 results" in w.inner_text(".byline")
-    assert w.locator("main a[href='passenger.html']").count() == 1
-    assert w.locator("main a[href='desk.html']").count() == 1
-    assert w.locator("main a[href='crew.html']").count() == 1
+    assert w.locator("main a[href^='passenger.html?trip=']").count() == 2
+    assert w.locator("main a[href^='desk.html?trip=']").count() == 2
+    assert w.locator("main a[href^='crew.html?trip=']").count() == 2
     assert w.locator("main a[href='demo.html']").count() == 1
 
 
@@ -149,7 +149,7 @@ def test_passenger_sample_flow_reaches_staff_board(ctx, site):
     crew.locator(".job").first.wait_for()
     assert crew.locator(".job").count() == 1
     welcome = ctx.open("index.html")
-    assert welcome.locator(".door").count() == 2
+    assert welcome.locator(".go a").count() == 6   # three roles, each by train or flight
     assert not any(w.bad or w.errors for w in ctx.watches), [(w.bad, w.errors) for w in ctx.watches]
 
 
@@ -300,7 +300,7 @@ def test_mobile_handoff_replay_and_manual_rights(ctx, site):
     page = ctx.open("")
     assert page.evaluate("document.documentElement.scrollWidth <= innerWidth")
     page.select_option("#language", "hi")
-    page.locator(".tickets .trip").first.click()
+    page.get_by_role("link", name="Passenger, train").click()
     page.wait_for_selector("#text")
     assert page.locator("html").get_attribute("lang") == "hi"
     assert "B3" in page.locator("#tripbar").inner_text()
@@ -356,7 +356,7 @@ def test_responsive_journey_and_air_rights(ctx, site, width, height):
     page.set_viewport_size({"width": width, "height": height})
     page.evaluate("document.fonts.ready")
     assert page.evaluate("document.documentElement.scrollWidth <= innerWidth")
-    page.locator(".trip").last.click()
+    page.get_by_role("link", name="Passenger, flight").click()
     page.wait_for_selector("#text")
     assert "DA 214" in page.inner_text("#tripbar")
     for language in ["en", "hi", "ta", "te"]:
@@ -674,3 +674,13 @@ def test_privacy_matches_the_server_and_cleans_pending_legacy_text(ctx):
     p.reload()
     p.wait_for_function("() => localStorage.getItem('ts:previous:outbox') === '[]'")
     assert call(p, "/api/jobs")["body"]["jobs"][0]["reports"][0]["text"] == "booking ref [PNR]"
+
+
+def test_landing_page_opens_each_role_on_the_chosen_trip(ctx):
+    page = ctx.open("index.html")
+    page.get_by_role("link", name="On-board crew, flight").click()
+    page.locator("[data-staff='S-CAB-1']").wait_for()
+    assert not page.locator("[data-staff='S-TTE-1']").is_visible()
+    page = ctx.open("index.html")
+    page.get_by_role("link", name="Operations desk, flight").click()
+    page.locator(".trips [data-trip^='DA214'][aria-pressed=true]").wait_for(state="attached")
