@@ -88,7 +88,7 @@ How we kept the numbers honest:
 - **API and local predictions.** Both returned the same top two suggestions in the same order on all 182 prompts.
 - **Unrelated input.** All 28 unrelated challenge examples were flagged as uncertain.
 - **Latency.** Median API round trip 734 ms, 95th percentile 1,672 ms, over 182 requests.
-- **A person confirms.** The urgent question appeared on 27/28 urgent reports, and the passenger always chooses the final issue. A browser test checks that any passenger can pick security and reach the helpline in one tap.
+- **A person confirms.** The urgent question appeared on 27/28 urgent reports, and the passenger always chooses the final issue. A browser test replays a Telugu report where security ranked second: the passenger picks it from the two offered and gets the 139 helpline.
 - **Tests.** 515 unit, API and Playwright browser tests, 115 of them with the model. [CI](.github/workflows/pages.yml) runs the data audit, score checks and tests before each deploy.
 
 Check the saved results yourself, with no key and no download:
