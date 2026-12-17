@@ -14,9 +14,11 @@ import sys
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[2]
+sys.path.insert(0, str(ROOT.parent))
 sys.path.insert(0, str(ROOT))
 
 from app.content import passage, public_passage  # noqa: E402  (standard library only)
+from tools.pages.benchmarks import build_report  # noqa: E402
 
 STATIC = ROOT / "app" / "static"
 CONTENT = ROOT / "app" / "content"
@@ -51,6 +53,8 @@ def public_content() -> dict:
 
 def fix_url(value: str) -> str | None:
     """A site-absolute URL as a relative one. None means: drop the element (it needs the server)."""
+    if value == "https://itikelabhaskar.github.io/TravelSathi/benchmarks.html":
+        return "benchmarks.html"
     if not value.startswith("/") or value.startswith("//"):
         return value
     if value.startswith("/api/"):
@@ -148,6 +152,7 @@ def build(out: Path) -> Path:
     for name in (*SCRIPTS, "rank.js", "index.json", "index.f32"):
         shutil.copy(HERE / name, out / name)
     shutil.copy(data, out / "data.json")
+    build_report(out)
     (out / "pages-content.json").write_text(json.dumps(public_content(), ensure_ascii=False, separators=(",", ":")), encoding="utf-8")
     (out / ".nojekyll").write_text("", encoding="utf-8")
     for line in leftovers(out):

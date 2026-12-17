@@ -11,7 +11,7 @@ import numpy as np
 from app.content import load_content
 from app.embedder import DIM, REVISION
 from app.matching import ASK_URGENT_SHARE, CARD_INSTRUCTION, SURE_SHARE, TEMPERATURE
-from app.privacy import mask
+from evaluation.audit import clean_reference, script
 from evaluation.capture import FROZEN, INDEX, QUESTIONS, verify_inputs
 from evaluation.keyword import LetterPatterns
 from evaluation.run import keyword_rank, load_rows, pair_scores
@@ -29,8 +29,11 @@ def inputs():
     expected.update({(lang, mode, None): 2 for lang in LANGUAGES for mode in ("rail", "air")})
     if Counter((r["language"], r["mode"], r["issue"]) for r in rows) != expected:
         raise ValueError("Incomplete or mislabeled challenge")
-    if any(not r["text"] or r["text"] != mask(r["text"]) for r in rows):
-        raise ValueError("Unclean input")
+    scripts = {"hi": "DEVANAGARI", "mr": "DEVANAGARI", "ta": "TAMIL", "te": "TELUGU",
+               "hi-Latn": "LATIN", "ta-Latn": "LATIN", "en": "LATIN"}
+    for row in rows:
+        if not clean_reference(row["text"]) or script(row["text"]) != scripts[row["language"]]:
+            raise ValueError(f"Review encoding, privacy or script for {row['id']}")
     return rows, cards
 
 
@@ -88,6 +91,7 @@ def verify_scores(rows, cards, predictions, vectors, lengths):
                 pred["ask_urgent"] != (urgent >= ASK_URGENT_SHARE) or
                 not np.allclose(pred["scores"], shares[:2], rtol=0, atol=1e-5)):
             raise ValueError(f"Ranking, share or decision mismatch on {row['id']}")
+    return raw
 
 
 def evaluate(folder=SAVED):

@@ -1,0 +1,187 @@
+{
+  "by_desk": {
+    "rail-catering": 70,
+    "rail-cleaning": 219,
+    "rail-control": 751,
+    "rail-electrical": 93,
+    "rail-linen": 102,
+    "rail-medical": 11,
+    "rail-police": 124,
+    "rail-water": 44
+  },
+  "checkpoint": "87559b19396cd2de69b45854e4b148fb06fa047c",
+  "confusion": {
+    "rail-catering": {
+      "rail-catering": 48,
+      "rail-cleaning": 2,
+      "rail-control": 6,
+      "rail-linen": 1,
+      "rail-medical": 3,
+      "rail-police": 3,
+      "rail-ticketing": 1,
+      "rail-water": 6
+    },
+    "rail-cleaning": {
+      "rail-catering": 2,
+      "rail-cleaning": 147,
+      "rail-control": 17,
+      "rail-electrical": 18,
+      "rail-linen": 12,
+      "rail-medical": 5,
+      "rail-police": 6,
+      "rail-ticketing": 3,
+      "rail-water": 9
+    },
+    "rail-control": {
+      "rail-catering": 13,
+      "rail-cleaning": 2,
+      "rail-control": 710,
+      "rail-electrical": 2,
+      "rail-medical": 15,
+      "rail-police": 6,
+      "rail-ticketing": 3
+    },
+    "rail-electrical": {
+      "rail-control": 24,
+      "rail-electrical": 61,
+      "rail-linen": 1,
+      "rail-medical": 4,
+      "rail-ticketing": 2,
+      "rail-water": 1
+    },
+    "rail-linen": {
+      "rail-cleaning": 3,
+      "rail-control": 12,
+      "rail-electrical": 6,
+      "rail-linen": 62,
+      "rail-medical": 4,
+      "rail-police": 1,
+      "rail-ticketing": 14
+    },
+    "rail-medical": {
+      "rail-medical": 11
+    },
+    "rail-police": {
+      "rail-catering": 3,
+      "rail-cleaning": 2,
+      "rail-control": 20,
+      "rail-electrical": 2,
+      "rail-linen": 1,
+      "rail-medical": 5,
+      "rail-police": 74,
+      "rail-ticketing": 17
+    },
+    "rail-water": {
+      "rail-cleaning": 3,
+      "rail-control": 3,
+      "rail-linen": 1,
+      "rail-medical": 1,
+      "rail-water": 36
+    }
+  },
+  "dataset": "faizmubeen/indian_railways_complaint_tweets",
+  "desks": {
+    "rail-catering": {
+      "first": 48,
+      "first_two": 56,
+      "n": 70,
+      "tfidf": 20,
+      "uncertain": 23,
+      "urgent_prompt": 7
+    },
+    "rail-cleaning": {
+      "first": 147,
+      "first_two": 176,
+      "n": 219,
+      "tfidf": 65,
+      "uncertain": 68,
+      "urgent_prompt": 11
+    },
+    "rail-control": {
+      "first": 710,
+      "first_two": 737,
+      "n": 751,
+      "tfidf": 587,
+      "uncertain": 131,
+      "urgent_prompt": 17
+    },
+    "rail-electrical": {
+      "first": 61,
+      "first_two": 85,
+      "n": 93,
+      "tfidf": 54,
+      "uncertain": 39,
+      "urgent_prompt": 4
+    },
+    "rail-linen": {
+      "first": 62,
+      "first_two": 84,
+      "n": 102,
+      "tfidf": 59,
+      "uncertain": 32,
+      "urgent_prompt": 6
+    },
+    "rail-medical": {
+      "first": 11,
+      "first_two": 11,
+      "n": 11,
+      "tfidf": 5,
+      "uncertain": 2,
+      "urgent_prompt": 11
+    },
+    "rail-police": {
+      "first": 74,
+      "first_two": 104,
+      "n": 124,
+      "tfidf": 25,
+      "uncertain": 33,
+      "urgent_prompt": 84
+    },
+    "rail-water": {
+      "first": 36,
+      "first_two": 40,
+      "n": 44,
+      "tfidf": 30,
+      "uncertain": 13,
+      "urgent_prompt": 0
+    }
+  },
+  "diagnostics": {
+    "encoding_or_unicode_changed": 229,
+    "generic_tag": 1462,
+    "identifier_pattern": 181,
+    "link_or_handle": 859,
+    "retained_with_5_indic_letters": 3
+  },
+  "funnel": {
+    "exact_copies": 24,
+    "near_copies": 16,
+    "not_complaint": 1920,
+    "residual_risk": 8,
+    "retained": 1414,
+    "source": 4535,
+    "too_long": 1,
+    "unmapped": 1152
+  },
+  "mapping": {
+    "bed roll": "rail-linen",
+    "catering & vending service": "rail-catering",
+    "cleanliness": "rail-cleaning",
+    "electrical equipment": "rail-electrical",
+    "medical assistance": "rail-medical",
+    "punctuality": "rail-control",
+    "security": "rail-police",
+    "water availability": "rail-water"
+  },
+  "model_calls": 103,
+  "model_texts": 2141,
+  "paired": {
+    "cleaned_first": 137,
+    "gained": 8,
+    "lost": 4,
+    "minimal_first": 133,
+    "n": 186
+  },
+  "revision": "f2a3e5f9491324a9acaf4210558ad413583860c5",
+  "sha256": "cf8fb6b9743e7cfdb51d26358149799cc1719770e89979992de2dfe5c9ad891c"
+}

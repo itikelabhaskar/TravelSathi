@@ -2,7 +2,7 @@
 
 **Three passengers report a broken AC in three languages. One technician gets one job.**
 
-[Open TravelSathi](https://itikelabhaskar.github.io/TravelSathi/) · [Play the guided demo](https://itikelabhaskar.github.io/TravelSathi/demo.html) · [Try your own words on ZeroGPU](https://huggingface.co/spaces/itikelabhaskar/TravelSathi) · [Watch the 79-second video](extra/travelsathi-demo.mp4)
+[Open TravelSathi](https://itikelabhaskar.github.io/TravelSathi/) · [Play the guided demo](https://itikelabhaskar.github.io/TravelSathi/demo.html) · [Try your own words on ZeroGPU](https://huggingface.co/spaces/itikelabhaskar/TravelSathi) · [Watch the 79-second video](extra/travelsathi-demo.mp4) · [Explore the benchmarks](https://itikelabhaskar.github.io/TravelSathi/benchmarks.html)
 
 People on an interstate train can describe the same problem in completely different words and scripts. TravelSathi lets passengers report it in their own language, see who is responding and challenge a repair that didn't work. Staff see the original messages alongside a shared issue label. Passengers can also check which evidence to collect before leaving.
 
@@ -42,6 +42,16 @@ A Space iframe may have separate storage. Open the app in a full tab for the mul
 
 [![Verification and deployment](https://github.com/itikelabhaskar/TravelSathi/actions/workflows/pages.yml/badge.svg)](https://github.com/itikelabhaskar/TravelSathi/actions/workflows/pages.yml)
 
+### Public railway posts
+
+Param 2’s first suggestion matched the expected desk on **1,149 of 1,414 posts (81.3%)** from an [external Indian Railways dataset](evaluation/rail-posts.md). Character TF-IDF matched 845 (59.8%). Giving each desk equal weight yields **74.8%** versus **48.3%**. The first two suggestions included the expected desk on 1,293 posts (91.4%). All uncertain matches counted.
+
+The labels come from the publisher. This measures agreement with those categories. Security was weakest at 74/124, which makes passenger correction important. Only three retained posts had at least five Indic-script letters. We evaluate multilingual behavior separately.
+
+[Inspect the mistakes by desk](https://itikelabhaskar.github.io/TravelSathi/benchmarks.html#rail) · [Cleaning and sampling](evaluation/rail-posts.md#what-survived-cleaning) · [Aggregate counts](evaluation/rail-results.json)
+
+### Multilingual synthetic tests
+
 Start with the [182 public prompts](evaluation/challenge.csv). The [test protocol](evaluation/challenge.md), [query vectors](evaluation/open/queries.npz), [local predictions](evaluation/open/observed.json) and [event API decisions](evaluation/open/event-api.json) are included. These synthetic cases were frozen before scoring. Their author knew the categories. This is a reproducible regression test, separate from the earlier blind experiment.
 
 From the repository root, in a Python 3.12 virtual environment, set `$env:PYTHONPATH = "src"` in PowerShell or `export PYTHONPATH=src` in a POSIX shell.
@@ -50,9 +60,11 @@ From the repository root, in a Python 3.12 virtual environment, set `$env:PYTHON
 python -m pip install -r requirements-test.txt
 python -m evaluation.challenge --compare-api
 python -m evaluation.challenge --language te --errors
+python -m evaluation.profile
+python -m evaluation.rail_metrics
 ```
 
-No model download or API key is needed to check the saved results. [Re-run inference](evaluation/challenge.md#reproduce-the-run) to test the checkpoint itself.
+These commands recompute synthetic rankings from vectors and verify totals from the external confusion matrix. No model download or API key is needed to check the saved results. [Re-run inference](evaluation/challenge.md#reproduce-the-run) to test the checkpoint itself.
 
 | Open evaluation | TravelSathi | Character TF-IDF |
 | --- | ---: | ---: |
@@ -63,6 +75,10 @@ No model download or API key is needed to check the saved results. [Re-run infer
 The pairing check compares first choices on 3,402 same-mode, non-urgent pairs across language labels. These pairs reuse messages. They measure category agreement, not real incidents or staff hours saved. The passenger chooses the issue before the trip, location and time checks run.
 
 The intended issue appeared in the first two on **147/154** reports. All 28 unrelated examples were flagged as uncertain. Raw cosine also scored 140/154 first, so this run gives no evidence that centering alone improves top-one accuracy. The API and local weights agreed on the top two in order on 182/182 prompts. One uncertainty flag differed.
+
+**Across scripts.** We removed every Indian-script issue example, leaving 197 Latin-script examples including romanized Hindi and Tamil. On the 88 synthetic messages in Hindi, Marathi, Tamil and Telugu with no Latin letters, the right issue still ranked first on **78/88** and in the first two on **85/88**. Tamil in Latin script remained a weak spot in the full index, with 17/22 first choices correct against 19/22 for character matching.
+
+[Vector sizes and timing](evaluation/challenge.md#additional-checks-on-the-same-cases) cover four widths and 182 sequential API requests. The median round trip was 734 ms and the 95th percentile was 1,672 ms, including network and server time.
 
 **Where human confirmation mattered.** The urgent question appeared on 27/28 urgent reports and 4/126 ordinary ones. In [case C060](evaluation/challenge.csv#L61), a Telugu report about two people fighting ranked a seat dispute first and security second. The browser test verifies the passenger can choose security and get the helpline. The desk shows the passenger's choice. Opening **Why?** reveals the model's original suggestion. Always use official emergency channels for actual incidents.
 
@@ -131,13 +147,15 @@ The server uses [one adapter](src/app/embedder.py). The hosted app uses [browser
 | Welcome examples and guided story | Pages uses saved outputs. The full server uses the same suggestion, submission and rights routes, including the first welcome sample. |
 | [Replay generation](src/tools/pages/precompute.py), tests and evaluation | The same model encodes the 541 references and 348 report and 69 question samples for a full replay build. Evaluation scripts call the same matcher or the running server for each case. |
 
+The [public rail post evaluation](evaluation/rail-posts.md) ran offline with the same checkpoint and report instruction. After the three initialization batches, 100 local batches of 16 covered 1,414 cleaned posts and 186 paired comparisons. No external posts entered the app, Space or event API.
+
 For the public challenge, [capture.py](evaluation/capture.py) initializes the same matcher with three local reference batches and embeds each of 182 synthetic messages once. [live.py](evaluation/live.py) with `--challenge` sends those same messages to `/api/suggest` on a running API backend. Neither creates tickets. The offline verification loads recorded vectors and sends nothing.
 
 No embedding is requested for an empty report, a manual join, an urgent submission, a status update, a passenger vote or an eligibility calculation. A typed message may already have triggered a suggestion. The [browser ranker](src/tools/pages/rank.js) uses full vectors for decisions and a normalized 256-number prefix for staff comparisons.
 
 ## Data, tests and credits
 
-Run `python -m evaluation.audit` to verify the 541 reference inputs, 533 distinct normalized texts, clause references, duplicate scopes, script counts and [source ledger](docs/source-ledger.csv). These are short, complete inputs of 8–102 tokens with the model tokenizer. We normalize Unicode and digits, check near-duplicates and mask recognized email addresses, phone numbers, booking references and common identifiers before queuing. Unusual formats, personal names or addresses may remain. Use fictional data only.
+Run `python -m evaluation.audit` to verify the 541 reference inputs, 533 distinct normalized texts, clause references, duplicate scopes, script counts and [source ledger](docs/source-ledger.csv). These are short, complete inputs of 8–102 tokens with the model tokenizer. The audit flags broken encoding, markup, links, handles and unexpected control characters while allowing Indic joiners. Tamil-script references cover only two issue categories. Counts by script cannot identify each language or replace fluent review. We normalize Unicode and digits, check near-duplicates and mask recognized email addresses, phone numbers, booking references and common identifiers before queuing. Unusual formats, personal names or addresses may remain. Use fictional data only.
 
 ```sh
 python -m pip install -r requirements-dev.txt
@@ -149,6 +167,8 @@ python -m pytest -n 2 --model
 The second run also needs the downloaded checkpoint. The [verification workflow](.github/workflows/pages.yml) runs the data audit, overlap check, offline score verification and tests without weights before each Pages deployment. See [hosting and verification](docs/pages.md) for rebuilding assets and checking credentials.
 
 The [IRCTC rules](https://contents.irctc.co.in/en/RefundCancellationRules.pdf) and [March announcement](https://www.pib.gov.in/PressReleasePage.aspx?PRID=2244597&lang=1&reg=20) differ on voluntary cancellations. Affected cards link both and ask the passenger to check the booking. Flight sources include DGCA requirements and the Ministry of Civil Aviation passenger charter. The ledger records licences and dates. We distribute our own summaries and links.
+
+The external evaluation uses [faizmubeen’s railway posts](https://huggingface.co/datasets/faizmubeen/indian_railways_complaint_tweets) and [ftfy](https://github.com/rspeer/python-ftfy) for offline encoding repair. The source ledger records redistribution limits. Only aggregate results are included.
 
 BharatGen provides the [Param 2 weights](https://huggingface.co/bharatgenai/Param2-Embedding-1.4B) under Apache 2.0. FastAPI, Uvicorn, HTTPX, NumPy, PyTorch, Transformers, Gradio and Hugging Face Spaces support the app. [DM Sans](src/app/static/fonts/dm-sans-OFL.txt), [Anek](src/app/static/fonts/OFL.txt) and [Fraunces](src/app/static/fonts/fraunces-OFL.txt) are served locally under SIL OFL. The fictional train and aircraft illustrations were generated during design and compressed with FFmpeg.
 

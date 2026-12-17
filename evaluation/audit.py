@@ -3,11 +3,14 @@
 import argparse
 import csv
 import json
+import re
 import unicodedata
 from collections import Counter, defaultdict
 from difflib import SequenceMatcher
 from itertools import combinations
 from pathlib import Path
+
+from ftfy.badness import is_bad
 
 from app.content import load_content
 from app.matching import passage_texts
@@ -37,6 +40,16 @@ def script(text):
     return letters.most_common(1)[0][0] if letters else "NONE"
 
 
+ARTIFACT = re.compile(r"https?://|www\.|@|</?[a-z][^>]*>|&(?:amp|nbsp|#\d+);", re.I)
+
+
+def clean_reference(text):
+    """Reject suspect inputs for review. Preserve meaningful joiners in Indian scripts."""
+    return (bool(text.strip()) and text == normalize(text) == mask(text)
+            and not ARTIFACT.search(text) and not is_bad(text) and "\ufffd" not in text
+            and all(c in "\u200c\u200d" or unicodedata.category(c) not in {"Cc", "Cf"} for c in text))
+
+
 def token_ranges(path):
     """Count the same prefix and BOS that the pinned local encoder adds."""
     from tokenizers import Tokenizer
@@ -57,9 +70,13 @@ def audit():
         ledger = list(csv.DictReader(f))
     sources = {row["source_url"].split("#")[0] for row in ledger}
     errors = []
+    if len({row["source_id"] for row in ledger}) != len(ledger):
+        errors.append("Duplicate source ID in ledger")
     for row in ledger:
-        if not all(row[k] for k in ("source_id", "source_url", "accessed_on", "licence",
-                                     "attribution_text", "personal_data_risk", "changes_and_redactions")):
+        if not all((row.get(k) or "").strip() for k in (
+            "source_id", "source_url", "version_or_subset", "accessed_on", "language", "licence",
+            "attribution_text", "share_alike", "personal_data_risk", "changes_and_redactions", "redistribution_notes"
+        )):
             errors.append(f"Incomplete ledger entry {row['source_id']}")
         if row["source_url"].startswith("../") and not (ROOT / "docs" / row["source_url"]).is_file():
             errors.append(f"Missing source for {row['source_id']}")
@@ -81,16 +98,20 @@ def audit():
             errors.append(f"Duplicate id in {name}")
     by_text = defaultdict(list)
     scripts = Counter()
+    card_coverage = defaultdict(set)
     counts = Counter()
     for task, mode, key, text in references(content):
-        if not text.strip() or text != normalize(text) or mask(text) != text or "\ufffd" in text:
+        if not clean_reference(text):
             errors.append(f"Unclean reference in {task}/{key}")
         scopes = by_text[text.casefold()]
         if any(task == prior and (mode == other or "both" in (mode, other)) for prior, other in scopes):
             errors.append(f"Duplicate in the same retrieval pool for {key}")
         scopes.append((task, mode))
         counts[task] += 1
-        scripts[script(text)] += 1
+        alphabet = script(text)
+        scripts[alphabet] += 1
+        if task == "issues" and key != "off-topic":
+            card_coverage[alphabet].add(key)
     close = 0
     for a, b in combinations(by_text, 2):
         matcher = SequenceMatcher(None, a, b, autojunk=False)
@@ -99,6 +120,7 @@ def audit():
     return {"rows": dict(counts), "unique_normalized": len(by_text),
             "repeated_across_pools": sum(len(scopes) - 1 for scopes in by_text.values()),
             "similar_pairs_at_90_percent": close, "dominant_letter_script": dict(scripts),
+            "issue_categories_by_script": {s: len(keys) for s, keys in card_coverage.items()},
             "attributed_rules": len(content.rules), "attributed_passages": len(content.passages), "errors": errors}
 
 

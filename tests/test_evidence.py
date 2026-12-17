@@ -77,3 +77,19 @@ def test_browser_reference_metadata_covers_the_current_policy_catalogue():
     by_group = Counter(group for group, _, _ in meta["rows"])
     assert by_group == {"mean": 1, "issue": 366, "unrelated": 81, "rule": 11,
                         "example": 8, "excluded": 13, "summary": 62}
+
+
+def test_width_profile_reproduces_from_vectors_and_timings():
+    from evaluation.profile import profile
+
+    assert profile() == saved("open/profile.json")
+
+
+@pytest.mark.parametrize("artifact", [
+    "https://example.org/path", "@synthetic", "<br>", "&nbsp;", "text\u202e", "text\x00", "cafÃ©",
+])
+def test_reference_audit_catches_scrape_artifacts_and_preserves_joiners(artifact):
+    from evaluation.audit import clean_reference
+
+    assert not clean_reference("The fan is broken " + artifact)
+    assert clean_reference("చార్జింగ్ సాకెట్‌లో కరెంట్ లేదు.")

@@ -1,0 +1,143 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>Matching results · TravelSathi</title>
+  <link rel="icon" href="static/icon.svg" type="image/svg+xml">
+  <style>
+    @font-face{font-family:DM;src:url(static/fonts/dm-sans.woff2);font-weight:100 1000;font-display:swap}
+    @font-face{font-family:Fraunces;src:url(static/fonts/fraunces.woff2);font-weight:100 900;font-style:italic;font-display:swap}
+    :root{--ink:#132d2b;--green:#006355;--muted:#50645d;--line:#d8e0d9;--warm:#a55123}
+    *{box-sizing:border-box}
+    body{margin:auto;color:var(--ink);background:#fafaf7;font:16px/1.48 DM,system-ui,sans-serif;max-width:1060px;padding:0 clamp(16px,4vw,48px) 40px}
+    header,nav,.brand,.name,.cell{display:flex;align-items:center}
+    header{justify-content:space-between;height:76px;border-bottom:1px solid var(--line)}
+    a{color:var(--green);font-weight:650;text-underline-offset:4px}
+    .brand{gap:9px;letter-spacing:-1px;font-size:21px;font-weight:800;color:var(--ink);text-decoration:none}
+    h1,h2,p{margin:0}
+    h1{font-size:clamp(34px,5vw,54px);line-height:1.06;letter-spacing:-.05em;margin:36px 0 22px}
+    em{font:italic 430 1em Fraunces,Georgia,serif;color:var(--green);letter-spacing:-.04em}
+    nav{gap:24px;border-bottom:1px solid var(--line);margin-bottom:24px}
+    nav a{display:grid;place-items:center;min-height:46px;border-bottom:3px solid transparent;color:var(--muted);text-decoration:none}
+    nav a[aria-current]{color:var(--green);border-color:var(--green)}
+    a:focus-visible,summary:focus-visible{outline:3px solid var(--warm);outline-offset:3px}
+    h2{font-size:clamp(21px,3.4vw,30px);line-height:1.2;letter-spacing:-.03em;margin-bottom:8px}
+    p{color:var(--muted);max-width:75ch}
+    .stats{display:grid;grid-template-columns:repeat(3,1fr);background:#e7f1eb;border-radius:18px;margin:22px 0 24px;padding:20px 0}
+    .stats div{display:grid;padding:0 8%;gap:2px}
+    .stats div+div{border-left:1px solid #bdcfc3}
+    .stats div:first-child strong{color:var(--green)}
+    .stats span,small{font-size:14px;color:#3e5c50}
+    .stats span{font-weight:650}
+    strong{font-size:clamp(26px,4.5vw,42px);letter-spacing:-.045em;line-height:1.25}
+    details{border-bottom:1px solid var(--line)}
+    summary,.legend{display:grid;grid-template-columns:1fr 1.55fr 1.55fr;align-items:center;column-gap:3%}
+    .legend{font-size:14px;font-weight:650;color:var(--muted);padding:0 0 12px;border-bottom:1px solid var(--line)}
+    .legend span+span{color:var(--green)}
+    .legend span:last-child{color:var(--warm)}
+    .name{gap:10px;font-weight:650}
+    .name::before{content:"";width:6px;height:6px;flex:none;border:solid var(--muted);border-width:0 1.8px 1.8px 0;transform:rotate(-45deg)}
+    details[open] .name::before{transform:rotate(45deg)}
+    summary{list-style:none;cursor:pointer;min-height:54px;padding:12px 0}
+    summary::-webkit-details-marker{display:none}
+    summary:hover .name{color:var(--green);text-decoration:underline;text-underline-offset:3px}
+    .cell{display:grid;grid-template-columns:minmax(0,1fr) 8ch 6ch;text-align:right;font-size:14px;color:var(--muted);gap:7px;font-variant-numeric:tabular-nums;white-space:nowrap}
+    .cell b{color:var(--ink);font-weight:620}
+    .sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+    .track{background:#e2e8e2;display:block;flex:1;height:9px;border-radius:5px;overflow:hidden}
+    .track i{display:block;height:100%;background:var(--green);border-radius:inherit}
+    .cell:last-child i{background:#ba6836}
+    details p{font-size:15px;padding:0 0 16px 18px}
+    .notes{margin-top:24px;display:grid;gap:14px}
+    .notes b{color:var(--ink)}
+    footer{border-top:1px solid var(--line);padding:20px 0;margin-top:32px;color:var(--muted);font-size:14px}
+    footer a{display:inline-block;padding:8px 0}
+    section+section{margin-top:24px}section{scroll-margin-top:300px}
+    [hidden]{display:none}
+    @media(max-width:740px){
+      header{height:64px;font-size:14px}.brand{font-size:18px}
+      h1{margin:24px 0 12px}nav{gap:18px;font-size:14px;margin-bottom:20px}
+      body{font-size:15px}.stats{padding:12px 14px;gap:8px;grid-template-columns:1fr;margin:18px 0}
+      .stats div{padding:0;display:flex;align-items:center;justify-content:space-between;gap:6px}
+      .stats div+div{border:0}.stats span{flex:1;font-size:13px}.stats small{font-size:12px;width:85px;text-align:right}
+      strong{font-size:21px}summary,.legend{grid-template-columns:1fr 1fr;gap:7px 7%}
+      .name{grid-column:1/-1}.legend span:first-child{display:none}.legend{font-size:13px}
+      .cell{grid-template-columns:1fr auto;font-size:13px;gap:5px}.track{grid-column:1/-1;height:7px}
+    }
+    @media(max-width:380px){nav{font-size:13px;gap:12px}.stats small{width:73px;font-size:11px}#widths small{display:none}.stats{padding:12px 10px}}
+    @media print{section[hidden]{display:block}nav{display:none}details{break-inside:avoid}}
+  </style>
+</head>
+<body>
+  <header>
+    <a class="brand" href="index.html"><img src="static/icon.svg" alt="" width="30" height="30">TravelSathi</a>
+    <a href="demo.html">Watch the demo →</a>
+  </header>
+  <main>
+    <h1>How well does it <em>match?</em></h1>
+    <nav aria-label="Choose an evaluation">
+      <a href="#rail">Rail posts</a>
+      <a href="#languages">Languages</a>
+      <a href="#widths">Vector sizes</a>
+    </nav>
+    <section id="rail" aria-label="Public rail posts">
+      <h2>Did the first suggestion lead to the right desk?</h2>
+      <p>We mapped eight categories in public posts about Indian Railways to crew desks. We counted every retained post, including $uncertain uncertain matches. Passengers still choose the final issue.</p>
+      <div class="stats">$rail_stats</div>
+      <div class="legend"><span>Source category</span><span>Param 2</span><span>Character TF-IDF</span></div>
+      $rail_rows
+      <div class="notes">
+        <p><b>Open a row to see the mix-ups.</b> Across $rail_n posts, the first two suggestions included the expected desk $rail_two times. Giving each category equal weight, first-choice recall was $rail_macro for Param 2 and $lexical_macro for character matching.</p>
+        <p><b>Did extra cleaning help?</b> On $pair_n posts, matches went from $pair_minimal_first after privacy filtering to $pair_cleaned_first after encoding repair and tag cleanup. That corrected $pair_gained choices and introduced $pair_lost errors. The difference is small.</p>
+        <p><b>What the labels mean.</b> The publisher’s categories are proxies. Security was weakest at 74/124. The medical sample had only 11 posts. We have no verified dispatches or outcomes. Only $indic retained posts had five or more Indic-script letters. Use the language test for controlled multilingual examples.</p>
+        <p><a href="https://huggingface.co/datasets/faizmubeen/indian_railways_complaint_tweets/tree/f2a3e5f9491324a9acaf4210558ad413583860c5">Source dataset by faizmubeen ↗</a></p>
+      </div>
+    </section>
+    <section id="languages" aria-label="Synthetic language tests">
+      <h2>Did the correct issue come first?</h2>
+      <p>Each language and script group has one test per issue. These synthetic examples cover 11 rail and 11 flight issues. They test a different question from the public rail posts.</p>
+      <div class="stats">$synthetic_stats</div>
+      <div class="legend"><span>Language</span><span>Param 2</span><span>Character TF-IDF</span></div>
+      $language_rows
+      <div class="notes">
+        <p><b>Across scripts.</b> With only $examples Latin-script examples in the index, Param 2 still found the correct issue first for $cross_first of $cross_n Hindi, Marathi, Tamil and Telugu messages. It found $cross_two in the first two. The index included romanized Hindi and Tamil.</p>
+        <p><b>Small groups matter.</b> Each answer shifts the score by 4.5 percentage points. Character matching did better on Tamil written in Latin script. Open any row for the urgent prompts and second choices.</p>
+        <p><b>One consequential miss.</b> On a Telugu report of a fight, a seat dispute ranked first and security second. The passenger can correct the suggestion. All 28 unrelated prompts received an uncertainty warning.</p>
+      </div>
+    </section>
+    <section id="widths" aria-label="Vector sizes and latency">
+      <h2>How much of each vector do we need?</h2>
+      <p>We shortened the saved Param 2 vectors and normalized them again before centering. Each row uses the same 154 in-scope synthetic messages. Open a row to see memory use and changed answers.</p>
+      <div class="stats">
+        <div><span>Top two agree</span><strong>$both_in_order/$n</strong><small>API and local, in order</small></div>
+        <div><span>Median response</span><strong>$p50_ms ms</strong><small>Event API</small></div>
+        <div><span>95th percentile</span><strong>$p95_ms ms</strong><small>Event API</small></div>
+      </div>
+      <div class="legend"><span>Vector size</span><span>Correct first</span><span>Correct in first two</span></div>
+      $width_rows
+      <div class="notes">
+        <p><b>The app uses 2,048 dimensions for suggestions.</b> Only two correct first choices separate the best and worst counts in this sample. Staff comparisons in the browser use 256 dimensions.</p>
+        <p><b>How we timed it.</b> The API and local model agreed on both suggestions in order. The client sent $n sequential requests to the running server, including 28 unrelated examples. Times include app processing, network and the event API at full width. They do not measure GPU inference alone or Space performance.</p>
+        <p><a href="https://bharatgen.com/blogs/introducing-param-2-embedding-model/">BharatGen’s vector size study ↗</a></p>
+      </div>
+    </section>
+  </main>
+  <footer>TravelSathi · Param 2 Embedding 1.4B · Evaluated 17 December 2026<br>
+    <a href="benchmarks.json" download>Download aggregate results</a>
+  </footer>
+  <script>
+    const links = [...document.querySelectorAll("nav a")];
+    function show() {
+      const selected = links.find(a => a.hash === location.hash) || links[0];
+      for (const link of links) {
+        if (link === selected) link.setAttribute("aria-current", "page");
+        else link.removeAttribute("aria-current");
+        document.querySelector(link.hash).hidden = link !== selected;
+      }
+    }
+    window.addEventListener("hashchange", show);
+    show();
+  </script>
+</body>
+</html>

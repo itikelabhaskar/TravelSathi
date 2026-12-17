@@ -23,7 +23,7 @@ python src/tools/pages/precompute.py
 python src/tools/pages/build.py _site
 ```
 
-The first command stores 541 reference vectors and a centering vector. The second records example results for replay. The third copies a fixed list of browser assets and the static application. It excludes the database, credentials, weights, tests and server code. The Pages workflow deploys the contents of this build directory.
+The first command stores 541 reference vectors and a centering vector. The second records example results for replay. The third copies the browser assets and builds a [results page](https://itikelabhaskar.github.io/TravelSathi/benchmarks.html) and downloadable aggregate JSON from the checked-in counts. It needs the evaluation directory but no third-party package or network access. It excludes the database, credentials, weights, tests and server code. The Pages workflow deploys the contents of this build directory.
 
 The browser stores simulated jobs and the first 256 normalized vector components for staff comparisons. Live input is trimmed, normalized and masked. The full query vector and direct key are held in memory. Use a private browsing session and clear site data after a demonstration.
 

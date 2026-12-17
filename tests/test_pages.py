@@ -765,3 +765,32 @@ def test_nearby_cancellation_and_delay_are_separate_choices(ctx):
     p.wait_for_selector(".rule input")
     assert not p.locator(".official").count()
     assert not p.watch.errors
+
+
+@pytest.mark.parametrize("width", [320, 768, 1280])
+def test_benchmarks_compare_on_a_fixed_scale_and_show_counts(ctx, width, site):
+    page = ctx.open("")
+    page.set_viewport_size({"width": width, "height": 800})
+    page.locator('a[href="benchmarks.html"]').click()
+    page.wait_for_selector("#rail summary")
+    saved = json.loads((site["dir"] / "benchmarks.json").read_text(encoding="utf-8"))
+    assert set(saved) == {"rail_posts", "rail_summary", "synthetic", "profile"}
+    assert saved["rail_summary"]["n"] == 1414
+    assert saved["profile"]["cross_script"]["total"]["first"] == 78
+    assert f'{saved["rail_summary"]["first"]:,} of 1,414' in page.inner_text("#rail")
+    for group, count in (("rail", 8), ("languages", 7), ("widths", 4)):
+        page.locator(f'nav a[href="#{group}"]').click()
+        section = page.locator(f"section#{group}")
+        section.wait_for(state="visible")
+        assert page.locator("section:visible").count() == 1
+        assert section.locator("details").count() == count
+        section.locator("summary").first.click()
+        assert section.locator("details[open] p").first.is_visible()
+        tracks = section.locator(".track").evaluate_all("els => els.map(e => e.clientWidth)")
+        assert min(tracks) > 40 and max(tracks) - min(tracks) <= 1
+        assert page.evaluate("document.documentElement.scrollWidth <= innerWidth")
+    assert "142/154" in section.inner_text()
+    page.go_back()
+    page.wait_for_selector("#languages:visible")
+    assert "17/22" in page.inner_text("#languages")
+    assert not page.watch.errors and not page.watch.bad

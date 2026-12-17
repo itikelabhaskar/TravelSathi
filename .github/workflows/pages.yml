@@ -41,6 +41,8 @@ jobs:
           python -m evaluation.audit
           python -m evaluation.overlap
           python -m evaluation.challenge --compare-api
+          python -m evaluation.profile
+          python -m evaluation.rail_metrics
       - name: Run API, ranking and browser regression tests
         run: python -m pytest -m "not model" -n 2 -q --tb=short --junitxml=reports/tests.xml
       - name: Keep the test report

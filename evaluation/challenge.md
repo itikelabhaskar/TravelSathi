@@ -46,9 +46,36 @@ The shared-word baseline ranked 74/154 correctly and character TF-IDF ranked 100
 
 **Two failure cases.** Use `python -m evaluation.challenge --case C002` to inspect a Hindi cooling complaint that ranked excessive cold first. Case C060 missed the urgent question on a Telugu report of a fight. Both cases have the correct category second. [Browser tests](../tests/test_challenge.py) check that the chosen second category reaches the right desk, and that no report is filed before the passenger acts.
 
+## Additional checks on the same cases
+
+These are exploratory comparisons after the original run. No card, threshold or deployed vector changed. Run `python -m evaluation.profile` to regenerate [the profile](open/profile.json) from saved vectors and API timings.
+
+**Can we retrieve across scripts?** Restrict the index to 197 issue examples in which every letter is Latin, including romanized Hindi and Tamil. Refit the mean on those examples only. All 22 categories remain available. Test only the 88 in-scope Hindi, Marathi, Tamil and Telugu messages that have no Latin letters. Rank within the correct mode at 2,048 dimensions.
+
+| Group | Correct first | In first two |
+| --- | ---: | ---: |
+| Hindi | 19/22 | 21/22 |
+| Marathi | 20/22 | 21/22 |
+| Tamil | 20/22 | 22/22 |
+| Telugu | 19/22 | 21/22 |
+| Combined | **78/88** | **85/88** |
+
+The full index scored 81/88 first on these same prompts. Tamil-script examples cover only two issue categories in that index. This limits direct character matching in Tamil. The restricted run tests script transfer. It cannot establish performance on unseen languages or naturally occurring passenger messages.
+
+**Vector width.** Following [BharatGen's prefix method](https://bharatgen.com/blogs/introducing-param-2-embedding-model/), keep the first coordinates of the original unit vectors and normalize each prefix. Recompute the reference mean, subtract it from examples and queries, then normalize again. Use the same 154 in-scope cases throughout. Storage is per float32 vector excluding metadata. The rerun measures ranking only, with no fresh inference.
+
+| Dimensions | Per vector | First | In first two | First choices changed from 2,048 |
+| ---: | ---: | ---: | ---: | ---: |
+| 2,048 | 8 KiB | 140 | 147 | 0 |
+| 1,024 | 4 KiB | 142 | 147 | 4 |
+| 512 | 2 KiB | 140 | 147 | 9 |
+| 256 | 1 KiB | 141 | 147 | 4 |
+
+**Observed latency.** For the 182 serial calls in the [saved API run](open/event-api.json), client time was 734 ms at p50 and 1,672 ms at p95. We use nearest rank on whole milliseconds from request start through JSON decoding. This includes the local server, network, provider and ranking. Hardware behind the API is unknown. These numbers cannot be compared directly with BharatGen's GPU-only setup or used as a forecast for the Space.
+
 ## Reproduce the run
 
 1. Follow the [root setup](../README.md#run-locally) for Python 3.12 and the import path. For a quick offline check install `requirements-test.txt` and run `python -m evaluation.challenge --compare-api`. Use `--language ta-Latn`, `--mode air`, `--errors` or `--json` to inspect a subset or see every recorded miss.
 2. The verifier checks file fingerprints and row order, reconstructs the raw cosine control using the per-example lengths and the mean, and independently recalculates the scores against the [shipped matrix](../src/tools/pages/index.f32). No inference occurs. The full test suite also compares browser results with the stored model run on every prompt. Scores allow for float rounding. IDs and decisions must agree exactly.
-3. For fresh inference, install `requirements.txt`, download the pinned model as described in the README, and run `python -m evaluation.capture .local/recheck`. Choose an unused folder. Then run `python -m evaluation.challenge --from-dir .local/recheck --compare-api`. The reference run used CPU float32 and the checkpoint pinned in [observed.json](open/observed.json). A different device can cause numerical differences.
+3. For fresh inference, install `requirements-dev.txt`, download the pinned model as described in the README, and run `python -m evaluation.capture .local/recheck`. Choose an unused folder. Then run `python -m evaluation.challenge --from-dir .local/recheck --compare-api`. The reference run used CPU float32 and the checkpoint pinned in [observed.json](open/observed.json). A different device can cause numerical differences.
 4. To compare with your own authorized event API, start an API-backed server at `127.0.0.1:8000` and run `python -m evaluation.live --challenge`. This sends 182 requests and prints JSON. Existing results remain unchanged. The saved [API run](open/event-api.json) used the same matcher and returned the same ordered pair on every case. On C123, a damaged bag in Telugu, only the API marked the prediction uncertain. Both backends got the first category wrong. The service does not advertise an exact checkpoint revision.

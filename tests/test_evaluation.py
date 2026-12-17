@@ -204,6 +204,8 @@ def test_shipped_index_ledger_and_evidence():
 
     check = audit()
     assert not check["errors"]
+    assert check["issue_categories_by_script"]["TAMIL"] == 2
+    assert check["issue_categories_by_script"]["LATIN"] == 22
     assert check["attributed_rules"] == 11
     assert check["attributed_passages"] == 31
     assert check["rows"] == {"issues": 447, "rights": 32, "passages": 62}

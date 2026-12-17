@@ -1,5 +1,9 @@
 # Evaluation of the issue matching
 
+[Interactive report](https://itikelabhaskar.github.io/TravelSathi/benchmarks.html) · [Public rail posts](rail-posts.md) · [Synthetic language challenge](challenge.md) · [Vector sizes and API latency](open/profile.json)
+
+The rail dataset tests agreement with the publisher’s categories at desk level. The synthetic set tests issue selection in multiple languages, including urgent and unrelated inputs. The different labels and populations make their accuracy percentages unsuitable for direct comparison.
+
 ## Start with the open challenge
 
 [The public challenge](challenge.md) covers the current 22 issues. It includes every prompt, its expected label, the observed outputs and the local embedding vectors. Start here to check the results without the event key or model weights.
@@ -11,9 +15,20 @@ python -m pip install -r requirements-test.txt
 python -m evaluation.challenge
 python -m evaluation.challenge --mode rail --language te --errors
 python -m evaluation.challenge --case C060
+python -m evaluation.profile
+python -m evaluation.rail_metrics
 ```
 
 The command validates the fingerprints, recalculates the matches and rescans both text baselines. It uses saved query vectors, so these checks do not establish that a new checkpoint will behave identically. The [capture instructions](challenge.md#reproduce-the-run) explain how to rerun inference.
+
+## What we checked before scoring
+
+The [reference audit](audit.py) covers all 541 inputs. There are 366 positive issue examples, 81 unrelated examples, 32 rights inputs and 62 texts for 31 source-linked passages. Eight repeats across separate retrieval pools leave 533 distinct normalized strings. No duplicate competes in its own pool and no distinct pair reached 90% character similarity under the audit. These checks cannot detect every semantic duplicate.
+
+- The examples are short utterances or complete clauses. They already fit in 8–102 tokens including the model prefix, so splitting them further risks separating a condition from its outcome. Use the optional tokenizer argument to check lengths against the local checkpoint.
+- The review flagged limited Tamil-script coverage and a distinction worth testing with staff. One example in the aircraft cleanliness category describes the airport washroom near a gate. A terminal operator and a cabin crew would need separate routing in a real service. We kept the reference snapshot fixed for this evaluation.
+- The script count is a proxy. It cannot distinguish Marathi from Hindi, or English from romanized inputs. We have no independent fluent-speaker sign-off for every language.
+- See the [source ledger](../docs/source-ledger.csv) for attribution and handling. The [external post filters](rail-posts.md#what-survived-cleaning) apply only to the offline study. Passenger input retains useful facts such as the duration of a delay.
 
 ## Historical comparison
 
