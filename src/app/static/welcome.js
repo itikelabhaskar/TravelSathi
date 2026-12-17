@@ -23,8 +23,9 @@ if (i > 0) {
     link.querySelector("b").textContent = T(role);
     link.querySelector("small").textContent = T(role + "_sub");
   }
-  document.querySelector(".more a").textContent = T("about");
-  document.querySelector(".more a:last-child").lastChild.textContent = T("demo");
+  document.querySelector(".about-link .long").textContent = T("about");
+  document.querySelector(".about-link .short").textContent = T("about_short");
+  document.querySelector(".more a").lastChild.textContent = T("demo");
 }
 
 const modes = document.querySelectorAll("[data-mode]");

@@ -129,7 +129,7 @@ def test_welcome_links_reach_all_modes(ctx):
         for page in ("passenger", "crew", "desk"):
             assert w.locator(f"main a[href^='{page}.html?trip={trip}']").count() == 1
     assert w.locator("main a[href='demo.html']").count() == 1
-    w.get_by_role("link", name="What is this?").click()
+    w.locator(".about-link").click()
     w.wait_for_selector(".row-score")
     assert "Sample answers" in w.inner_text(".byline")
 
