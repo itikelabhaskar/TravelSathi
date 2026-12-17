@@ -6,7 +6,7 @@ const SHELL = ["/", "/manifest.webmanifest", "/api/content", "/static/icon.svg",
   "/static/base.css", "/static/passenger.css", "/static/menu.css", "/static/menu.js", "/static/model-status.js",
   "/static/passenger.js", "/static/api.js", "/static/privacy.js", "/static/core.js", "/static/icons.js", "/static/nav.js", "/static/sending.js", "/static/outbox.js",
   "/static/updates.js", "/static/steps.js", "/static/tips.js", "/static/home.js", "/static/coach.js", "/static/choose.js",
-  "/static/urgent.js", "/static/job.js", "/static/share.js", "/static/more.js", "/static/rule-card.js", "/static/tte.js",
+  "/static/urgent.js", "/static/job.js", "/static/share.js", "/static/more.js", "/static/rule-card.js", "/static/tte.js", "/static/written.js",
   "/static/fonts/dm-sans.woff2", "/static/fonts/anek-deva.woff2", "/static/fonts/anek-taml.woff2", "/static/fonts/anek-telu.woff2"];
 
 self.addEventListener("install", (event) => {

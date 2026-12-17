@@ -432,6 +432,18 @@ def test_urgent_button_alone_files_nothing_and_a_tile_picks_the_desk(browser, ba
     assert job["card_id"] == "rail-medical" and job["urgent"]
 
 
+def test_writing_in_another_language_offers_that_language(browser, base, content):
+    p = phone(browser, base, "en")
+    p.fill("textarea", content["strings"]["sample_rail-no-cooling"]["ta"])
+    p.click("#actions .btn")
+    p.wait_for_selector(".switch")
+    assert p.locator(".switch .btn").all_inner_texts() == ["தமிழில் காட்டு"]
+    p.click(".switch .btn")
+    p.get_by_text(content["strings"]["report_review"]["ta"]).wait_for()
+    assert p.evaluate("document.documentElement.lang") == "ta"
+    assert p.locator(".switch").count() == 0 and p.locator(".pick").count() == 2
+
+
 def test_certificate_card_for_the_ticket_examiner(browser, base, content):
     p = phone(browser, base, "mr")
     p.click(".pic[data-card=rail-no-cooling]") if p.locator(".pic[data-card=rail-no-cooling]").count() else p.locator(".pic").first.click()

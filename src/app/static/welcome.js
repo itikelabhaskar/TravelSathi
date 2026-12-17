@@ -27,12 +27,14 @@ function selectLanguage() {
   for (const link of journeys) {
     const url = new URL(link.href);
     url.searchParams.set("lang", language.value);
-    link.href = url;
+    link.setAttribute("href", url.pathname + url.search);
   }
 }
 
 const saved = (value) => { try { return value ? localStorage.setItem("ts:lang", value) : localStorage.getItem("ts:lang"); } catch { return null; } };
-if ([...language.options].some((o) => o.value === saved())) { language.value = saved(); selectLanguage(); }
+const device = (navigator.languages || [navigator.language]).map((l) => (l || "").slice(0, 2));   // first visit: the phone's language
+const start = [saved(), ...device].find((l) => [...language.options].some((o) => o.value === l));
+if (start) { language.value = start; selectLanguage(); }
 language.addEventListener("change", () => { saved(language.value); selectLanguage(); });
 if (document.documentElement.hasAttribute("data-replay")) {
   document.getElementById("service").textContent =

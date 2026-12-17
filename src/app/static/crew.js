@@ -3,6 +3,7 @@ import { api, h } from "./api.js";
 import { shiftView } from "./crew-shift.js";
 import { DESKS, TEXT } from "./staff-text.js";
 import { CREW } from "./crew-text.js";
+import { written, writtenName } from "./written.js";
 import { STATUS_ICON, icon, jobIcon } from "./crew-icons.js";
 import { askPermission, beep, buzz, canNotify, notify, permission, registerWorker, setupUnlock } from "./crew-alert.js";
 
@@ -211,7 +212,7 @@ function paintSaid(r, job) {
   const shown = typed.slice(-3);
   const kids = [];
   for (const rep of shown) {
-    kids.push(h("div", { class: "q" }, h("blockquote", { lang: rep.lang, text: `“${rep.text}”` }),
+    kids.push(h("div", { class: "q" }, h("span", { class: "lang-tag", text: writtenName(written(rep), S.lang) }), h("blockquote", { lang: rep.lang, text: `“${rep.text}”` }),
         rep.lang !== "en" && whatEn(job) ? h("p", { class: "gist" }, h("b", { text: T("in_english") + ": " }), whatEn(job)) : null));
   }
   if (!typed.length) kids.push(h("p", { class: "gist", text: T("picture_only") }));
@@ -353,8 +354,9 @@ async function start() {
   setupTips();
   if (systemAlerts) registerWorker();
   [S.content, { staff: S.staff }] = await Promise.all([api("/api/content"), api("/api/staff")]);
-  const saved = story ? "en" : store.get("lang");
-  S.lang = LANGS.map((l) => l[0]).includes(saved) ? saved : "en";
+  const known = LANGS.map((l) => l[0]);
+  const device = (navigator.languages || [navigator.language]).map((l) => (l || "").slice(0, 2));
+  S.lang = story ? "en" : [store.get("lang"), ...device, "en"].find((l) => known.includes(l));
   S.allDesks = !story && store.get("desks") === "all";
   const wanted = new URLSearchParams(location.search).get("staff") || store.get("staff");
   const linked = new URLSearchParams(location.search).get("trip");   // from the landing page: this trip's crew, not the last one used

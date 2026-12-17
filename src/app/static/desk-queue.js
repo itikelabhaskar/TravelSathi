@@ -4,6 +4,7 @@ import { api, h } from "./api.js";
 import { cleanText } from "./privacy.js";
 import { active, desk, deskName, icon, plural, tripShort, urgentNews, worstFirst } from "./desk-common.js";
 import { syncList } from "./desk-row.js";
+import { written, writtenName } from "./written.js";
 
 export const meta = { name: "Job queue", path: "/queue" };
 
@@ -21,16 +22,17 @@ let found = null;   // { q, order: [job ids], hit: Map id -> match } while a sea
 
 function readFilters() {
   const q = new URLSearchParams(location.search);
-  return { train: q.get("train") || "", desk: q.get("desk") || "", status: q.get("status") || "live", overdue: q.get("overdue") === "1" };
+  return { train: q.get("train") || "", desk: q.get("desk") || "", status: q.get("status") || "live", overdue: q.get("overdue") === "1", words: q.get("words") || "" };
 }
 
 function writeFilters() {
   const q = new URLSearchParams(location.search);
-  for (const key of ["train", "desk", "status", "overdue"]) q.delete(key);
+  for (const key of ["train", "desk", "status", "overdue", "words"]) q.delete(key);
   if (f.train) q.set("train", f.train);
   if (f.desk) q.set("desk", f.desk);
   if (f.status !== "live") q.set("status", f.status);
   if (f.overdue) q.set("overdue", "1");
+  if (f.words) q.set("words", f.words);
   const s = q.toString();
   history.replaceState(history.state, "", location.pathname + (s ? "?" + s : ""));
 }
@@ -89,7 +91,8 @@ export function mount(root, refresh) {
       tools.classList.toggle("expanded", expanded);
     } }, icon("search"), h("span", { text: "Search & filter" }));
   const heading = h("div", { class: "queue-heading" }, el.h1, el.toggle);
-  root.append(heading, el.sub, tools, el.note, el.list, el.empty);
+  el.bins = h("div", { class: "bins", role: "group", "aria-label": "Language of the messages", hidden: true });
+  root.append(heading, el.sub, tools, el.bins, el.note, el.list, el.empty);
 }
 
 async function search() {
@@ -127,6 +130,24 @@ export async function refresh() {
 const keep = (j) => (!f.train || j.trip_id === f.train) && (!f.desk || j.desk === f.desk) && (!f.overdue || j.overdue) &&
   (f.status === "any" || (f.status === "live" ? j.status !== "closed" : j.status === f.status));
 
+// One bin per language passengers wrote in, with its number of jobs. A job with messages in two languages is in both.
+const binsOf = (j) => new Map(j.reports.map((rep) => written(rep)).map((codes) => [codes.join("-"), writtenName(codes)]));
+function paintBins(list) {
+  const bins = new Map();
+  for (const j of list) for (const [key, name] of binsOf(j)) bins.set(key, { name, n: (bins.get(key)?.n || 0) + 1 });
+  if (f.words && !bins.has(f.words)) bins.set(f.words, { name: writtenName(f.words.split("-")), n: 0 });
+  const sig = JSON.stringify([f.words, list.length, ...bins]);
+  if (el.bins.dataset.sig === sig) return;
+  el.bins.dataset.sig = sig;
+  el.bins.hidden = bins.size < 2 && !f.words;
+  const had = document.activeElement?.dataset?.bin;
+  const bin = (key, name, n) => h("button", { type: "button", class: "bin", "data-bin": key || "all", "aria-pressed": String(f.words === key),
+    onclick: () => { f.words = key; writeFilters(); paint(); } }, name, h("b", { class: "num", text: String(n) }));
+  el.bins.replaceChildren(bin("", "All languages", list.length),
+    ...[...bins].sort((a, b) => b[1].n - a[1].n || a[1].name.localeCompare(b[1].name)).map(([key, b]) => bin(key, b.name, b.n)));
+  if (had) el.bins.querySelector(`[data-bin="${had}"]`)?.focus();
+}
+
 function paint() {
   const news = urgentNews(jobs);
   let shown = jobs.filter(keep);
@@ -136,8 +157,10 @@ function paint() {
   } else {
     shown.sort(worstFirst);
   }
+  paintBins(shown);
+  if (f.words) shown = shown.filter((j) => binsOf(j).has(f.words));
   const defaultStatus = document.body.classList.contains("embedded-desk") ? "any" : "live";
-  const count = [f.train, f.desk, f.status !== defaultStatus, f.overdue, found].filter(Boolean).length;
+  const count = [f.train, f.desk, f.status !== defaultStatus, f.overdue, f.words, found].filter(Boolean).length;
   el.toggle.lastChild.textContent = count ? `Filters (${count})` : "Search & filter";
   el.toggle.classList.toggle("filtered", count > 0);
   const open = shown.filter(active).length;

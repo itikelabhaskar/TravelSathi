@@ -3,6 +3,7 @@
 import { api, h } from "./api.js";
 import { cardLabel } from "./staff-core.js";
 import { paintWhy } from "./staff-why.js";
+import { written, writtenName } from "./written.js";
 import { active, deskName, escalate, icon, openAssign, people, setStatus, staffOf, tags, timing, title, tripShort } from "./desk-common.js";
 
 // /api/jobs/{id}/why per job, kept until the job gets another report. Gives the English gist and the Why panel.
@@ -74,7 +75,7 @@ function texts(job) {
   if (!said.length && !taps) return null;
   const shown = said.slice(0, 3).map((rep) => {
     const g = rep.lang === "en" ? null : gist(job, rep);
-    return h("div", { class: "said" }, h("span", { class: "orig", lang: rep.lang, text: rep.text }),
+    return h("div", { class: "said" }, h("span", { class: "lang-tag", text: writtenName(written(rep)) }), h("span", { class: "orig", lang: rep.lang, text: rep.text }),
       g ? h("span", { class: "gist", lang: "en", text: g }) : null);
   });
   const more = [];

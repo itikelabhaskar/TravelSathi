@@ -385,3 +385,9 @@ h1{letter-spacing:-.045em;line-height:1.14}
 .toast:empty{padding:0}
 .hit .same{padding:3px 10px;border-radius:99px;background:#dff3eb;color:var(--acc-ink);font-weight:650}
 .hit span{white-space:nowrap}
+.bins{display:flex;flex-wrap:wrap;gap:8px;margin:14px 0 4px}.bins[hidden]{display:none}
+.bin{display:inline-flex;align-items:center;gap:9px;min-height:44px;padding:0 15px;border:1px solid var(--line);border-radius:12px;background:#fff;font-size:14.5px;font-weight:600;color:var(--ink);white-space:nowrap}
+.bin:hover{background:var(--wash)}
+.bin b{font-size:13px;color:var(--grey)}
+.bin[aria-pressed=true]{background:var(--ink);border-color:var(--ink);color:#fff}.bin[aria-pressed=true] b{color:#cfe3da}
+.said .lang-tag{align-self:flex-start;margin-bottom:5px;padding:2px 8px;border-radius:7px;background:#e3f3ec;color:#005e4d;font-size:12.5px;font-weight:650}

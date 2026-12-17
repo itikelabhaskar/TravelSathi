@@ -352,3 +352,21 @@ def test_new_urgent_job_flashes_on_the_next_refresh(browser, base):
     assert row.locator(".dot.beat").count() == 1 and "Urgent" in row.inner_text()
     assert page.locator(".rows.queue > .rw").first.get_attribute("data-job") == str(urgent)
     assert page.watch.errors == []
+
+
+def test_language_bins_follow_the_letters_not_the_app_language(browser, base):
+    tamil = "\u0b8f\u0b9a\u0bbf \u0bb5\u0bc7\u0bb2\u0bc8 \u0b9a\u0bc6\u0baf\u0bcd\u0baf\u0bb5\u0bbf\u0bb2\u0bcd\u0bb2\u0bc8"
+    report(base, text="AC not cooling", rid="p1")
+    both = report(base, text=tamil, rid="p2")                     # the app was in English; same job
+    report(base, unit="B4", text=tamil, rid="p3")
+    page = open_desk(browser, base, "/rail/queue")
+    page.wait_for_selector(".bin")
+    assert [" ".join(t.split()) for t in page.locator(".bin").all_inner_texts()] == ["All languages 2", "Tamil 2", "English 1"]
+    page.click("[data-bin=en]")
+    page.wait_for_function("() => document.querySelectorAll('.queue > .rw').length === 1")
+    assert "words=en" in page.url
+    assert job(base, both)["people"] == 2
+    tags = page.locator(".queue .said .lang-tag").all_inner_texts()
+    assert tags == ["English", "Tamil"]
+    page.click("[data-bin=all]")
+    page.wait_for_function("() => document.querySelectorAll('.queue > .rw').length === 2")

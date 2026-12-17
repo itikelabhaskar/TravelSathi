@@ -1,9 +1,10 @@
 // Explain the grouping decision separately from Param 2's category scores.
 import { h } from "./api.js";
-import { T, cardLabel, writtenIn } from "./staff-core.js";
+import { T, board, cardLabel } from "./staff-core.js";
+import { written, writtenName } from "./written.js";
 
 const said = rep => h("blockquote", { text: rep.text, lang: rep.lang });
-const tag = rep => h("span", { class: "lang-tag", text: writtenIn(rep) });
+const tag = rep => h("span", { class: "lang-tag", text: writtenName(written(rep), board.lang) });
 
 function scoreRow(score) {
   const value = Math.max(0, Math.min(1, score.score));
