@@ -205,7 +205,12 @@ function compose() {
 async function suggest(btn, box) {
   if (nav.sending) return;
   const text = cleanText(app.draft.text);
-  if (!text.trim()) { box.focus(); return; }
+  if (!text.trim()) {
+    const bar = btn.closest(".composer");
+    if (!bar.nextElementSibling.matches(".empty-note")) bar.after(h("p", { class: "hint empty-note", role: "status", text: tr("write_first") }));
+    box.focus();
+    return;
+  }
   nav.sending = true;
   const t = nav.count;
   setBusy(btn, true);

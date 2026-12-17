@@ -449,3 +449,4 @@ details[open]>summary::after{content:"−"}
 .pick .share{margin-left:auto;white-space:nowrap;font:650 15px var(--ui);color:var(--grey);font-variant-numeric:tabular-nums}
 .status>h2{margin:22px 0 12px}
 @media(max-width:400px){.tte-card{padding:20px}.tte-card .big{font-size:22px}}
+.empty-note{margin:8px 2px 0;color:var(--ink);font-weight:600}

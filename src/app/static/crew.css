@@ -206,3 +206,7 @@ h1,h2,h3{font-family:DM,Anek,var(--body);line-height:1.18}
   .job.again .pill:lang(ta),.job.again .pill:lang(te),.job.again .pill:lang(hi){flex-basis:100%}
 }
 @media(max-width:590px){.mast{grid-template-columns:1fr auto auto}.mast .ts-menu{grid-row:1;grid-column:3}}
+.lang{white-space:nowrap}
+#brand{white-space:nowrap}
+@media(min-width:591px) and (max-width:860px){.lang{padding:0 7px}#mode{display:none}}
+@media(min-width:591px) and (max-width:660px){.mast{gap:8px}.lang{padding:0 4px}}
