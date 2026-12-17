@@ -35,7 +35,7 @@ export function choose(screen, view) {
   };
   const row = (id, kind, share) => h("button", { class: `btn ghost left ${kind}`, type: "button", onclick: pick(id) },
     disc(cardIcon(id), kind ? "disc" : "disc sm"), h("span", { text: say(cardOf(id).label) }),
-    share >= 0.01 && h("small", { class: "share", text: `${Math.round(share * 100)}%` }));
+    share >= 0.01 && h("small", { class: "share", "aria-hidden": "true", text: `${Math.round(share * 100)}%` }));
   screen.append(h("h1", { text: tr(view.shortcut ? "confirm_issue" : "report_review") }));
   if (s.text) screen.append(quote(s.text), ...switchers(s.text));
   const edit = () => h("button", { class: "btn quiet edit", type: "button", text: tr("back_review"), onclick: () => history.back() });

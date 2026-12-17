@@ -278,7 +278,7 @@ def test_staff_ops_routes_match_the_server(ctx, site):
     call(p, f"/api/jobs/{job['id']}/status", {"status": "fixed"})
     ana = get(p, "/api/analytics")["body"]
     assert set(ana) == {"reports", "jobs", "merged_duplicates", "median_accept_min", "median_fix_min", "top_cards", "by_trip",
-                        "by_unit", "repeat_problems", "confirmation"}
+                        "by_unit", "repeat_problems", "reopened", "confirmation"}
     assert (ana["reports"], ana["jobs"], ana["merged_duplicates"]) == (1, 1, 0)
     assert ana["median_accept_min"] == ana["median_fix_min"] == 120.0
     assert ana["top_cards"] == [{"card_id": AC, "reports": 1, "share": 1.0}]
@@ -300,7 +300,7 @@ def test_mobile_handoff_replay_and_manual_rights(ctx, site):
     page = ctx.open("")
     assert page.evaluate("document.documentElement.scrollWidth <= innerWidth")
     page.select_option("#language", "hi")
-    page.get_by_role("link", name="Passenger, train").click()
+    page.get_by_role("link", name="यात्री, ट्रेन").click()
     page.wait_for_selector("#text")
     assert page.locator("html").get_attribute("lang") == "hi"
     assert "B3" in page.locator("#tripbar").inner_text()

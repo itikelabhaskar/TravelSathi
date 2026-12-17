@@ -25,9 +25,10 @@ function selectLanguage() {
     a.setAttribute("aria-label", `${name}, ${[train, flight][i]}`);
   });
   for (const link of journeys) {
-    const url = new URL(link.href);
-    url.searchParams.set("lang", language.value);
-    link.setAttribute("href", url.pathname + url.search);
+    const [path, query] = link.getAttribute("href").split("?");
+    const params = new URLSearchParams(query);
+    params.set("lang", language.value);
+    link.setAttribute("href", `${path}?${params}`);
   }
 }
 

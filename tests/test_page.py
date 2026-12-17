@@ -456,7 +456,7 @@ def test_certificate_card_for_the_ticket_examiner(browser, base, content):
     assert "B3" in card.inner_text() and "{" not in card.inner_text()
     assert card.evaluate("el => el.scrollWidth <= el.clientWidth")
     card.get_by_role("button").click()
-    assert p.locator("dialog.tte-card").count() == 0
+    card.wait_for(state="detached")
 
 
 def test_urgent_failure_keeps_helpline_one_retry_then_one_report(browser, base, content):
