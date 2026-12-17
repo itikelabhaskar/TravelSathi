@@ -5,7 +5,7 @@ Back to the [README](../README.md).
 | Path | What is in it |
 | --- | --- |
 | [src/app/main.py](../src/app/main.py) | FastAPI routes for reports, jobs, rights search, staff search and the pages |
-| [src/app/embedder.py](../src/app/embedder.py) | The one Param 2 adapter: local weights or the BharatGen API, with a disk cache for start-up vectors |
+| [src/app/embedder.py](../src/app/embedder.py) | The server’s Param 2 adapter for local weights or the BharatGen API, with a disk cache for API reference vectors |
 | [src/app/matching.py](../src/app/matching.py) | Issue matching: centred, normalised vectors against 366 issue examples and 81 unrelated examples |
 | [src/app/store.py](../src/app/store.py) | SQLite store; one job per trip, place and confirmed issue within 90 minutes. Similarity alone never merges reports |
 | [src/app/loop.py](../src/app/loop.py) | Passenger answers after a repair: close the job or reopen it |

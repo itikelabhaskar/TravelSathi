@@ -129,7 +129,7 @@ The server uses [one adapter](../src/app/embedder.py). The hosted app uses [brow
 | Suggest an issue, submit a typed non-urgent report, or search the staff queue | One masked text per request with `Cluster identical physical maintenance, delay, or safety issues in transit`. Browser confirmation can reuse the preceding suggestion. |
 | Search rights | One masked question with `Retrieve text based on user query.` for both rules and summaries. |
 | Connect a provider through the browser chooser | One synthetic report verifies a personal API key. ZeroGPU starts with the first real search. A rejected GPU job can send that same masked query to the same Space CPU once. |
-| Welcome examples and guided story | Pages uses saved outputs. The full server uses the same suggestion, submission and rights routes, including the first welcome sample. |
+| [About page](../src/app/static/welcome-match.js) and [guided story](../src/app/static/demo-story.js) | Pages replays saved outputs. The full server uses the same suggestion, submission and rights routes. The About page requests its first sample on load. |
 | [Replay generation](../src/tools/pages/precompute.py), tests and evaluation | The same model encodes the 541 references and 348 report and 69 question samples for a full replay build. Evaluation scripts call the same matcher or the running server for each case. |
 
 The [public rail post evaluation](../evaluation/rail-posts.md) ran offline with the same checkpoint and report instruction. After the three initialization batches, 100 local batches of 16 covered 1,414 cleaned posts and 186 paired comparisons. No external posts entered the app, Space or event API.

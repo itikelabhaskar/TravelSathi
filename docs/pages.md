@@ -7,9 +7,9 @@ The [published app](https://itikelabhaskar.github.io/TravelSathi/) runs the jour
 | Mode | Check | Expected result |
 | --- | --- | --- |
 | Saved | Open the guided demo in a private window. Play it to the end. | Three passengers, one job, one reopening, then two confirmations. No external inference requests. |
-| ZeroGPU | Choose **Try live matching** and select Hugging Face. Type a new report in Tamil. | A suggestion appears. Network shows a Gradio call followed by its result stream. A GPU queue rejection triggers one CPU attempt on the same Space. The provider label changes to **Live · HF CPU**. A cold start may take longer. |
-| Your key | In a full tab, choose **Try live matching** and enter your own authorized BharatGen key. | One synthetic validation request goes directly to the official endpoint. Submit a new query, then disconnect. Reloading also clears the key. |
-| Server | Run the server from the [README](../README.md). Try a new report while watching the call counter on `/api/health`. | The server returns the backend and increments its counter. A second browser connected to this same server can work the job. |
+| ZeroGPU | Open the [matching options](https://itikelabhaskar.github.io/TravelSathi/passenger.html?connect=1) and choose **Try Hugging Face ZeroGPU**. Type a new report in Tamil. | A suggestion appears. Network shows a Gradio call followed by its result stream. A GPU queue rejection triggers one CPU attempt on the same Space. The provider label changes to **Live · HF CPU**. A cold start may take longer. |
+| Your key | Open the [matching options](https://itikelabhaskar.github.io/TravelSathi/passenger.html?connect=1) in a full tab and enter your own authorised BharatGen key. | One synthetic validation request goes directly to the official endpoint. Submit a new query, then disconnect. Reloading also clears the key. |
+| Server | Follow the [server setup](details.md#run-locally). Try a new report while watching the call counter on `/api/health`. | The server returns the backend and increments its counter. A second browser connected to this same server can work the job. |
 
 The guided story on Pages uses a separate local queue with saved matches. The active provider applies on the passenger and operations pages. ZeroGPU preference is scoped to a browser tab. A personal key is scoped to the current page, so reconnect on the desk for staff search. Neither the camera nor a location service is needed.
 
