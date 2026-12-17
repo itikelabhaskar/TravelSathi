@@ -12,7 +12,7 @@ from app.content import load_content
 from app.embedder import DIM, REVISION
 from app.matching import ASK_URGENT_SHARE, CARD_INSTRUCTION, SURE_SHARE, TEMPERATURE
 from evaluation.audit import clean_reference, script
-from evaluation.capture import FROZEN, INDEX, QUESTIONS, verify_inputs
+from evaluation.capture import CAPTURED, FROZEN, INDEX, QUESTIONS, verify_inputs
 from evaluation.keyword import LetterPatterns
 from evaluation.run import keyword_rank, load_rows, pair_scores
 
@@ -40,7 +40,7 @@ def inputs():
 def read_capture(folder, rows):
     report = json.loads((folder / "observed.json").read_text(encoding="utf-8"))
     archive = folder / "queries.npz"
-    if report["sha256"] != {**FROZEN, "vectors": hashlib.sha256(archive.read_bytes()).hexdigest()}:
+    if report["sha256"] != {**CAPTURED, "vectors": hashlib.sha256(archive.read_bytes()).hexdigest()}:
         raise ValueError("Input or vector fingerprint mismatch")
     if (report["checkpoint"], report["instruction"], report["dimensions"]) != (REVISION, CARD_INSTRUCTION, DIM):
         raise ValueError("Checkpoint or query configuration changed")
