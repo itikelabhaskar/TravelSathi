@@ -10,6 +10,7 @@ import { goUrgent, urgent } from "./urgent.js";
 import { job } from "./job.js";
 import { pickTrip, rights, setTrip } from "./more.js";
 import { startTips } from "./tips.js";
+import { startTour } from "./tour.js";
 
 nav.register({ home, cards, choose, urgentq: urgentQuestion, urgent, job, rights, trip: pickTrip });
 
@@ -60,6 +61,12 @@ async function start() {
     if (l && l !== app.lang) { setLang(l); nav.render(); line(); }
   });
   startTips();
+  const TIPS = [
+    { sel: "#text", above: true, text: ["Type what is wrong, in your language.", "जो समस्या है, अपनी भाषा में लिखिए।", "என்ன பிரச்சினைன்னு உங்க மொழியில் எழுதுங்க.", "ఏం సమస్యో మీ భాషలో రాయండి.", "काय समस्या आहे ते तुमच्या भाषेत लिहा."] },
+    { sel: "#actions button", text: ["Then tap Send.", "फिर भेजें दबाइए।", "அப்புறம் அனுப்பு-ன்னு தட்டுங்க.", "తర్వాత పంపండి నొక్కండి.", "मग पाठवा दाबा."] },
+    { sel: "#tabs .tab:last-child", text: ["My rights shows what you can claim.", "मेरे अधिकार में देखिए आप क्या माँग सकते हैं।", "என் உரிமைகள்ல நீங்க என்ன கேட்கலாம்னு பாருங்க.", "నా హక్కులలో మీరు ఏం కోరవచ్చో చూడండి.", "माझे हक्कांमध्ये तुम्ही काय मागू शकता ते पाहा."] },
+  ];
+  setTimeout(() => startTour("passenger", TIPS, app.lang), 600);
   $("urgent").addEventListener("click", () => goUrgent(null));
   $("tripbar").addEventListener("click", () => nav.current()?.name === "trip" || nav.show({ name: "trip" }));
   updates.start();

@@ -43,3 +43,15 @@
 .ts-provider .ts-more{background:transparent;border:none;padding:0;cursor:pointer;text-align:left}
 .ts-provider section[inert]{opacity:.65}
 @media(min-width:900px){.ticket>.ts-source{order:1;margin:10px 0 0;align-self:flex-start}.desk .ts-source{margin:0 0 5px auto}}
+
+/* First-visit tour (tour.js) */
+.ts-tour{position:absolute;z-index:60;box-sizing:border-box;padding:12px 14px;border-radius:14px;background:#132d2b;color:#fff;font:500 15px/1.45 var(--body,system-ui);box-shadow:0 12px 32px #0004;animation:ts-tour-in .2s ease-out}
+.ts-tour.still{animation:none}
+.ts-tour p{margin:0 0 10px;overflow-wrap:break-word;word-break:normal}
+.ts-tour div{display:flex;justify-content:flex-end;gap:8px}
+.ts-tour button{min-height:40px;padding:6px 16px;border:2px solid #fff;border-radius:20px;background:transparent;color:#fff;font:inherit;cursor:pointer}
+.ts-tour .ts-tour-next{background:#fff;color:#132d2b}
+.ts-tour button:focus-visible{outline:3px solid #ffc61a;outline-offset:2px}
+.ts-tour-on{outline:3px solid #ffc61a;outline-offset:3px}
+@keyframes ts-tour-in{from{opacity:0;transform:translateY(4px)}}
+@media (prefers-reduced-motion:reduce){.ts-tour{animation:none}}
