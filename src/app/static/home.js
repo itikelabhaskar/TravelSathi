@@ -195,7 +195,9 @@ function compose() {
   const go = h("button", { class: "btn", type: "button", onclick: (e) => suggest(e.currentTarget, box) }, h("span", { text: tr("find_issue") }), icon("send"));
   return h("section", { class: "compose" },
     h("h1", {}, h("label", { for: "text", text: tr("check_issue") })),
-    h("p", { class: "hint", text: tr(replay ? "replay_note" : "private_hint") }),
+    h("p", { class: "hint", "data-source-hint": "1",
+      "data-replay": tr("replay_note"), "data-live": tr("private_hint"),
+      text: tr(replay && !window.TSPages?.live?.active ? "replay_note" : "private_hint") }),
     h("div", { class: "composer" }, box, h("div", { id: "actions" }, go)),
     h("div", { class: "samples" }, h("span", { text: tr("short_example") }), samples.map((c) => h("button", { class: "sample", type: "button",
       onclick: () => { box.value = app.draft.text = say(app.C.strings["sample_" + c.id]); box.focus(); } },

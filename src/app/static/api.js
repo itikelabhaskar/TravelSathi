@@ -6,6 +6,7 @@ const story = document.body.hasAttribute("data-story") || new URLSearchParams(lo
 
 // Every request times out so the UI can offer recovery on an unreliable connection.
 export async function api(path, body, signal, ms = 10000) {
+  if (window.TSPages?.live?.active && ["/api/suggest", "/api/jobs/search", "/api/rules/search"].includes(path)) ms = 45000;
   const ctl = new AbortController();
   const timer = setTimeout(() => ctl.abort(), ms);
   if (signal) {

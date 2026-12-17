@@ -25,7 +25,9 @@ export function rights(screen, view) {
       search(go, box, out, view);
     } })));
   screen.append(h("h1", {}, h("label", { for: "rq", text: tr("ask_rights") })),
-    h("p", { class: "hint", text: tr(replay ? "replay_note" : "private_hint") }), box,
+    h("p", { class: "hint", "data-source-hint": "1",
+      "data-replay": tr("replay_note"), "data-live": tr("private_hint"),
+      text: tr(replay && !window.TSPages?.live?.active ? "replay_note" : "private_hint") }), box,
     h("div", { id: "actions" }, go), examples, out, browse);
   if (view.results) results(out, view.results);
   const toggle = h("button", { class: "btn quiet browse-more", type: "button", text: tr("back_topics"),

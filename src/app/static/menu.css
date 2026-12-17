@@ -28,3 +28,18 @@
 .ts-panel :focus-visible,.ts-menu:focus-visible{outline:3px solid #006355;outline-offset:2px}
 @media(max-width:480px){.ts-menu{padding:6px 11px;gap:7px;font-size:13px}.ts-menu[data-menu=passenger] i{display:none}}
 @media(prefers-reduced-motion:reduce){.ts-panel[open]{animation:none}}
+
+.ts-source{display:flex;align-items:center;gap:7px;margin:0 auto;min-height:42px;padding:5px 12px;cursor:pointer;
+  border:0;background:transparent;color:#006355;font:640 14px/1.3 DM,system-ui,sans-serif}
+.ts-source:before{content:"";width:7px;height:7px;border-radius:50%;background:currentColor}
+.ts-source:hover{text-decoration:underline;text-underline-offset:4px}
+.ts-source[data-failed=true],.ts-answer{color:#962f22}
+.ts-provider .ts-status,.ts-provider .ts-help{color:#455c56;font-size:15px;line-height:1.55}
+.ts-provider .ts-help{margin:10px 0 22px;font-size:14px}
+.ts-provider .ts-field{font-weight:660;color:#123631;font-size:16px}
+.ts-provider input{font:16px DM,system-ui,sans-serif;color:#18352e;display:block;width:100%;height:48px;margin-top:7px;padding:0 12px;
+  border-radius:12px;background:white;border:1px solid #9aafa9}
+.ts-provider .ts-answer{font-size:14px;margin:12px 0 4px}
+.ts-provider .ts-more{background:transparent;border:none;padding:0;cursor:pointer;text-align:left}
+.ts-provider section[inert]{opacity:.65}
+@media(min-width:900px){.ticket>.ts-source{order:1;margin:10px 0 0;align-self:flex-start}.desk .ts-source{margin:0 0 5px auto}}

@@ -63,7 +63,7 @@ async function tick() {
   try {
     await screen.refresh();
     live.dataset.state = "ok";
-    live.lastChild.textContent = document.documentElement.hasAttribute("data-replay") ? "Replay" : "Connected";
+    live.lastChild.textContent = document.documentElement.hasAttribute("data-replay") ? (window.TSPages?.live?.active ? window.TSPages.live.name : "Replay") : "Connected";
   } catch {
     live.dataset.state = "down";
     live.lastChild.textContent = "Offline, retrying";

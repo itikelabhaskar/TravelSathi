@@ -27,7 +27,7 @@ PAGES = {
     "crew.html": "crew.html",
     "demo.html": "demo.html",
 }
-SCRIPTS = ("pages-rules.js", "pages-store.js", "backend.js")
+SCRIPTS = ("pages-rules.js", "pages-store.js", "live.js", "backend.js")
 SKIP_STATIC = {"sw.js", "manifest.webmanifest", "staff.html", *PAGES}
 
 
@@ -108,7 +108,14 @@ def build(out: Path) -> Path:
     data = HERE / "data.json"
     if not data.exists():
         sys.exit("tools/pages/data.json is missing: run tools/pages/precompute.py locally first")
-    if out.exists():
+    # Refuse to replace an unrelated folder, even if it was passed accidentally.
+    if out.is_symlink() or getattr(out, "is_junction", lambda: False)():
+        raise ValueError("The build directory cannot be a link")
+    if out.resolve() in (ROOT, ROOT.parent, Path.cwd().resolve(), Path.home().resolve()) or out.resolve() in ROOT.parents:
+        raise ValueError("Refusing to overwrite a source or parent directory")
+    if out.exists() and any(out.iterdir()):
+        if not all((out / file).is_file() for file in ("pages-store.js", ".nojekyll", "pages-content.json")):
+            raise ValueError("Use an empty directory or an existing TravelSathi build")
         shutil.rmtree(out)
     shutil.copytree(STATIC, out / "static", ignore=lambda d, names: [n for n in names if n in SKIP_STATIC and Path(d) == STATIC])
     for path in (out / "static").iterdir():
@@ -131,7 +138,7 @@ def build(out: Path) -> Path:
     manifest = (STATIC / "manifest.webmanifest").read_text(encoding="utf-8")
     manifest = manifest.replace('"/static/', '"static/').replace('"start_url":"/"', '"start_url":"passenger.html"')
     (out / "manifest.webmanifest").write_text(manifest, encoding="utf-8")
-    for name in SCRIPTS:
+    for name in (*SCRIPTS, "rank.js", "index.json", "index.f32"):
         shutil.copy(HERE / name, out / name)
     shutil.copy(data, out / "data.json")
     (out / "pages-content.json").write_text(json.dumps(public_content(), ensure_ascii=False, separators=(",", ":")), encoding="utf-8")

@@ -39,7 +39,7 @@ if (start) { language.value = start; selectLanguage(); }
 language.addEventListener("change", () => { saved(language.value); selectLanguage(); });
 if (document.documentElement.hasAttribute("data-replay")) {
   document.getElementById("service").textContent =
-    "Guided replay · Sample phrases use saved Param 2 matches. New text needs the live server. Reports stay in this browser.";
+    "Guided replay · Sample phrases use saved Param 2 matches. Choose live matching for new text. Reports stay in this browser.";
 }
 
 const section = document.querySelector(".how");

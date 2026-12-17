@@ -3,7 +3,7 @@ import { api } from "./api.js";
 
 export async function showModelStatus(label, context) {
   if (document.documentElement.hasAttribute("data-replay")) {
-    label.textContent = context + " · Saved Param 2 results";
+    label.textContent = context + (window.TSPages?.live?.active ? " · " + window.TSPages.live.name : " · Saved Param 2 results");
     return;
   }
   try {

@@ -1,5 +1,4 @@
-// Pages copy, part 3: answers every /api/ route in the browser. Param 2 results were computed in advance
-// (data.json); everything else is plain code ported from the server. Load order: pages-rules.js, pages-store.js, this.
+// Reports and jobs live in this browser. New text leaves only via an explicitly selected provider.
 (function () {
   const T = window.TSPages;
   const realFetch = window.fetch.bind(window);
@@ -15,7 +14,10 @@
   const round4 = (x) => Math.round(x * 10000) / 10000;
 
   function decode(b64) {   // float16 little endian -> Float32Array
+    const isFloat = b64.startsWith("f32:");
+    if (isFloat) b64 = b64.slice(4);
     const bytes = Uint8Array.from(atob(b64), (c) => c.charCodeAt(0));
+    if (isFloat) return new Float32Array(bytes.buffer);
     const view = new DataView(bytes.buffer);
     const out = new Float32Array(bytes.length / 2);
     for (let i = 0; i < out.length; i++) {
@@ -36,22 +38,42 @@
     return trip.mode;
   }
 
+  async function lookup(ctx, text, task, mode) {
+    const { data, content, signal } = ctx;
+    if (!T.live.active) {
+      return task === "rights" ? data.rules[mode]?.[text] : known(data, text, mode);
+    }
+    try {
+      return await T.live.match(text, task, mode, content, signal);
+    } catch {
+      if (signal?.aborted) throw new DOMException("Cancelled", "AbortError");
+      T.live.fail();
+      throw new T.HttpError(503, "Matching unavailable. Switch to saved matches or choose a topic.");
+    }
+  }
+
   const routes = {
     "GET /api/health": () => ({ status: "ok", backend: "pages-replay", model: "param2-embedding", revision: "precomputed", calls: 0, texts: 0 }),
     "GET /api/content": ({ content }) => { const { _pages, ...pub } = content; return pub; },
-    "POST /api/suggest": ({ content, data, body }) => {
+    "POST /api/suggest": async ctx => {
+      const { content, body } = ctx;
       need(body, "trip_id", "unit", "text");
       const mode = modeOf(content, body.trip_id, body.unit);
       if (!String(body.text).trim() || body.text.length > 500) throw new T.HttpError(422, "invalid request: text");
       const text = T.clean(body.text);
-      const hit = known(data, text, mode);
+      const hit = await lookup(ctx, text, "report", mode);
       if (!hit) return { text, sure: false, ask_urgent: false, suggestions: [] };   // the app falls back to the full list
       return { text, sure: hit.sure, ask_urgent: hit.ask_urgent, suggestions: hit.suggestions };
     },
-    "POST /api/reports": ({ content, data, body }) => {
+    "POST /api/reports": async ctx => {
+      const { content, body } = ctx;
       need(body, "trip_id", "unit", "text", "lang", "reporter_id");
       const mode = modeOf(content, body.trip_id, body.unit);
-      const hit = body.urgent || !body.text ? null : known(data, T.clean(body.text), mode);
+      let hit;
+      if (!body.urgent && body.text && body.text.length <= 500) {
+        try { hit = await lookup(ctx, T.clean(body.text), "report", mode); }
+        catch (e) { if (e.status !== 503) throw e; } // a manually confirmed issue remains valid
+      }
       return T.addReport(content, body, hit ? { scores: hit.scores, vec: hit.vec } : {});
     },
     "GET /api/coach": ({ content, query }) => { modeOf(content, query.get("trip_id"), query.get("unit")); return { jobs: T.coach(query.get("trip_id"), query.get("unit")) }; },
@@ -59,10 +81,11 @@
       if (!query.get("reporter_id")) throw new T.HttpError(422, "invalid request: reporter_id");
       return { jobs: T.updates(query.get("reporter_id")) };
     },
-    "POST /api/jobs/search": ({ content, data, body }) => {
+    "POST /api/jobs/search": async ctx => {
+      const { content, body } = ctx;
       need(body, "text");
       const text = T.clean(body.text);
-      const hit = known(data, text);
+      const hit = await lookup(ctx, text, "report");
       const q = hit && decode(hit.vec), needle = text.toLowerCase();
       const likely = new Set(hit ? hit.scores.filter((s) => s.score >= 0.1).map((s) => s.card_id) : []);   // LIKELY_SHARE in app/search.py
       const cards = new Map(T.jobs(content).map((j) => [j.id, j.card_id]));
@@ -84,10 +107,11 @@
       return T.control(content, query.get("trip_id"));
     },
     "GET /api/analytics": () => T.analytics(),
-    "POST /api/rules/search": ({ data, body }) => {
+    "POST /api/rules/search": async ctx => {
+      const { body } = ctx;
       need(body, "text", "mode");
       if (!["rail", "air"].includes(body.mode)) throw new T.HttpError(422, "invalid request: mode");
-      const hit = (data.rules[body.mode] || {})[T.clean(body.text)];
+      const hit = await lookup(ctx, T.clean(body.text), "rights", body.mode);
       return hit || { found: false, matches: [], passages: [] };
     },
     "POST /api/rules/check": ({ content, body }) => {
@@ -131,7 +155,7 @@
     let body = {};
     if (init.body) { try { body = JSON.parse(init.body); } catch { throw new T.HttpError(422, "invalid request"); } }
     const path = url.pathname.slice(url.pathname.indexOf("/api/"));
-    const ctx = { content, data, body, query: url.searchParams };
+    const ctx = { content, data, body, signal: init.signal, query: url.searchParams };
     let m;
     if (routes[`${method} ${path}`]) return routes[`${method} ${path}`](ctx);
     if (method === "GET" && (m = path.match(/^\/api\/jobs\/(\d+)\/why$/))) return why(content, +m[1]);
@@ -157,6 +181,7 @@
     if (!url.pathname.includes("/api/")) return realFetch(input, init);
     if (typeof input === "object" && !(input instanceof URL) && !init.method) init = { method: input.method };
     try { return json(200, await answer(url, init)); } catch (e) {
+      if (e.name === "AbortError") throw e;
       if (e instanceof T.HttpError) return json(e.status, { detail: e.message });
       console.warn("pages backend", e);
       return json(500, { detail: "something went wrong" });

@@ -15,7 +15,7 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parent.parent
 SOURCE = ROOT / "src" if (ROOT / "src/app").is_dir() else ROOT
 TUNING = [ROOT / "evaluation" / "fresh.csv", ROOT / "evaluation" / "tune.csv",
-          ROOT / "TravelSathi" / "replay.csv", ROOT / "TravelSathi" / "cards_test" / "heldout.csv"]
+          ROOT / "evaluation" / "fixtures" / "replay.csv", ROOT / "evaluation" / "fixtures" / "heldout.csv"]
 CHAR_LIMIT = 0.75
 WORD_LIMIT = 0.6
 

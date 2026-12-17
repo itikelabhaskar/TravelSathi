@@ -19,7 +19,7 @@
     "ask_urgent_share": 0.2
   },
   "data": {
-    "fresh": "synthetic, written by an offline text generator from issue names only",
+    "fresh": "synthetic, written by a text generator during dataset preparation from issue names only",
     "tune": "written by the tuner for this work",
     "replay": "invented, older",
     "heldout": "invented, older"

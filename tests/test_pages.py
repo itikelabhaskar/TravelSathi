@@ -15,7 +15,7 @@ from evaluation import SOURCE
 
 pytestmark = [pytest.mark.timeout(300), pytest.mark.xdist_group("pages")]
 
-SUB = "/embeddathon/"
+SUB = "/TravelSathi/"
 AC = "rail-no-cooling"
 TRIP, UNIT = "12622-2026-12-17", "B3"
 
@@ -30,7 +30,7 @@ class Server(http.server.ThreadingHTTPServer):
 
 
 class Subpath(Quiet):
-    """Serves the site directory under /embeddathon/, as GitHub Pages does; other paths are 404."""
+    """Serves the site directory under /TravelSathi/, as GitHub Pages does; other paths are 404."""
 
     def translate_path(self, path):
         if not path.startswith(SUB):

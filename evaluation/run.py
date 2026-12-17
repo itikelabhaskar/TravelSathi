@@ -33,8 +33,8 @@ CARDS_V1 = ROOT / "evaluation" / "cards_v1.json"
 BLIND_HASH = ROOT / "evaluation" / "blind.sha256"
 BLIND_OUT = ROOT / "evaluation" / "blind_results.json"
 BOOTSTRAPS = 2000
-HELDOUT = ROOT / "TravelSathi" / "cards_test" / "heldout.csv"
-REPLAY = ROOT / "TravelSathi" / "replay.csv"
+HELDOUT = ROOT / "evaluation" / "fixtures" / "heldout.csv"
+REPLAY = ROOT / "evaluation" / "fixtures" / "replay.csv"
 OUT = ROOT / "evaluation" / "results.json"
 WIDTHS = (2048, 512, 256)
 MAIN_WIDTH = 2048
@@ -432,7 +432,7 @@ def evaluate(embedder: Embedder, content: Content, content_v1: Content) -> dict:
                   "v1": "evaluation/cards_v1.json with the old max-cosine rule"},
         "settings_v2": {"centred": True, "example_score": "best example per card", "temperature": TEMPERATURE,
                         "sure_share": SURE_SHARE, "ask_urgent_share": ASK_URGENT_SHARE},
-        "data": {"fresh": "synthetic, written by an offline text generator from issue names only",
+        "data": {"fresh": "synthetic, written by a text generator during dataset preparation from issue names only",
                  "tune": "written by the tuner for this work", "replay": "invented, older", "heldout": "invented, older"},
         "samples": {name: len(r) for name, r in rows.items()},
         "model_calls": {"calls": embedder.calls, "texts": embedder.texts},

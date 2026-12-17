@@ -1,0 +1,228 @@
+// Opt-in browser matching. The key stays inside this page and is sent only to the fixed provider URL.
+(() => {
+  const T = window.TSPages;
+  const base = new URL(".", document.currentScript.src);
+  const send = window.fetch.bind(window);
+  const endpoint = "https://api-3cf4b59f.bharatgen.com/v1/embeddings";
+  const space = "https://itikelabhaskar-travelsathi.hf.space";
+  const common = { credentials: "omit", redirect: "error", referrerPolicy: "no-referrer", cache: "no-store" };
+  const params = new URLSearchParams(location.search);
+  const story = params.has("story") || location.pathname.endsWith("demo.html");
+  const passenger = location.pathname.endsWith("passenger.html");
+  const desk = location.pathname.endsWith("desk.html");
+  const enabled = (passenger || desk) && !story;
+  let provider = "replay", secret = "", indexPromise, previous, epoch = 0;
+  const marker = "travelsathi:space";
+  try {
+    if (enabled && space && sessionStorage.getItem(marker) === "on") provider = "space";
+  } catch { /* browsing without storage */ }
+  const data = async (url, options) => {
+    const response = await send(url, options);
+    if (!response.ok) throw Error([401,403].includes(response.status) ? "Access denied. Check the key and its expiry." :
+      response.status === 429 ? "Usage limit reached. Try again later." : "Matching service unavailable.");
+    return response;
+  };
+  function index() {
+    if (!indexPromise) indexPromise = Promise.all([
+      import(new URL("rank.js", base)), data(new URL("index.json", base)).then(r => r.json()),
+      data(new URL("index.f32", base)).then(r => r.arrayBuffer()),
+    ]).then(([lib, meta, raw]) => ({ meta, ranker: lib.createRanker(meta, new Float32Array(raw)) }))
+      .catch(e => { indexPromise = null; throw e; });
+    return indexPromise;
+  }
+
+  async function vector(text, task, meta, source, key, signal) {
+    const options = { ...common, method: "POST", signal, headers: { "Content-Type": "application/json" } };
+    if (source === "api") {
+      options.headers.Authorization = "Bearer " + key;
+      options.body = JSON.stringify({ model: "param2-embedding", input: [text],
+        instruction: task === "rights" ? meta.queryInstruction : meta.reportInstruction });
+      const result = await (await data(endpoint, options)).json();
+      if (result.data?.length !== 1 || result.data[0].index !== 0 ||
+          (result.model && result.model !== "param2-embedding")) throw Error("Unexpected model response.");
+      return result.data[0].embedding;
+    }
+    if (source !== "space" || !space) throw Error("Space unavailable.");
+    const call = space + "/gradio_api/call/embed";
+    options.body = JSON.stringify({ data: [text, task] });
+    const { event_id: id } = await (await data(call, options)).json();
+    if (!/^[\w-]+$/.test(id)) throw Error("Invalid response from Space.");
+    const stream = await (await data(call + "/" + id, { ...common, signal })).text();
+    for (const part of stream.replaceAll("\r", "").split("\n\n")) {
+      if (!part.includes("event: complete")) continue;
+      const result = JSON.parse(part.split("\n").find(l => l.startsWith("data:")).slice(5));
+      return result[0];
+    }
+    throw Error("The GPU queue or quota is unavailable.");
+  }
+
+  function select(mode, key = "") {
+    epoch++;
+    secret = key;
+    provider = mode;
+    previous = null;
+    try {
+      if (mode === "space") sessionStorage.setItem(marker, "on");
+      else sessionStorage.removeItem(marker);
+    } catch { /* Page-only mode */ }
+    refresh();
+  }
+
+  if (enabled && params.get("live") === "space") {
+    provider = "space";
+    try { sessionStorage.setItem(marker, "on"); } catch { /* page only */ }
+  }
+  const labels = { replay: "Saved matches", space: "Live · ZeroGPU", api: "Live · Your key" };
+  function refresh() {
+    for (const node of document.querySelectorAll(".ts-source")) {
+      delete node.dataset.failed;
+      node.textContent = labels[provider] + " · Change";
+    }
+    for (const hint of document.querySelectorAll("[data-source-hint]")) {
+      hint.textContent = provider === "replay" ? hint.dataset.replay : hint.dataset.live;
+    }
+    const search = document.getElementById("q");
+    if (desk && search) search.placeholder = provider === "replay" ? "Search report words" : "Search by meaning";
+    window.dispatchEvent(new Event("ts-matching"));
+  }
+
+  // Only the most recent suggestion is reused for its confirmation. Do not cache private text on disk.
+  T.live = {
+    get active() { return enabled && provider !== "replay"; },
+    get name() { return labels[provider]; },
+    get mode() { return provider; },
+    fail() {
+      if (!this.active) return;
+      const control = document.querySelector(".ts-source");
+      if (control) {
+        control.textContent = "Live matching failed · Choose another mode";
+        control.dataset.failed = "true";
+      }
+    },
+    async match(text, task, mode, content, signal) {
+      if (!this.active || !text) return null;
+      const id = JSON.stringify([task, mode, text]);
+      if (previous?.id === id) return previous.result;
+      const turn = epoch, source = provider;
+      const { meta, ranker } = await index();
+      if (turn !== epoch) throw Error("Matching settings changed.");
+      const embedding = await vector(text, task, meta, source, secret, signal);
+      if (document.querySelector(".ts-source[data-failed]")) refresh();
+      if (!Array.isArray(embedding) || turn !== epoch || signal?.aborted) throw Error("Invalid model response.");
+      const result = task === "rights" ? ranker.rights(embedding, mode) : ranker.report(embedding, mode, content.cards);
+      previous = { id, result };
+      return result;
+    },
+  };
+
+  function node(tag, cls, text) {
+    const el = document.createElement(tag);
+    el.className = cls;
+    el.textContent = text;
+    return el;
+  }
+  function button(text, css, click) {
+    const el = node("button", css, text);
+    el.type = "button";
+    el.addEventListener("click", click);
+    return el;
+  }
+  function choose() {
+    if (!enabled || document.querySelector(".ts-provider")) return;
+    const box = node("dialog", "ts-panel ts-provider", "");
+    box.setAttribute("aria-labelledby", "provider-title");
+    const title = node("strong", "", "Param 2 matching");
+    title.id = "provider-title";
+    const head = node("div", "ts-head", "");
+    head.append(title, button("Close", "ts-close", () => box.close()));
+    const intro = node("p", "ts-status", "Use fictional reports. Live matching sends masked text to the provider you select.");
+    const controls = node("section", "", "");
+    const state = node("p", "ts-answer", "");
+    state.setAttribute("role", "status");
+    const cancel = new AbortController();
+    let field;
+    async function connect(source) {
+      const key = source === "api" ? field.value.trim() : "";
+      if (source === "api" && (!key || /\s/.test(key) || /^(hf_|gh[pousr]_)/.test(key))) {
+        state.textContent = "Enter only your own BharatGen embedding API key.";
+        return;
+      }
+      if (field) field.value = "";
+      controls.inert = true;
+      state.textContent = "Checking a sample with Param 2…";
+      const timer = setTimeout(() => cancel.abort(), 45000);
+      try {
+        const { meta } = await index();
+        const v = await vector("My coach is too warm.", "report", meta, source, key, cancel.signal);
+        if (!Array.isArray(v) || v.length !== meta.dimension || !v.every(Number.isFinite) || !v.some(Boolean))
+          throw Error("Invalid embedding.");
+        if (!box.open || cancel.signal.aborted) return;
+        select(source, key);
+        box.close();
+      } catch (err) {
+        state.textContent = cancel.signal.aborted ? "Timed out. Close this panel and retry or use saved matches." :
+          (err.message.startsWith("Access denied") ? err.message : "Could not connect. Check access or use saved matches.");
+      } finally {
+        clearTimeout(timer);
+        controls.inert = false;
+      }
+    }
+    if (space) {
+      controls.append(button("Try Hugging Face ZeroGPU", "ts-save", () => connect("space")),
+        node("p", "ts-help", "Shared GPU. Queues and daily limits apply. No key needed."));
+    }
+    if (window.self === window.top && window.isSecureContext) {
+      const label = node("label", "ts-field", "Your BharatGen API key");
+      field = node("input", "", "");
+      field.type = "password";
+      field.autocomplete = "off";
+      field.spellcheck = false;
+      field.maxLength = 1024;
+      field.placeholder = "Paste your own key";
+      field.addEventListener("keydown", e => {
+        if (e.key === "Enter") { e.preventDefault(); connect("api"); }
+      });
+      label.append(field);
+      controls.append(label, node("p", "ts-help", "Sent directly to BharatGen. Cleared when you leave or reload this page. Never enter a Hugging Face token here."),
+        button("Connect my key", "ts-save", () => connect("api")));
+    }
+    box.append(head, intro, controls, state, button(provider === "replay" ? "Continue with saved matches" :
+      "Disconnect and use saved matches", "ts-more", () => { select("replay"); box.close(); }));
+    box.addEventListener("close", () => { cancel.abort(); if (field) field.value = ""; box.remove(); });
+    document.body.append(box);
+    box.showModal();
+  }
+
+  document.addEventListener("DOMContentLoaded", () => {
+    if (story) return;
+    const actions = document.querySelector(".hero .actions");
+    if (actions) {
+      const link = node("a", "primary ts-try", "Try live matching ↗");
+      link.href = "passenger.html?connect=1";
+      actions.append(link);
+    }
+    if (!enabled) return;
+    const host = document.querySelector(".ticket, .dtop");
+    const control = button("", "ts-source", choose);
+    control.setAttribute("aria-haspopup", "dialog");
+    if (passenger && host) host.append(control);
+    else if (host) host.after(control);
+    refresh();
+    if (params.has("live")) {
+      const url = new URL(location.href);
+      url.searchParams.delete("live");
+      history.replaceState(history.state, "", url);
+    }
+    if (params.has("connect")) {
+      const url = new URL(location.href);
+      url.searchParams.delete("connect");
+      history.replaceState(history.state, "", url);
+      choose();
+    }
+  });
+  window.addEventListener("pagehide", () => {
+    if (provider === "api") select("replay");
+    previous = null;
+    document.querySelector(".ts-provider")?.close();
+  });
+})();

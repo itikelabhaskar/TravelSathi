@@ -1,0 +1,3 @@
+# The ZeroGPU image installs the matching spaces package.
+torch==2.13.0
+transformers==5.17.0
