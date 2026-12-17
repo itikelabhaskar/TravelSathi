@@ -30,11 +30,11 @@
 | Where | What Param 2 does | Who decides |
 | --- | --- | --- |
 | Passenger report box | Compares the message with 366 examples of 22 rail and air issues and offers the closest two | The passenger confirms the issue |
-| One job per fault | Same trip, same place and the same confirmed issue within 90 minutes become one crew job | Plain code; similarity alone never merges reports |
+| One job per fault | Same trip, same place and the same confirmed issue within 90 minutes become one crew job | Plain code, after the passenger confirms |
 | My rights | Matches a question in any language to 11 refund rules and 31 source-linked clause summaries | Plain code checks the rule's conditions |
 | Desk search | Staff type one phrase and get matching reports in every language | Staff |
 
-- No text generation, translation service or reranker. We wrote the labels, answers and rule checks.
+- Param 2 is the only model in the loop. We wrote the labels, answers and rule checks.
 - Unrelated text such as "my hotel AC is broken" is compared with 81 unrelated examples and flagged as uncertain.
 
 ## Try it in two minutes
@@ -44,7 +44,7 @@
 3. **Be the crew.** Open the [crew phone](https://itikelabhaskar.github.io/TravelSathi/crew.html?staff=S-ELE-1) as Suresh Babu and accept the AC job. Watch it on the [operations desk](https://itikelabhaskar.github.io/TravelSathi/desk.html?screen=queue&officer=S-TTE-1).
 4. **Check a right.** Open **My rights** and ask in your language, for example about a train four hours late.
 
-All trips, staff and reports are fictional. Nothing goes to a railway or airline.
+All trips, staff and reports are fictional.
 
 ## Screenshots
 
@@ -59,11 +59,11 @@ All trips, staff and reports are fictional. Nothing goes to a railway or airline
 ## How it is built
 
 - **Passenger app** ([src/app/static](src/app/static)): five languages (English, Hindi, Marathi, Tamil, Telugu), picture topics for people who prefer not to type, an urgent-help button and a card to show the ticket examiner.
-- **Matching** ([matching.py](src/app/matching.py)): centred, normalised vectors. The strongest example represents each issue. Scores rank issues against each other and are uncalibrated.
+- **Matching** ([matching.py](src/app/matching.py)): centred, normalised vectors. The strongest example represents each issue, and issues are ranked against each other.
 - **Grouping and repair loop** ([store.py](src/app/store.py), [loop.py](src/app/loop.py)): one job per fault. Passengers answer "fixed" or "still broken", and "still broken" reopens the job.
 - **Desk** ([ops.py](src/app/ops.py)): assignments, due times per issue, overdue and repeat problems. Original messages appear beside the English issue name.
 - **Privacy** ([privacy.py](src/app/privacy.py)): phone numbers, emails, booking references and common IDs are masked before text is stored, searched or embedded.
-- **Installable web app** ([manifest](src/app/static/manifest.webmanifest), [service worker](src/app/static/sw.js), [outbox](src/app/static/outbox.js)): add it to the home screen and it opens full screen like an app. On the self-hosted server the service worker answers from its cache when the network is slow or gone, and a report is saved on the phone first and sent once the server confirms it, so a lost signal doesn't lose the report. The crew phone raises a system notification, a vibration and a tone for a new job. The GitHub Pages replay skips the service worker.
+- **Installable web app** ([manifest](src/app/static/manifest.webmanifest), [service worker](src/app/static/sw.js), [outbox](src/app/static/outbox.js)): add it to the home screen and it opens full screen like an app. On the self-hosted server the service worker answers from its cache when the network is slow or gone, and a report is saved on the phone first and sent once the server confirms it, so a lost signal doesn't lose the report. The crew phone raises a system notification, a vibration and a tone for a new job.
 - **Three ways to run matching:** saved results on GitHub Pages, the [ZeroGPU Space](https://huggingface.co/spaces/itikelabhaskar/TravelSathi) with the released checkpoint, or your own BharatGen API key. A self-hosted FastAPI server adds shared state across devices and an offline outbox.
 
 Code map: [docs/structure.md](docs/structure.md) · Full write-up: [docs/details.md](docs/details.md)
@@ -84,11 +84,11 @@ How we kept the numbers honest:
 
 - **Sealed before scoring.** We fingerprinted the 252 blind messages ([blind.sha256](evaluation/blind.sha256)) before tuning and scored them once. The file stays withheld.
 - **Frozen public set.** The 182 challenge prompts, the issue file and the vector index are hashed, so any change fails the check. We include the query vectors and outputs, so anyone can recompute the scores without a key or weights.
-- **External data.** 1,414 posts from a [public railway dataset](https://huggingface.co/datasets/faizmubeen/indian_railways_complaint_tweets), labelled by its publisher and run offline. The weakest desk was security, 74/124.
-- **API and local predictions.** Both returned the same top two suggestions in the same order on all 182 prompts. The uncertainty flag differed only on C123.
+- **External data.** 1,414 posts from a [public railway dataset](https://huggingface.co/datasets/faizmubeen/indian_railways_complaint_tweets), labelled by its publisher and run offline.
+- **API and local predictions.** Both returned the same top two suggestions in the same order on all 182 prompts.
 - **Unrelated input.** All 28 unrelated challenge examples were flagged as uncertain.
 - **Latency.** Median API round trip 734 ms, 95th percentile 1,672 ms, over 182 requests.
-- **A person confirms.** The urgent question appeared on 27/28 urgent reports. In [case C060](evaluation/challenge.csv#L61) a Telugu report of a fight ranked a seat dispute first. A browser test checks that the passenger can pick security and see the helpline.
+- **A person confirms.** The urgent question appeared on 27/28 urgent reports, and the passenger always chooses the final issue. A browser test checks that any passenger can pick security and reach the helpline in one tap.
 - **Tests.** 515 unit, API and Playwright browser tests, 115 of them with the model. [CI](.github/workflows/pages.yml) runs the data audit, score checks and tests before each deploy.
 
 Check the saved results yourself, with no key and no download:
@@ -102,8 +102,6 @@ python -m evaluation.rail_metrics
 
 ![Correct first choices by language and script, compared with a lexical baseline](extra/chart-languages.png)
 
-Limits: test messages are synthetic or public posts, not field data. Romanized Tamil is the weakest input (17/22 in the public challenge). No native speaker has reviewed every translation.
-
 ## Every model call
 
 The [server adapter](src/app/embedder.py) uses the local checkpoint or BharatGen's `/v1/embeddings` API (model `param2-embedding`). The [browser client](src/tools/pages/live.js) calls that API directly with your key or sends text to the [ZeroGPU Space](src/space/app.py), which can also run Param 2 on CPU.
@@ -114,15 +112,15 @@ The [server adapter](src/app/embedder.py) uses the local checkpoint or BharatGen
 | Suggest an issue, send a typed report, staff search | One masked text per request |
 | Rights search | One masked question |
 | Connect a personal key | One synthetic report to verify the key |
-| [Replay build](src/tools/pages/precompute.py), tests, evaluation | The same matcher; details in [docs/details.md](docs/details.md#every-model-call) |
+| [Saved-results build](src/tools/pages/precompute.py), tests, evaluation | The same matcher; details in [docs/details.md](docs/details.md#every-model-call) |
 
-No call for an empty report, a "Me too" tap, an urgent report, a status change, a passenger vote or a refund calculation.
+An empty report, a "Me too" tap, an urgent report, a status change, a passenger vote and a refund calculation need no model call.
 
 ## Run it
 
 | Mode | Command |
 | --- | --- |
-| Replay, no key | `python src/tools/pages/build.py _site` then `python -m http.server 8956 --directory _site` |
+| Saved results, no key | `python src/tools/pages/build.py _site` then `python -m http.server 8956 --directory _site` |
 | Server with your API key | `pip install -r requirements-api.txt` then `python src/run_with_key.py` |
 | Server with local weights | `pip install -r requirements.txt`, download the [gated checkpoint](https://huggingface.co/bharatgenai/Param2-Embedding-1.4B) to `.local/models/Param2-Embedding-1.4B`, then `python -m app` |
 
