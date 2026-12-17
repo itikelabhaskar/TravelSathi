@@ -86,7 +86,7 @@
       need(body, "text", "mode");
       if (!["rail", "air"].includes(body.mode)) throw new T.HttpError(422, "invalid request: mode");
       const hit = (data.rules[body.mode] || {})[T.clean(body.text)];
-      return hit || { found: false, matches: [] };
+      return hit || { found: false, matches: [], passages: [] };
     },
     "POST /api/rules/check": ({ content, body }) => {
       need(body, "rule_id", "facts");

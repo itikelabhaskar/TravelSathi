@@ -205,3 +205,4 @@ h1,h2,h3{font-family:DM,Anek,var(--body);line-height:1.18}
   .job.again .btns{align-items:stretch}
   .job.again .pill:lang(ta),.job.again .pill:lang(te),.job.again .pill:lang(hi){flex-basis:100%}
 }
+@media(max-width:590px){.mast{grid-template-columns:1fr auto auto}.mast .ts-menu{grid-row:1;grid-column:3}}

@@ -1,0 +1,57 @@
+{
+ "messages": 252,
+ "shared_words": {
+  "top1": 132,
+  "top2": 172,
+  "top1_by_language": {
+   "bn": 15,
+   "en": 12,
+   "gu": 9,
+   "hi": 12,
+   "hi-Latn": 14,
+   "kn": 16,
+   "ml": 10,
+   "mr": 6,
+   "pa": 11,
+   "ta": 2,
+   "ta-Latn": 12,
+   "te": 13
+  }
+ },
+ "letter_patterns": {
+  "top1": 158,
+  "top2": 186,
+  "top1_by_language": {
+   "bn": 12,
+   "en": 17,
+   "gu": 16,
+   "hi": 13,
+   "hi-Latn": 17,
+   "kn": 14,
+   "ml": 12,
+   "mr": 10,
+   "pa": 13,
+   "ta": 2,
+   "ta-Latn": 15,
+   "te": 17
+  }
+ },
+ "param2": {
+  "top1": 230,
+  "top2": 242,
+  "top1_by_language": {
+   "bn": 20,
+   "en": 21,
+   "gu": 20,
+   "hi": 18,
+   "hi-Latn": 20,
+   "kn": 20,
+   "ml": 19,
+   "mr": 20,
+   "pa": 21,
+   "ta": 17,
+   "ta-Latn": 15,
+   "te": 19
+  }
+ }
+}

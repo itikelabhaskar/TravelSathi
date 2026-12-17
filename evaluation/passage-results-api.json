@@ -1,0 +1,34 @@
+{
+ "backend": "api",
+ "label": "synthetic questions, cutoff chosen on this same set",
+ "questions": 37,
+ "off_topic": 9,
+ "languages": {
+  "en": 16,
+  "hi": 10,
+  "te": 5,
+  "ta": 6,
+  "bn": 3,
+  "mr": 2,
+  "kn": 2,
+  "ml": 1,
+  "gu": 1
+ },
+ "right_passage_first": 30,
+ "right_passage_in_two": 34,
+ "right_rule_or_passage_shown": 36,
+ "off_topic_answered_with_nothing": 9,
+ "shared_word_baseline_first": 7,
+ "misses": [
+  {
+   "mode": "rail",
+   "lang": "en",
+   "text": "They put me in sleeper though I paid for 3AC",
+   "expected": [
+    "P-LOWERCLASS"
+   ],
+   "got": [],
+   "rule": null
+  }
+ ]
+}

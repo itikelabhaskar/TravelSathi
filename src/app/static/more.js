@@ -17,15 +17,23 @@ export function rights(screen, view) {
       results(out, view.results);
       out.firstElementChild?.scrollIntoView({ block: "start" });
     }})));
+  const go = h("button", { class: "btn", type: "button", text: tr("rights_search"), onclick: (e) => search(e.currentTarget, box, out, view) });
+  const mode = isRail() ? "rail" : "air";
+  const examples = h("div", { class: "asks" }, h("p", { class: "label", text: tr("ask_examples") }),
+    [1, 2, 3].map((n) => h("button", { class: "ask", type: "button", text: tr(`ask_${mode}_${n}`), onclick: (e) => {
+      app.draft.rights = box.value = e.currentTarget.textContent;
+      search(go, box, out, view);
+    } })));
   screen.append(h("h1", {}, h("label", { for: "rq", text: tr("ask_rights") })),
     h("p", { class: "hint", text: tr(replay ? "replay_note" : "private_hint") }), box,
-    h("div", { id: "actions" }, h("button", { class: "btn", type: "button", text: tr("rights_search"), onclick: (e) => search(e.currentTarget, box, out, view) })), out, browse);
+    h("div", { id: "actions" }, go), examples, out, browse);
   if (view.results) results(out, view.results);
   const toggle = h("button", { class: "btn quiet browse-more", type: "button", text: tr("back_topics"),
     onclick: () => { browse.hidden = false; toggle.hidden = true; browse.scrollIntoView({ block: "start" }); } });
   browse.before(toggle);
   function syncBrowse() {
-    const matched = !!out.querySelector(".rule");
+    const matched = !!out.querySelector(".rule, .official");
+    examples.hidden = matched;
     browse.hidden = matched;
     toggle.hidden = !matched;
   }
@@ -34,7 +42,7 @@ export function rights(screen, view) {
 }
 
 function results(out, r) {
-  if (!r.found || !r.matches.length) { out.append(h("p", { class: "note", text: tr(replay ? "manual_note" : "no_match") })); return; }
+  if (!r.found) { out.append(h("p", { class: "note", text: tr(replay ? "manual_note" : "no_match") })); return; }
   for (const [index, m] of r.matches.entries()) {
     const rule = app.C.rules.find((x) => x.id === m.rule_id);
     if (!rule) continue;
@@ -46,6 +54,17 @@ function results(out, r) {
     }
     mountRule(host, { rule, content: app.C, lang: app.lang });
   }
+  official(out, r.passages || []);
+}
+
+// The closest extracts of the official documents, word for word, each with a link to its page.
+function official(out, found) {
+  const passages = found.map((f) => app.C.passages.find((p) => p.id === f.id)).filter(Boolean);
+  if (!passages.length) return;
+  out.append(h("section", { class: "official" }, h("h2", { text: tr("official_text") }), h("p", { class: "hint", text: tr("official_note") }),
+    passages.map((p) => h("article", {}, h("h3", { text: say(p.title) }), h("blockquote", { lang: "en", text: p.text }),
+      h("p", {}, h("cite", { lang: "en", text: `${p.document}, ${p.clause}` }), " ",
+        h("a", { href: p.source, target: "_blank", rel: "noopener", text: tr("read_page", { n: p.page }) }))))));
 }
 
 async function search(btn, box, out, view) {

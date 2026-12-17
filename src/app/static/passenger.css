@@ -425,3 +425,17 @@ details[open]>summary::after{content:"−"}
   .embedded .compose .btn{min-height:44px}
   .embedded .composer{padding:4px}
 }
+/* Refund questions: example prompts and the official wording */
+.asks{display:flex;flex-direction:column;gap:8px}
+.ask{min-height:48px;padding:10px 16px;border:1px solid var(--edge);border-radius:16px;background:#fff;color:var(--coach);font:600 15px/1.4 var(--ui);text-align:left}
+.ask:hover{background:var(--wash)}
+.official{border-top:1px solid var(--line);padding-top:16px;display:flex;flex-direction:column;gap:12px}
+.official h2{font-size:19px}
+.official article{padding:16px 18px;border-radius:18px;background:var(--wash)}
+.official h3{font-size:17px}
+.official blockquote{margin:8px 0;font-size:15px;line-height:1.55}
+.official p{font-size:13.5px;color:var(--grey)}
+.official cite{font-style:normal}
+.official a{display:inline-block;padding:6px 0;font-weight:650;color:var(--coach)}
+.danger-btn{margin-left:auto}
+@media(min-width:900px){.bar{grid-template-columns:minmax(170px,1fr) minmax(290px,350px) auto auto;grid-template-areas:"brand languages urgent menu"}.bar .ts-menu{grid-area:menu;margin-left:12px}}

@@ -1,0 +1,30 @@
+/* The shared menu button and panel. Every rule is scoped to ts- names, because five different pages load it. */
+.ts-menu{display:inline-flex;align-items:center;justify-content:center;gap:9px;flex:none;min-height:48px;min-width:48px;padding:6px 14px;border:1px solid #b9c9c0;border-radius:99px;background:#fff;color:#142f2b;font:650 14px/1.2 DM,system-ui,sans-serif;cursor:pointer}
+.ts-menu[hidden]{display:none}
+.ts-menu i{width:16px;height:10px;border-block:2px solid;flex:none}
+.ts-menu:hover{border-color:#006355;color:#006355}
+.ts-panel{position:fixed;inset:0 0 0 auto;margin:0;width:min(390px,100vw);max-width:none;height:100vh;height:100dvh;max-height:none;border:0;padding:calc(14px + env(safe-area-inset-top,0px)) 22px calc(26px + env(safe-area-inset-bottom,0px));background:#fff;color:#142f2b;font:400 16px/1.45 DM,system-ui,sans-serif;letter-spacing:0;text-align:left;overflow-y:auto;overscroll-behavior:contain}
+.ts-panel *{box-sizing:border-box}
+.ts-panel::backdrop{background:#0b211d8c}
+.ts-panel[open]{animation:ts-in .24s cubic-bezier(.2,.7,.2,1)}
+@keyframes ts-in{from{transform:translateX(40px);opacity:0}}
+.ts-head{display:flex;align-items:center;justify-content:space-between}
+.ts-panel .ts-head strong{font-size:20px;letter-spacing:-.04em}
+.ts-panel h2{margin:18px 0 6px;font:650 14px/1.3 DM,system-ui,sans-serif;letter-spacing:0;color:#556961}
+.ts-panel nav{display:block}
+.ts-panel nav a{display:block;min-height:48px;padding:9px 14px;margin:0 -14px;border-radius:14px;color:#142f2b;text-decoration:none}
+.ts-panel nav a b{display:block;font-size:17px;font-weight:650}
+.ts-panel nav a small{display:block;margin:0;font-size:13.5px;font-weight:400;letter-spacing:0;text-transform:none;color:#556961}
+.ts-panel nav a:hover{background:#f1f5f1}
+.ts-panel nav a[aria-current]{background:#e3efe8;color:#00483e}
+.ts-field{display:block;margin-top:10px;font-size:14px;color:#33463f}
+.ts-field span{display:block;margin-bottom:4px}
+.ts-panel select{display:block;width:100%;min-height:48px;margin:0;padding:8px 12px;border:1px solid #a0b8ad;border-radius:12px;background:#fff;color:#142f2b;font:500 16px/1.3 DM,system-ui,sans-serif}
+.ts-panel .ts-save{width:100%;min-height:50px;margin-top:16px;border:0;border-radius:99px;background:#006355;color:#fff;font:650 16px/1.2 DM,system-ui,sans-serif;cursor:pointer}
+.ts-panel .ts-save:hover{background:#00483e}
+.ts-panel .ts-close{min-height:48px;padding:6px 0 6px 14px;border:0;background:none;color:#006355;font:650 15px/1.2 DM,system-ui,sans-serif;cursor:pointer}
+.ts-panel .ts-status{margin:0;font-size:15px;color:#142f2b}
+.ts-panel .ts-more{display:inline-flex;align-items:center;min-height:48px;color:#006355;font-weight:650;text-underline-offset:4px}
+.ts-panel :focus-visible,.ts-menu:focus-visible{outline:3px solid #006355;outline-offset:2px}
+@media(max-width:480px){.ts-menu{padding:6px 11px;gap:7px;font-size:13px}.ts-menu[data-menu=passenger] i{display:none}}
+@media(prefers-reduced-motion:reduce){.ts-panel[open]{animation:none}}

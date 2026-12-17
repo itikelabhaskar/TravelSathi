@@ -47,6 +47,8 @@ def collect(content) -> tuple[dict[str, set[str]], dict[str, set[str]]]:
             for text in by_lang.values():
                 reports[mode].add(text)
                 questions[mode].add(text)
+        if key.startswith(("ask_rail_", "ask_air_")):   # the example questions on the rights screen
+            questions[key.split("_")[1]].update(by_lang.values())
     for name in ("fresh.csv", "tune.csv"):   # never evaluation/blind*, never .local/sealed
         with open(ROOT / "evaluation" / name, encoding="utf-8", newline="") as f:
             for row in csv.DictReader(f):
@@ -83,8 +85,10 @@ def main() -> None:
         out = rules[mode] = {}
         for raw in sorted(texts):
             text = _clean(raw)
-            found = matcher.search_rules(text, mode)
-            out[text] = {"found": bool(found), "matches": [{"rule_id": s.id, "score": round(s.score, 4)} for s in found]}
+            found = matcher.search_rights(text, mode)
+            out[text] = {"found": bool(found.rules or found.passages),
+                         "matches": [{"rule_id": s.id, "score": round(s.score, 4)} for s in found.rules],
+                         "passages": [{"id": s.id, "score": round(s.score, 4)} for s in found.passages]}
     data = {"prefix": PREFIX, "suggest": suggest, "rules": rules}
     OUT.write_text(json.dumps(data, ensure_ascii=False, separators=(",", ":")), encoding="utf-8")
     n = sum(len(v) for v in suggest.values())

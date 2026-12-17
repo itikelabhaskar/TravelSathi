@@ -1,0 +1,118 @@
+// One menu on every page: move between the views, change the saved settings, see how Param 2 is running.
+// Not shown inside the demo's frames. Settings use the same storage keys as each page's own controls.
+import { api, h } from "./api.js";
+import { showModelStatus } from "./model-status.js";
+
+const TEXT = {
+  menu: ["Menu", "मेन्यू", "மெனு", "మెనూ"],
+  close: ["Close", "बंद करें", "மூடு", "మూసివేయి"],
+  go: ["Go to", "यहाँ जाएँ", "செல்ல", "వెళ్ళండి"],
+  home: ["Home", "होम", "முகப்பு", "హోమ్"],
+  passenger: ["Passenger app", "यात्री ऐप", "பயணி செயலி", "ప్రయాణికుల యాప్"],
+  passenger_sub: ["Report a problem, check refunds", "समस्या बताएँ, रिफ़ंड देखें", "பிரச்சினையைச் சொல்லுங்கள், பணத்தைப் பாருங்கள்", "సమస్య చెప్పండి, రీఫండ్ చూడండి"],
+  crew: ["Crew phone", "कर्मचारी फ़ोन", "பணியாளர் தொலைபேசி", "సిబ్బంది ఫోన్"],
+  crew_sub: ["Accept and fix jobs on board", "ट्रेन में काम लें और ठीक करें", "ரயிலில் பணிகளை ஏற்றுச் சரிசெய்க", "రైలులో పనులు తీసుకుని సరిచేయండి"],
+  desk: ["Operations desk", "संचालन डेस्क", "செயல்பாட்டு மேசை", "ఆపరేషన్స్ డెస్క్"],
+  desk_sub: ["See every coach, assign staff", "हर कोच देखें, कर्मचारी भेजें", "எல்லாப் பெட்டிகளும், பணி ஒதுக்கீடும்", "ప్రతి కోచ్ చూడండి, సిబ్బందిని పంపండి"],
+  demo: ["Guided demo", "डेमो देखें", "வழிகாட்டும் டெமோ", "గైడెడ్ డెమో"],
+  demo_sub: ["Watch the whole story", "पूरी कहानी देखें", "முழுக் கதையைப் பாருங்கள்", "మొత్తం కథ చూడండి"],
+  settings: ["Settings", "सेटिंग", "அமைப்புகள்", "సెట్టింగ్‌లు"],
+  language: ["Language", "भाषा", "மொழி", "భాష"],
+  journey: ["Journey", "यात्रा", "பயணம்", "ప్రయాణం"],
+  unit: ["Coach or place", "कोच या जगह", "பெட்டி அல்லது இடம்", "కోచ్ లేదా స్థలం"],
+  crew_user: ["Crew phone user", "कर्मचारी फ़ोन पर कौन", "பணியாளர் தொலைபேசியில்", "సిబ్బంది ఫోన్‌లో ఎవరు"],
+  officer: ["Desk officer", "डेस्क अधिकारी", "மேசை அதிகாரி", "డెస్క్ అధికారి"],
+  ask: ["Choose on that screen", "उसी स्क्रीन पर चुनें", "அந்தத் திரையில் தேர்வு", "ఆ స్క్రీన్‌లో ఎంచుకోండి"],
+  save: ["Save settings", "सेटिंग सहेजें", "சேமிக்க", "సేవ్ చేయండి"],
+  matching: ["Matching", "मिलान", "பொருத்தம்", "సరిపోలిక"],
+  explain: ["What Param 2 does", "Param 2 क्या करता है", "Param 2 என்ன செய்கிறது", "Param 2 ఏమి చేస్తుంది"],
+};
+const LANGS = ["en", "hi", "ta", "te"];
+const replay = document.documentElement.hasAttribute("data-replay");
+const to = (path, file) => (replay ? file : "/" + path);
+const VIEWS = [["home", to("welcome", "index.html")], ["passenger", to("", "passenger.html")], ["crew", to("rail/crew", "crew.html")],
+  ["desk", to("rail", "desk.html")], ["demo", to("demo", "demo.html")]];
+
+const read = (k) => { try { return localStorage.getItem(k); } catch { return null; } };
+const write = (k, v) => { try { if (v) localStorage.setItem(k, v); else localStorage.removeItem(k); } catch { /* storage blocked */ } };
+const t = (key) => TEXT[key][Math.max(0, LANGS.indexOf(document.documentElement.lang))];
+
+const open = document.querySelector("[data-menu]");
+const here = open?.dataset.menu;
+let panel;
+
+const field = (key, control) => h("label", { class: "ts-field" }, h("span", { text: t(key) }), control);
+const options = (select, rows, value) => {
+  select.replaceChildren(...rows.map(([v, text]) => h("option", { value: v, text })));
+  if (rows.some(([v]) => v === value)) select.value = value;
+};
+
+async function settings(host) {
+  let content, staff;
+  try {
+    [content, { staff }] = await Promise.all([api("/api/content"), api("/api/staff").catch(() => ({ staff: [] }))]);
+  } catch { return; }            // the links above still work
+  const lang = h("select", { name: "lang" }), trip = h("select", { name: "trip" }), unit = h("select", { name: "unit" });
+  const crew = h("select", { name: "crew" }), officer = h("select", { name: "officer" });
+  const url = new URLSearchParams(location.search);
+  options(lang, Object.entries(content.languages), url.get("lang") || document.documentElement.lang || read("ts:lang"));
+  options(trip, Object.values(content.trips).map((x) => [x.id, `${x.name}, ${x.date.slice(8)}/${x.date.slice(5, 7)}`]), url.get("trip") || read("ts:trip"));
+  const place = (u) => {
+    const key = { "Departure gate": "gate", "On board": "board", "Arrival belt": "belt" }[u];
+    return key ? content.strings[key][document.documentElement.lang] || u : u;
+  };
+  const byTrip = () => {
+    const units = content.trips[trip.value].units;
+    const saved = url.get("unit") || read("ts:unit");
+    options(unit, units.map((u) => [u, place(u)]), units.includes(saved) ? saved : "B3");
+    options(crew, [["", t("ask")], ...staff.filter((s) => s.trip_id === trip.value).map((s) => [s.id, `${s.name}, ${s.role}`])], read("ts-crew:staff"));
+  };
+  byTrip();
+  trip.addEventListener("change", byTrip);
+  options(officer, [["", t("ask")], ...staff.filter((s) => s.division.startsWith("Southern Railway")).map((s) => [s.id, `${s.name}, ${s.role}`])], read("ts-desk:officer"));
+  const form = h("form", {}, h("h2", { text: t("settings") }), field("language", lang), field("journey", trip), field("unit", unit),
+    staff.length ? field("crew_user", crew) : null, staff.length ? field("officer", officer) : null,
+    h("button", { class: "ts-save", type: "submit", text: t("save") }));
+  form.addEventListener("submit", (e) => {
+    e.preventDefault();
+    write("ts:lang", lang.value);
+    write("ts-crew:lang", lang.value);
+    write("ts:trip", trip.value);
+    write("ts:unit", unit.value);
+    if (staff.length) { write("ts-crew:staff", crew.value); write("ts-desk:officer", officer.value); }
+    const next = new URL(location.href);
+    for (const k of ["lang", "trip", "unit", "staff", "officer"]) next.searchParams.delete(k);   // a link's values would win over the saved ones
+    next.hash = "";
+    if (next.href === location.href) location.reload(); else location.replace(next);
+  });
+  host.replaceChildren(form);
+}
+
+function show() {
+  panel?.remove();
+  const status = h("p", { class: "ts-status" });
+  const host = h("div", {});
+  panel = h("dialog", { class: "ts-panel", "aria-label": t("menu") },
+    h("div", { class: "ts-head" }, h("strong", { text: "TravelSathi" }), h("button", { class: "ts-close", type: "button", text: t("close"), onclick: () => panel.close() })),
+    h("nav", { "aria-label": t("go") }, h("h2", { text: t("go") }), VIEWS.map(([key, href]) =>
+      h("a", { href, "aria-current": key === here ? "page" : null }, h("b", { text: t(key) }), TEXT[key + "_sub"] ? h("small", { text: t(key + "_sub") }) : null))),
+    host,
+    h("section", {}, h("h2", { text: t("matching") }), status, h("a", { class: "ts-more", href: VIEWS[0][1] + "#param", text: t("explain"), onclick: () => panel.close() })));
+  panel.addEventListener("click", (e) => { if (e.target === panel) panel.close(); });   // a click on the backdrop
+  panel.addEventListener("close", () => open.setAttribute("aria-expanded", "false"));
+  document.body.append(panel);
+  panel.showModal();
+  open.setAttribute("aria-expanded", "true");
+  showModelStatus(status, "Param 2 Embedding");
+  settings(host);
+}
+
+if (open && window.self === window.top) {
+  const label = h("span", { text: t("menu") });
+  open.append(h("i", { "aria-hidden": "true" }), label);
+  const name = () => { label.textContent = t("menu"); open.setAttribute("aria-label", t("menu")); };
+  name();
+  new MutationObserver(name).observe(document.documentElement, { attributes: true, attributeFilter: ["lang"] });
+  open.addEventListener("click", show);
+  open.hidden = false;
+}

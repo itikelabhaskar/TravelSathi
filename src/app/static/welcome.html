@@ -9,16 +9,21 @@
   <link rel="icon" href="/static/icon.svg" type="image/svg+xml">
   <link rel="preload" href="/static/fonts/dm-sans.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="stylesheet" href="/static/welcome.css">
+  <link rel="stylesheet" href="/static/menu.css">
   <script type="module" src="/static/welcome.js"></script>
+  <script type="module" src="/static/welcome-match.js"></script>
+  <script type="module" src="/static/menu.js"></script>
 </head>
 <body>
   <header class="header">
     <a class="brand" href="/welcome"><img src="/static/icon.svg" alt="" width="35" height="35">TravelSathi</a>
     <nav aria-label="Primary">
       <a href="#how">How it works</a>
+      <a href="#param">What Param 2 does</a>
       <a href="#staff">For staff</a>
       <a class="open" href="/">Open app <span aria-hidden="true">↗</span></a>
     </nav>
+    <button class="ts-menu" data-menu="home" type="button" aria-haspopup="dialog" aria-expanded="false" hidden></button>
   </header>
   <main>
     <section class="hero" aria-labelledby="headline">
@@ -69,6 +74,27 @@
         <p>Reports about the same problem in the same coach can share a crew response. Each passenger can still say it’s broken.</p>
         <p>Check the official rule and what evidence to keep for your own journey.</p>
       </div>
+    </section>
+    <section id="param" class="param" aria-labelledby="param-h">
+      <div class="param-copy">
+        <h2 id="param-h">What Param 2 does</h2>
+        <p>Param 2 is BharatGen’s Indian-language model. It turns a message into 2,048 numbers that stand for its meaning. Messages that mean the same thing get similar numbers, even in different scripts.</p>
+        <p>It is the only AI in TravelSathi and it has three jobs:</p>
+        <ol>
+          <li><b>Find the problem.</b> It compares a passenger’s words with 21 known issues and offers the two closest.</li>
+          <li><b>Find the refund rule.</b> It compares a question in any language with the English text of the IRCTC and DGCA documents and shows the passage, word for word.</li>
+          <li><b>Search reports.</b> Staff type one phrase and get the same problem in every language.</li>
+        </ol>
+        <p>Param 2 never writes an answer. A person confirms each match, and plain code checks the refund conditions.</p>
+      </div>
+      <div id="match" class="match"></div>
+      <figure class="score">
+        <figcaption>Right issue named first, on 252 test messages in 12 languages and scripts</figcaption>
+        <div><span>Matching words</span><progress max="252" value="132" aria-label="Matching words"></progress><b>132</b></div>
+        <div><span>Matching letter patterns</span><progress max="252" value="158" aria-label="Matching letter patterns"></progress><b>158</b></div>
+        <div class="ours"><span>Param 2</span><progress max="252" value="230" aria-label="Param 2"></progress><b>230</b></div>
+        <p>The messages are synthetic and were kept sealed until the matcher was final.</p>
+      </figure>
     </section>
     <section class="staff" id="staff">
       <div><small>Staff simulation</small><h2>See the other side</h2></div>

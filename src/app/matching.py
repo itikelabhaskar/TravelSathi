@@ -19,6 +19,8 @@ from app.embedder import Embedder
 CARD_INSTRUCTION = "Cluster identical physical maintenance, delay, or safety issues in transit"
 QUERY_INSTRUCTION = "Retrieve text based on user query."
 MAX_RULES = 3
+MAX_PASSAGES = 2
+PASSAGE_MARGIN = 0.02   # how far behind a rule a passage on an uncovered topic may be and still lead
 TEMPERATURE = 0.03  # softmax temperature on centred cosine scores
 SURE_SHARE = 0.5  # the best card must hold at least this share (and more than the off-topic part)
 ASK_URGENT_SHARE = 0.2  # ask the urgent question when the urgent cards together hold this share
@@ -36,6 +38,12 @@ class Suggestion:
     sure: bool
     ask_urgent: bool
     vector: np.ndarray
+
+
+@dataclass(frozen=True)
+class Rights:
+    rules: list[Scored]
+    passages: list[Scored]
 
 
 def _best_first(scores: dict[str, float]) -> list[Scored]:
@@ -65,6 +73,10 @@ class Matcher:
         self._rule_vecs = vectors[:len(self._rule_ids)]
         self._rule_decoys = vectors[len(self._rule_ids):len(docs)]
         self._variants = [(rid, vector) for (rid, _), vector in zip(variants, vectors[len(docs):])]
+        # Verbatim extracts of the official documents, for questions the interactive rules do not cover.
+        self._passages = list(content.passages.values())
+        texts = [mask(f"{p['title']['en']}. {p['text']}") for p in self._passages]
+        self._passage_vecs = embedder.embed(texts, None, "rules") if texts else None
 
     def _centre(self, vectors: np.ndarray) -> np.ndarray:
         rows = np.atleast_2d(vectors) - self._mean
@@ -97,8 +109,35 @@ class Matcher:
         return Suggestion(top=top, sure=sure, ask_urgent=urgent >= ASK_URGENT_SHARE, vector=vector)
 
     def search_rules(self, text: str, mode: str) -> list[Scored]:
+        return self._rules(self._query(text), mode)
+
+    def search_rights(self, text: str, mode: str) -> Rights:
+        """Interactive rules and official passages for one question, from one model call.
+
+        An interactive rule leads unless the closest passage is about something no rule covers
+        (a waitlisted ticket, say) and is about as close to the question.
+        """
+        query = self._query(text)
+        rules, passages = self._rules(query, mode), self._search_passages(query, mode)
+        if passages and not self._content.passages[passages[0].id].get("rule"):
+            closest = max((float(v @ query) for rid, v in zip(self._rule_ids, self._rule_vecs)
+                           if self._content.rules[rid]["mode"] == mode), default=-1.0)
+            if passages[0].score >= closest - PASSAGE_MARGIN:
+                rules = []
+        return Rights(rules, passages)
+
+    def _query(self, text: str) -> np.ndarray:
         self._check(text)
-        query = self._embedder.embed([text], QUERY_INSTRUCTION, "rule query")[0]
+        return self._embedder.embed([text], QUERY_INSTRUCTION, "rule query")[0]
+
+    def _search_passages(self, query: np.ndarray, mode: str) -> list[Scored]:
+        if self._passage_vecs is None:
+            return []
+        scores = {p["id"]: float(v @ query) for p, v in zip(self._passages, self._passage_vecs) if p["mode"] == mode}
+        floor = max(self._content.passage_cutoff, float((self._rule_decoys @ query).max()))
+        return [s for s in _best_first(scores)[:MAX_PASSAGES] if s.score >= floor]
+
+    def _rules(self, query: np.ndarray, mode: str) -> list[Scored]:
         sims = self._rule_vecs @ query
         scores = {
             rid: float(s)

@@ -8,6 +8,7 @@
 <link rel="icon" href="/static/icon.svg" type="image/svg+xml">
 <link rel="stylesheet" href="/static/c-tokens.css">
 <link rel="stylesheet" href="/static/desk.css">
+<link rel="stylesheet" href="/static/menu.css">
 </head>
 <body class="desk">
 <a class="skip" href="#main">Skip to the screen</a>
@@ -28,7 +29,7 @@
 <main id="main" tabindex="-1">
   <div class="dtop rise">
     <span id="crumb">Railway desk</span>
-    <span class="right"><span id="live" class="live" tabindex="0" data-tip="This screen refreshes every 10 seconds while the tab is open." data-state="ok"><span class="dot"></span><span>Connecting</span></span><span id="clock"></span></span>
+    <span class="right"><span id="live" class="live" tabindex="0" data-tip="This screen refreshes every 10 seconds while the tab is open." data-state="ok"><span class="dot"></span><span>Connecting</span></span><span id="clock"></span><button class="ts-menu" data-menu="desk" type="button" aria-haspopup="dialog" aria-expanded="false" hidden></button></span>
   </div>
   <div id="screen"></div>
 </main>
@@ -49,5 +50,6 @@
   <div class="dlg-foot"><button type="button" class="pill-btn ghost" data-close>Cancel</button></div>
 </dialog>
 <script type="module" src="/static/desk.js"></script>
+<script type="module" src="/static/menu.js"></script>
 </body>
 </html>

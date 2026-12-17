@@ -41,6 +41,7 @@ export function choose(screen, view) {
   if (view.offline) screen.append(h("p", { class: "note", text: tr("offline_pick") }));
   if (!view.all && !s.sure) screen.append(h("p", { class: "note", text: tr("not_sure") }));
   if (!view.all) {
+    if (s.text && !view.shortcut && !view.manual) screen.append(h("p", { class: "label by-param", text: tr("matched_by") }));
     screen.append(h("div", { id: "actions" }, s.suggestions.map((x) => row(x.card_id, "pick")),
       h("button", { class: "btn quiet", type: "button", onclick: () => show({ ...view, all: true }, true) },
         h("span", { text: tr("something_else") }), icon("chev"))));

@@ -9,6 +9,7 @@
 <link rel="icon" href="/static/icon.svg" type="image/svg+xml">
 <link rel="stylesheet" href="/static/base.css">
 <link rel="stylesheet" href="/static/passenger.css">
+<link rel="stylesheet" href="/static/menu.css">
 <link rel="preload" href="/api/content" as="fetch" crossorigin>
 <link rel="preload" href="/static/fonts/dm-sans.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="modulepreload" href="/static/api.js">
@@ -29,6 +30,7 @@
 <link rel="modulepreload" href="/static/more.js">
 <link rel="modulepreload" href="/static/rule-card.js">
 <script type="module" src="/static/passenger.js"></script>
+<script type="module" src="/static/menu.js"></script>
 </head>
 <body>
 <div id="app">
@@ -36,6 +38,7 @@
     <div class="row">
       <a href="/welcome" class="brand" target="_top"><img src="/static/icon.svg" width="30" height="30" alt="">TravelSathi</a>
       <button id="urgent" class="danger-btn" type="button"></button>
+      <button class="ts-menu" data-menu="passenger" type="button" aria-haspopup="dialog" aria-expanded="false" hidden></button>
     </div>
     <div id="lang" class="langs" role="group" aria-label="Language">
       <button class="lg" type="button" data-lang="en" lang="en" aria-pressed="false">English</button>

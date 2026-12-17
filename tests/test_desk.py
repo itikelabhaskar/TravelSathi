@@ -159,6 +159,34 @@ def test_pages_load_without_errors_and_officer_is_chosen(browser, base):
         assert p.watch.errors == [] and p.watch.foreign == []
 
 
+def test_menu_reaches_every_view_and_saves_settings(browser, base):
+    ctx = browser.new_context(viewport={"width": 390, "height": 844}, service_workers="block")
+    page = ctx.new_page()
+    page.watch = Watch(page, base)
+    for path in ("/welcome", "/?lang=ta&trip=12622-2026-12-17&unit=B3", "/rail/crew", "/rail?officer=S-TTE-1", "/demo"):
+        page.goto(base + path)
+        page.click("[data-menu]")
+        page.wait_for_selector(".ts-panel form")
+        links = page.locator(".ts-panel nav a").evaluate_all("els => els.map(e => e.getAttribute('href'))")
+        assert links == ["/welcome", "/", "/rail/crew", "/rail", "/demo"]
+        assert page.locator(".ts-panel nav a[aria-current=page]").count() == 1
+        page.keyboard.press("Escape")
+        assert page.locator(".ts-panel[open]").count() == 0
+    page.goto(base + "/?lang=ta&trip=12622-2026-12-17&unit=B3")
+    page.click("[data-menu]")
+    page.wait_for_selector(".ts-panel form")
+    assert page.locator(".ts-panel select[name=lang]").input_value() == "ta"
+    page.select_option(".ts-panel select[name=lang]", "te")
+    page.select_option(".ts-panel select[name=unit]", "A1")
+    page.select_option(".ts-panel select[name=crew]", "S-ELE-1")
+    page.click(".ts-save")
+    page.wait_for_function("() => document.documentElement.lang === 'te' && document.getElementById('tripbar').textContent.includes('A1')")
+    page.goto(base + "/rail/crew")
+    page.wait_for_function("() => document.documentElement.lang === 'te' && document.body.textContent.includes('Suresh Babu')")
+    assert page.watch.errors == [] and page.watch.foreign == []
+    ctx.close()
+
+
 def test_control_shows_route_counts_and_overdue(browser, base, clock):
     jid = report(base, unit="B3")
     report(base, unit="B3", rid="p2")         # Me too: same job, two passengers

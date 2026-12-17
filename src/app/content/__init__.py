@@ -6,6 +6,7 @@ from functools import lru_cache
 from pathlib import Path
 
 _DIR = Path(__file__).parent
+PASSAGE_KEYS = ("id", "mode", "title", "text", "document", "clause", "page", "source")   # what the browser gets
 
 
 @dataclass
@@ -22,15 +23,24 @@ class Content:
     languages: dict[str, str]
     strings: dict[str, dict]
     staff: dict[str, dict] = field(default_factory=dict)
+    passages: dict[str, dict] = field(default_factory=dict)   # verbatim extracts of the official documents
+    passage_cutoff: float = 1.0
 
 
 def _read(name: str):
     return json.loads((_DIR / name).read_text(encoding="utf-8"))
 
 
+def passage(p: dict, documents: dict[str, dict]) -> dict:
+    """One extract with its document's travel mode, name and page link filled in."""
+    doc = documents[p["doc"]]
+    return {**p, "mode": doc["mode"], "document": doc["name"], "source": f"{doc['url']}#page={p['page']}"}
+
+
 @lru_cache(maxsize=1)
 def load_content() -> Content:
     cards, rules, ui = _read("cards.json"), _read("rules.json"), _read("ui.json")
+    extracts = _read("passages.json")
     return Content(
         cards={c["id"]: c for c in cards["cards"]},
         card_decoys=cards["decoys"],
@@ -44,4 +54,6 @@ def load_content() -> Content:
         languages=ui["languages"],
         strings=ui["strings"],
         staff={p["id"]: p for p in _read("staff.json")},
+        passages={p["id"]: passage(p, extracts["documents"]) for p in extracts["passages"]},
+        passage_cutoff=extracts["cutoff"],
     )

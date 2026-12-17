@@ -7,13 +7,16 @@
 <link rel="icon" href="/static/icon.svg" type="image/svg+xml">
 <link rel="stylesheet" href="/static/base.css">
 <link rel="stylesheet" href="/static/demo.css">
+<link rel="stylesheet" href="/static/menu.css">
 <script type="module" src="/static/demo.js"></script>
+<script type="module" src="/static/menu.js"></script>
 </head>
 <body data-story>
 <header class="top">
   <a class="brand" href="/welcome"><img src="/static/icon.svg" width="31" height="31" alt="">TravelSathi</a>
   <span class="mode">Guided demo · Simulated journey</span>
   <a class="try" href="/">Try it yourself <span aria-hidden="true">↗</span></a>
+  <button class="ts-menu" data-menu="demo" type="button" aria-haspopup="dialog" aria-expanded="false" hidden></button>
 </header>
 <main>
   <section class="guide">

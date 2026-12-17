@@ -13,6 +13,10 @@ import sys
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[2]
+sys.path.insert(0, str(ROOT))
+
+from app.content import PASSAGE_KEYS, passage  # noqa: E402  (standard library only)
+
 STATIC = ROOT / "app" / "static"
 CONTENT = ROOT / "app" / "content"
 HERE = Path(__file__).parent
@@ -31,6 +35,7 @@ def public_content() -> dict:
     """Same shape as GET /api/content, plus what the browser backend needs (steps, rules of each card)."""
     read = lambda name: json.loads((CONTENT / name).read_text(encoding="utf-8"))  # noqa: E731
     cards, rules, ui = read("cards.json"), read("rules.json"), read("ui.json")
+    extracts = read("passages.json")
     keys = ("id", "mode", "title", "source", "clause", "checkable", "facts")
     return {
         "languages": ui["languages"], "strings": ui["strings"],
@@ -38,6 +43,7 @@ def public_content() -> dict:
         "cards": [{k: c[k] for k in ("id", "mode", "label", "urgent", "desk", "due_min") if k in c} for c in cards["cards"]],
         "desks": read("desks.json"), "facts": rules["facts"],
         "rules": [{k: r[k] for k in keys} for r in rules["rules"]],
+        "passages": [{k: passage(p, extracts["documents"])[k] for k in PASSAGE_KEYS} for p in extracts["passages"]],
         "_pages": {"staff": read("staff.json"), "steps": rules["steps"], "card_rules": {c["id"]: c.get("rules", []) for c in cards["cards"]}},
     }
 

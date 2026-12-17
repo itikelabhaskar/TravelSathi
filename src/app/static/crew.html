@@ -9,6 +9,7 @@
 <link rel="preload" href="/static/fonts/dm-sans.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="/static/base.css">
 <link rel="stylesheet" href="/static/crew.css">
+<link rel="stylesheet" href="/static/menu.css">
 </head>
 <body>
 <div id="banner" class="banner" role="status" aria-live="polite" hidden></div>
@@ -16,6 +17,7 @@
   <a id="brand" href="/welcome"><img src="/static/icon.svg" alt="" width="32" height="32">TravelSathi</a>
   <span id="mode"></span>
   <div id="languages"></div>
+  <button class="ts-menu" data-menu="crew" type="button" aria-haspopup="dialog" aria-expanded="false" hidden></button>
 </header>
 <main id="app" class="app"></main>
 <template id="links">
@@ -23,5 +25,6 @@
   <a class="passenger" href="/" target="_blank" rel="noopener"></a>
 </template>
 <script type="module" src="/static/crew.js"></script>
+<script type="module" src="/static/menu.js"></script>
 </body>
 </html>

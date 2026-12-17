@@ -196,7 +196,7 @@ def test_bad_status_422_and_unknown_job_404(client):
 
 def test_rules_search_and_check(client):
     s = client.post("/api/rules/search", json={"text": "cooling", "mode": "rail"})
-    assert s.status_code == 200 and set(s.json()) == {"found", "matches"}
+    assert s.status_code == 200 and set(s.json()) == {"found", "matches", "passages"}
     assert client.post("/api/rules/search", json={"text": "cooling", "mode": "bus"}).status_code == 422
     c = client.post("/api/rules/check", json={"rule_id": "R-AC", "facts": {
         "ac_failed_on_my_trip": True, "still_on_train": True, "travel_class": "3A", "ac_fare": 1450, "base_fare": 520}})
@@ -213,7 +213,7 @@ def test_rules_search_and_check(client):
 def test_content_has_no_internal_fields(client):
     r = client.get("/api/content")
     body = r.json()
-    assert set(body) == {"languages", "strings", "trips", "cards", "desks", "facts", "rules"}
+    assert set(body) == {"languages", "strings", "trips", "cards", "desks", "facts", "rules", "passages"}
     for bad in ('"examples"', '"search"', '"decoys"'):
         assert bad not in r.text
     assert set(body["cards"][0]) == {"id", "mode", "label", "urgent", "desk", "due_min"}

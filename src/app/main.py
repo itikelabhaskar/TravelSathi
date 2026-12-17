@@ -19,7 +19,7 @@ from starlette.exceptions import HTTPException as StarletteHTTPException
 from starlette.middleware.gzip import GZipMiddleware
 
 from app.config import MAX_TEXT, Settings, load_settings
-from app.content import Content, load_content
+from app.content import PASSAGE_KEYS, Content, load_content
 from app.embedder import REVISION, Embedder, EmbedderError, make_embedder
 from app.matching import CARD_INSTRUCTION, Matcher
 from app.privacy import mask
@@ -124,7 +124,8 @@ def public_content(content: Content) -> dict:
     keys = ("id", "mode", "title", "source", "clause", "checkable", "facts")
     rules = [{k: r[k] for k in keys} for r in content.rules.values()]
     return {"languages": content.languages, "strings": content.strings, "trips": content.trips, "cards": cards,
-            "desks": content.desks, "facts": content.facts, "rules": rules}
+            "desks": content.desks, "facts": content.facts, "rules": rules,
+            "passages": [{k: p[k] for k in PASSAGE_KEYS} for p in content.passages.values()]}
 
 
 # Demo frames run the same matching and issue logic in a separate, ephemeral queue.
@@ -273,10 +274,12 @@ class Service:
 
     def rules_search(self, body: RuleSearchIn) -> dict:
         try:
-            found = self.need_matcher().search_rules(_clean(body.text), body.mode)
+            found = self.need_matcher().search_rights(_clean(body.text), body.mode)
         except EmbedderError:
             raise _fail(503, MODEL_DOWN)
-        return {"found": bool(found), "matches": [{"rule_id": s.id, "score": _rounded(s.score)} for s in found]}
+        return {"found": bool(found.rules or found.passages),
+                "matches": [{"rule_id": s.id, "score": _rounded(s.score)} for s in found.rules],
+                "passages": [{"id": s.id, "score": _rounded(s.score)} for s in found.passages]}
 
     def rules_check(self, body: RuleCheckIn) -> dict:
         if body.rule_id not in self.content.rules:
