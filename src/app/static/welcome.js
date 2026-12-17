@@ -1,5 +1,7 @@
 // The start page: train or flight, then one of three links. Without this script the links open the train.
 import { menuLanguage, t } from "./menu.js";
+import { TEXT } from "./welcome-text.js";
+import { startTour } from "./tour.js";
 
 const replay = document.documentElement.hasAttribute("data-replay");
 // Links shared before the details moved to their own page.
@@ -57,3 +59,11 @@ function choose(mode) {
 for (const b of modes) b.addEventListener("click", () => choose(b.dataset.mode));
 
 if (savedTrip) choose(service(savedTrip) === service(defaultTrip("flight")) ? "flight" : "train");
+
+const tour = () => startTour("start", [
+  { sel: ".modes", text: TEXT.tip_mode },
+  { sel: ".role.passenger", text: TEXT.tip_role },
+  { sel: ".ts-menu:not([hidden])", text: TEXT.tip_menu },
+], lang);
+// menu.js reveals the Menu button after this module runs
+if (document.readyState === "complete") tour(); else addEventListener("load", tour);

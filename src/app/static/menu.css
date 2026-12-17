@@ -44,6 +44,18 @@
 .ts-provider section[inert]{opacity:.65}
 @media(min-width:900px){.ticket>.ts-source{order:1;margin:10px 0 0;align-self:flex-start}.desk .ts-source{margin:0 0 5px auto}}
 
+/* First-visit tour (tour.js) */
+.ts-tour{position:absolute;z-index:60;box-sizing:border-box;padding:12px 14px;border-radius:14px;background:#132d2b;color:#fff;font:500 15px/1.45 var(--body,system-ui);box-shadow:0 12px 32px #0004;animation:ts-tour-in .2s ease-out}
+.ts-tour.still{animation:none}
+.ts-tour.docked{position:fixed;left:8px;right:8px;bottom:max(8px,env(safe-area-inset-bottom));max-width:560px;margin-inline:auto}
+.ts-tour p{margin:0 0 10px;overflow-wrap:break-word;word-break:normal}
+.ts-tour div{display:flex;justify-content:flex-end;gap:8px}
+.ts-tour button{min-height:40px;padding:6px 16px;border:2px solid #fff;border-radius:20px;background:transparent;color:#fff;font:inherit;cursor:pointer}
+.ts-tour .ts-tour-next{background:#fff;color:#132d2b}
+.ts-tour button:focus-visible{outline:3px solid #ffc61a;outline-offset:2px}
+.ts-tour-on{outline:3px solid #ffc61a!important;outline-offset:3px!important}
+@keyframes ts-tour-in{from{opacity:0;transform:translateY(4px)}}
+@media (prefers-reduced-motion:reduce){.ts-tour{animation:none}}
 .ts-field-head{display:flex;align-items:center;gap:4px}
 .ts-info{display:grid;place-items:center;width:36px;height:36px;padding:0;border:0;border-radius:50%;background:transparent;color:#006355;cursor:help}
 .ts-info span{display:grid;place-items:center;margin:0;width:18px;height:18px;border:1.5px solid currentColor;border-radius:50%;font:700 12px/1 DM,system-ui,sans-serif}
