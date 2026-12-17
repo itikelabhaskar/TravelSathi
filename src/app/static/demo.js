@@ -13,13 +13,23 @@ const meter = document.querySelector("progress");
 const intro = $("line").textContent;
 showModelStatus(document.querySelector(".mode"), "Guided demo");
 
+// On a wide screen a passenger, the crew phone and the desk are side by side, and following one only rings it.
+// On a narrow screen one view shows at a time.
+const wide = matchMedia("(min-width: 1280px)");
+let rider = ta, current = ta;
+
 function follow(frame) {
+  current = frame;
+  if (phones.includes(frame)) rider = frame;
   frames.forEach((f, i) => {
     f.classList.toggle("selected", f === frame);
-    f.inert = f !== frame;
+    f.classList.toggle("rider", f === rider);
+    f.inert = wide.matches ? phones.includes(f) && f !== rider : f !== frame;
     tabs[i].setAttribute("aria-pressed", String(f === frame));
+    tabs[i].classList.toggle("rider", f === rider);
   });
 }
+wide.addEventListener("change", () => follow(current));
 
 async function resetData() {
   await api("/api/demo/reset", {});

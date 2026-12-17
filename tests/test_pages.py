@@ -607,7 +607,7 @@ def test_demo_keeps_one_frame_and_explains_the_job_once(ctx, site):
 
     demo.reload()
     desk = demo.frame_locator("iframe.board")
-    for width in [1350, 768, 375, 320]:
+    for width in [1270, 768, 375, 320]:   # from 1280 px the three roles sit side by side (tests/test_desk.py)
         demo.set_viewport_size({"width": width, "height": 965 if width > 768 else 740})
         boxes = []
         for button in demo.locator(".roles button").all():

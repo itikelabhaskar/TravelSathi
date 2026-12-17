@@ -126,6 +126,9 @@ export function createPlayer({ phones, crew, board, ui, reset }) {
       board.contentWindow.scrollBy({ top: target.getBoundingClientRect().top - 12, behavior: reduced ? "auto" : "smooth" });
     }
     await wait(READ_MS + 1500);
+    // Close the panel, so the job's status and owner stay in view beside the phones for the rest of the story.
+    if (why()?.getAttribute("aria-expanded") === "true") why().click();
+    board.contentWindow.scrollTo({ top: 0, behavior: reduced ? "auto" : "smooth" });
 
     say(4);
     await until("the job on the crew phone", () => crewJob()(), my);

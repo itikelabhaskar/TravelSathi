@@ -370,3 +370,21 @@ def test_language_bins_follow_the_letters_not_the_app_language(browser, base):
     assert tags == ["English", "Tamil"]
     page.click("[data-bin=all]")
     page.wait_for_function("() => document.querySelectorAll('.queue > .rw').length === 2")
+
+
+def test_demo_shows_passenger_crew_and_desk_side_by_side(browser, base):
+    page = browser.new_context(viewport={"width": 1440, "height": 900}).new_page()
+    page.goto(base + "/demo")
+    page.wait_for_selector("iframe.rider")
+    page.wait_for_timeout(400)
+    seen = """() => [...document.querySelectorAll('.stage iframe')].filter(f => getComputedStyle(f).opacity === '1')
+      .map(f => { const r = f.getBoundingClientRect(); return [f.title, r.left, r.right, r.bottom <= innerHeight]; })"""
+    views = page.evaluate(seen)
+    assert [v[0] for v in views] == ["Passenger phone in Tamil", "Crew phone", "Railway desk"]
+    assert views[0][2] < views[1][1] and views[1][2] < views[2][1] and all(v[3] for v in views)
+    page.get_by_role("button", name="\u0939\u093f\u0928\u094d\u0926\u0940").click()
+    page.wait_for_timeout(400)
+    assert [v[0] for v in page.evaluate(seen)] == ["Passenger phone in Hindi", "Crew phone", "Railway desk"]
+    page.set_viewport_size({"width": 390, "height": 844})
+    page.wait_for_timeout(400)
+    assert [v[0] for v in page.evaluate(seen)] == ["Passenger phone in Hindi"]
