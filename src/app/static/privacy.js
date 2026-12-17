@@ -24,6 +24,8 @@ export function cleanText(raw) {
   const safe = text.replace(identifiers, (match, ...args) => {
     const groups = args.at(-1);
     const key = Object.keys(groups).find(k => groups[k] !== undefined);
+    // "PNR status" is a word, "PNR QWERTY" is a code: letters alone count only in capitals.
+    if (key === "pnr" && /^[A-Za-z]+$/.test(groups[key]) && /[a-z]/.test(groups[key])) return match;
     return match.slice(0, match.length - groups[key].length) + tags[key];
   });
   return [...safe].slice(0, 500).join("");

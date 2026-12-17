@@ -575,11 +575,12 @@ def test_staff_accept_fix_reopen_and_close_show_on_both_sides(browser, base, con
     row.get_by_role("button", name="Accept", exact=True).click()
     view.get_by_text(words(content, "st_accepted", "ta"), exact=True).wait_for(**FIVE_S)
     assert lit() == "yellow"
+    view.locator(".history summary").click()
     assert words(content, "accepted_at", "ta", time="").strip() in view.inner_text()
     assert words(content, "st_accepted", "ta") in p.locator("#live").inner_text()
     assert view.get_by_text(words(content, "is_it_fixed", "ta")).count() == 0
 
-    row.get_by_role("button", name="Fixed", exact=True).click()
+    row.get_by_role("button", name="Mark fixed", exact=True).click()
     view.get_by_text(words(content, "is_it_fixed", "ta")).wait_for(**FIVE_S)
     assert words(content, "st_fixed", "ta") in view.inner_text()
     row.get_by_text(T["waiting"]["en"].replace("{yes}", "0").replace("{no}", "0")).wait_for(**FIVE_S)
@@ -801,12 +802,13 @@ def test_why_shows_whole_percentages_and_me_too(browser, base, content):
     page.goto(base + "/rail/queue?officer=S-TTE-1")
     page.locator(".rows.queue > .rw [data-act=why]").click()
     page.wait_for_selector(".why progress")
+    page.locator(".why .comparison summary").first.click()
     nums = page.locator(".why .n").all_inner_texts()
     assert nums and all(re.fullmatch(r"\d{1,3}%", n) for n in nums), nums
     bar = page.locator(".why progress").first
     assert bar.get_attribute("max") == "1" and 0 <= float(bar.get_attribute("value")) <= 1
     assert "without typing" in page.locator(".why").inner_text()
-    assert page.locator(".why blockquote").count() == 1
+    assert page.locator(".why .evidence-list blockquote").count() == 1
     assert "No scores" not in page.locator(".why").inner_text()
 
 

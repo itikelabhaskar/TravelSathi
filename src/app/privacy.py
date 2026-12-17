@@ -30,6 +30,10 @@ def mask(text: str) -> str:
     for match in _PATTERN.finditer(text):
         kind = match.lastgroup
         start, end = match.span(kind)
+        value = match.group(kind)
+        # "PNR status" is a word, "PNR QWERTY" is a code: letters alone count only in capitals.
+        if kind == "pnr" and value.isalpha() and not value.isupper():
+            continue
         out.append(text[last:start])
         out.append(_TAGS[kind])
         last = end

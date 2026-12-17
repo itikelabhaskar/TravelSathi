@@ -663,7 +663,8 @@ def test_privacy_matches_the_server_and_cleans_pending_legacy_text(ctx):
     p = ctx.open("passenger.html?reporter=previous")
     p.wait_for_selector("#text")
     for text in ["PNR: 123-456-7890", "passport A1234567", "x+1@mail.test", "ticket ౧౨౩౪౫౬౭౮౯౦",
-                 "Café ൨൦, B3", "১২৬২২ on platform ৩", "PNR A2BC34", "ID 1234-1234-1234"]:
+                 "Café ൨൦, B3", "১২৬২২ on platform ৩", "PNR A2BC34", "ID 1234-1234-1234",
+                 "PNR status unknown", "PNR status 2458916302", "booking ref QWERTY"]:
         assert p.evaluate("t => window.TSPages.clean(t)", text) == mask(text)
     p.evaluate("""() => localStorage.setItem("ts:previous:outbox", JSON.stringify([{
         text: "booking ref ABC234", reporter_id: "previous", client_id: "prior",
