@@ -45,7 +45,7 @@ function issues(c, r) {
   const name = (id) => c.cards.find((card) => card.id === id)?.label.en || id;
   return [...r.suggestions.map((s) => row(name(s.card_id), s.score)),
     h("p", { class: r.sure ? "verdict" : "verdict unsure", text: r.sure
-      ? "Closest in meaning. The passenger confirms before anything is sent."
+      ? "Scores show relative similarity. The passenger chooses what to send."
       : "No close match, so the app says it isn't sure and asks the passenger." })];
 }
 
@@ -62,7 +62,7 @@ async function match(example) {
   said.textContent = example.text;
   said.lang = example.lang || "";
   gloss.textContent = example.gloss || "";
-  by.textContent = example.rights ? "Param 2 finds a matching rule summary" : "Param 2 compares the meaning with 22 known issues";
+  by.textContent = example.rights ? "Closest rule summary" : "Closest issues for this train";
   for (const b of box.querySelectorAll(".picks button")) b.setAttribute("aria-pressed", String(b.dataset.text === example.text));
   result.classList.add("busy");
   let found;

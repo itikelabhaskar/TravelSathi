@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
   <meta name="theme-color" content="#fafaf7">
   <meta name="description" content="How TravelSathi turns reports in many languages into one crew job, and where it uses Param 2.">
-  <title>What is TravelSathi?</title>
+  <title>About TravelSathi</title>
   <link rel="icon" href="/static/icon.svg" type="image/svg+xml">
   <link rel="preload" href="/static/fonts/dm-sans.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="stylesheet" href="/static/welcome.css">
@@ -26,14 +26,17 @@
   </header>
   <main>
     <section class="what" aria-labelledby="what-h">
-      <div class="hello">
-        <p class="hello-word" aria-hidden="true"><span lang="en">Hello</span></p>
-        <p class="hello-name"><span aria-hidden="true">English</span><button type="button" class="hello-pause" aria-pressed="false">Pause</button></p>
-        <p class="sr">Hello in English and the 22 languages of India's Eighth Schedule.</p>
+      <h1 id="what-h"><span class="sr">TravelSathi</span><span class="wordmark" aria-hidden="true"><span lang="en">TravelSathi</span></span></h1>
+      <div class="rotation">
+        <span aria-hidden="true">English</span>
+        <button type="button" aria-label="Pause name rotation" hidden>Pause</button>
       </div>
-      <h1 id="what-h">What is TravelSathi?</h1>
-      <p>Passengers on a train or flight report a problem in their own language. The crew gets one job for all the reports of the same problem. Passengers say when it is really fixed, and the app shows the official refund rule and the proof to keep.</p>
-      <p class="byline">Made-up journeys · Powered by BharatGen Param 2</p>
+      <p>Report a train or flight problem in your language. See who’s working on it, confirm the fix and check your refund options.</p>
+      <div class="about-actions">
+        <a class="open" href="/demo">Watch the demo</a>
+        <a class="live-link" href="/">Try it yourself <span aria-hidden="true">→</span></a>
+      </div>
+      <p class="byline">Simulated trips · BharatGen Param 2</p>
     </section>
     <section id="how" class="how">
       <div class="example">
@@ -43,30 +46,39 @@
         <div class="joined"><span aria-hidden="true">✓</span><div><strong>AC isn’t cooling</strong><br>Coach B3 · 3 reports · 1 crew job</div></div>
       </div>
       <div>
-        <h2>Many languages, one job</h2>
-        <p>Write what’s happening. Param 2 suggests a match across languages. You confirm it, or choose a different issue.</p>
-        <p>Reports about the same problem in the same coach can share a crew response. Each passenger can still say it’s broken.</p>
-        <p>Check the official rule and what evidence to keep for your own journey.</p>
+        <h2>Three languages. One crew job.</h2>
+        <p>It’s 2 am in coach B3. One passenger says the AC blows hot air. Two others say the coach won’t cool down.</p>
+        <p>All three can track the same repair. If it’s still hot after the crew marks it fixed, a passenger can reopen the job.</p>
       </div>
     </section>
     <section id="param" class="param" aria-labelledby="param-h">
       <div class="param-copy">
         <h2 id="param-h">Where we use Param 2</h2>
-        <p>Param 2 is the only AI in TravelSathi. The app calls it in three places:</p>
-        <ol class="places">
-          <li><small>Passenger app, report box</small><b>Match the problem</b>It compares the passenger’s words with the known issues and offers the two closest. Reports with the same confirmed issue become one crew job.</li>
-          <li><small>Passenger app, My rights</small><b>Find the refund rule</b>Ask in your language. Param 2 finds a short rule summary with a link to the official page.</li>
-          <li><small>Operations desk, job queue</small><b>Search every report</b>Staff type one phrase and find the same problem in every language.</li>
-        </ol>
-        <p>Each call turns text into 2,048 numbers that stand for its meaning, so the same complaint lands close together in any script. Param 2 never writes an answer. A person confirms each match, and simple rules group the jobs and checks the refund conditions.</p>
+        <p>One embedding model matches meaning across languages.</p>
+        <ul class="uses">
+          <li data-icon="danger"><div><b>Report a problem</b>Choose from the two closest issues.</div></li>
+          <li data-icon="rupee"><div><b>Check a refund</b>Find a rule and open its official source.</div></li>
+          <li data-icon="search"><div><b>Search the job queue</b>Staff can find related reports in other languages.</div></li>
+        </ul>
       </div>
       <div id="match" class="match"></div>
+      <section class="system" aria-labelledby="system-title">
+        <h3 id="system-title">How a report reaches the crew</h3>
+        <ol class="pipeline">
+          <li data-icon="shield"><b>Privacy filter</b><span>Mask recognised IDs and contact details</span></li>
+          <li data-icon="vector"><b>Param 2</b><span>Turn the text into 2,048 numbers</span></li>
+          <li data-icon="search"><b>Issue matching</b><span>Compare with 366 examples by similarity</span></li>
+          <li data-icon="check"><b>Passenger</b><span>Confirm the issue or choose another</span></li>
+          <li data-icon="people"><b>Crew queue</b><span>Group matching reports into one job</span></li>
+        </ol>
+        <p>Reports can share a job only on the same trip, in the same place, for the same issue within 90 minutes. Urgent reports stay separate.</p>
+      </section>
       <figure class="score">
-        <figcaption>Right issue named first, on 252 test messages in 12 languages and scripts</figcaption>
+        <figcaption>How often did the right issue come first?</figcaption>
         <div><span>Matching words</span><progress max="252" value="132" aria-label="Matching words"></progress><b>132</b></div>
         <div><span>Matching letter patterns</span><progress max="252" value="158" aria-label="Matching letter patterns"></progress><b>158</b></div>
         <div class="ours"><span>Param 2</span><progress max="252" value="230" aria-label="Param 2"></progress><b>230</b></div>
-        <p>We wrote these messages and locked them away before the first test.</p>
+        <p>230 of 252 correct (91.3%) on a held-out set of synthetic reports in 10 languages, including Hindi and Tamil in Latin script.</p>
         <a class="results" href="https://itikelabhaskar.github.io/TravelSathi/benchmarks.html">See results on public rail posts and language tests →</a>
       </figure>
     </section>

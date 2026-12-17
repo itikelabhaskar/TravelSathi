@@ -7,6 +7,7 @@ const key = (page) => "ts:tips:" + page;
 const OFF = "ts:tips:off";   // Skip on any page turns every tour off
 
 export function startTour(page, steps, lang) {
+  if (document.querySelector("dialog[open]")) return;
   const i = Math.max(0, LANGS.indexOf(lang));
   const q = new URLSearchParams(location.search);
   try {

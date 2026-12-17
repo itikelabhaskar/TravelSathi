@@ -169,7 +169,7 @@
     title.id = "provider-title";
     const head = node("div", "ts-head", "");
     head.append(title, button("Close", "ts-close", () => box.close()));
-    const intro = node("p", "ts-status", "Use fictional reports. Live matching sends masked text to the provider you select.");
+    const intro = node("p", "ts-status", "Try your own words on a simulated trip. We send masked text to the provider you choose. Use fictional details.");
     const controls = node("section", "", "");
     const state = node("p", "ts-answer", "");
     state.setAttribute("role", "status");
@@ -224,7 +224,7 @@
         if (e.key === "Enter") { e.preventDefault(); connect("api"); }
       });
       label.append(field);
-      controls.append(label, node("p", "ts-help", "Sent directly to BharatGen. Cleared when you leave or reload this page. Never enter a Hugging Face token here."),
+      controls.append(label, node("p", "ts-help", "Optional. Sent only to BharatGen and cleared when you leave or reload. Never enter a Hugging Face token."),
         button("Connect my key", "ts-save", () => connect("api")));
     }
     box.append(head, intro, controls, state, button(provider === "replay" ? "Continue with saved matches" :
@@ -235,14 +235,24 @@
   }
 
   document.addEventListener("DOMContentLoaded", () => {
-    if (story) return;
-    const actions = document.querySelector(".hero .actions");
-    if (actions) {
-      const link = node("a", "primary ts-try", "Try live matching ↗");
+    // The guided walkthrough itself always stays on saved results.
+    const link = document.querySelector(".about-actions .live-link, body[data-story] .top .try");
+    if (link && window.self === window.top) {
       link.href = "passenger.html?connect=1";
-      actions.append(link);
+      link.textContent = story ? "Try live" : "Try live matching →";
+      link.setAttribute("aria-label", "Try live matching");
     }
     if (!enabled) return;
+    // On narrow phones the Space's nested frame can be smaller than a passenger card.
+    if (passenger && window.self !== window.top) {
+      const prompt = node("section", "ts-open-app", "");
+      const open = node("a", "ts-save", "Open full screen ↗");
+      open.href = "passenger.html?live=space";
+      open.target = "_blank";
+      open.rel = "noopener";
+      prompt.append(node("strong", "", "TravelSathi"), node("p", "", "Try Param 2 with your own words. No key needed."), open);
+      document.body.prepend(prompt);
+    }
     const host = document.querySelector(".ticket, .dtop");
     const control = button("", "ts-source", choose);
     control.setAttribute("aria-haspopup", "dialog");

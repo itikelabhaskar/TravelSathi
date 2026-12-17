@@ -25,11 +25,18 @@ if (i > 0) {
   }
   document.querySelector(".about-link .long").textContent = T("about");
   document.querySelector(".about-link .short").textContent = T("about_short");
-  document.querySelector(".more a").lastChild.textContent = T("demo");
 }
 
 const modes = document.querySelectorAll("[data-mode]");
-const defaultTrip = mode => new URLSearchParams(document.querySelector(".role.passenger").dataset[mode]).get("trip");
+document.querySelector(".more a").lastChild.textContent = T(replay ? "savedDemo" : "demo");
+const passenger = document.querySelector(".role.passenger");
+const live = document.createElement("a");
+if (replay) {
+  live.className = "try-matching";
+  live.textContent = T("live");
+  document.querySelector(".more").append(live);
+}
+const defaultTrip = mode => new URLSearchParams(passenger.dataset[mode]).get("trip");
 const service = trip => trip?.split("-")[0];
 let savedTrip, savedUnit;
 try {
@@ -47,10 +54,16 @@ function choose(mode) {
     }
     a.setAttribute("href", a.getAttribute("href").split("?")[0] + "?" + params);
   }
+  if (replay) {
+    const target = new URL(passenger.href);
+    target.searchParams.set("connect", "1");
+    target.searchParams.set("lang", lang);
+    live.href = target.href;
+  }
 }
 for (const b of modes) b.addEventListener("click", () => choose(b.dataset.mode));
 
-if (savedTrip) choose(service(savedTrip) === service(defaultTrip("flight")) ? "flight" : "train");
+choose(service(savedTrip) === service(defaultTrip("flight")) ? "flight" : "train");
 
 const tour = () => startTour("start", [
   { sel: ".modes", text: TEXT.tip_mode },

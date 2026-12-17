@@ -134,6 +134,77 @@ def test_welcome_links_reach_all_modes(ctx):
     assert "Sample answers" in w.inner_text(".byline")
 
 
+def test_live_entry_keeps_flight_and_language_without_contacting_a_provider(ctx):
+    page = ctx.open("")
+    page.evaluate("localStorage.setItem('ts:lang', 'ta')")
+    page.reload()
+    page.click('[data-mode="flight"]')
+    page.click(".try-matching")
+    page.wait_for_selector(".ts-provider[open]")
+    assert "trip=DA214" in page.url and "unit=Departure+gate" in page.url
+    assert "lang=ta" in page.url and "connect=" not in page.url
+    assert page.locator('.ts-provider input[type="password"]').is_visible()
+    page.click(".ts-provider .ts-more")
+    assert page.evaluate("window.TSPages.live.mode") == "replay"
+    assert not page.watch.bad and not page.watch.errors
+
+
+def test_narrow_space_frame_offers_the_full_app_without_changing_story_frames(ctx, site):
+    page = ctx.new_page()
+    page.set_content(f'<base href="{site["url"]}"><iframe width="226" src="passenger.html?live=space"></iframe>')
+    frame = page.frame_locator("iframe")
+    link = frame.get_by_role("link", name="Open full screen")
+    assert link.get_attribute("href") == "passenger.html?live=space"
+    assert link.is_visible() and not frame.locator("#app").is_visible()
+    page.locator("iframe").evaluate("frame => frame.width = '360'")
+    assert frame.locator("#app").is_visible() and not link.is_visible()
+    page.locator("iframe").evaluate("frame => { frame.width = '226'; frame.src = 'passenger.html?story=1'; }")
+    frame.locator("#app").wait_for()
+    assert frame.locator(".ts-open-app").count() == 0
+
+
+def test_rotating_brand_fits_a_small_phone_and_pauses(ctx, site):
+    page = ctx.new_page()
+    page.set_viewport_size({"width": 320, "height": 680})
+    page.clock.install()
+    page.goto(site["url"] + "about.html")
+    page.evaluate("document.fonts.ready")
+    current = page.locator(".wordmark span").last
+    languages = set()
+    for _ in range(23):
+        languages.add(current.get_attribute("lang"))
+        assert current.evaluate("el => el.offsetWidth <= el.parentElement.clientWidth")
+        assert "?" not in current.inner_text()
+        page.clock.fast_forward(2400)
+    assert len(languages) == 23
+    assert current.inner_text() == "TravelSathi"
+    page.get_by_role("button", name="Pause name rotation").click()
+    page.clock.fast_forward(3000)
+    assert current.inner_text() == "TravelSathi"
+
+
+def test_about_name_rotation_diagram_and_mobile_demo_links(ctx, site):
+    page = ctx.new_page()
+    page.set_viewport_size({"width": 320, "height": 680})
+    page.emulate_media(reduced_motion="reduce")
+    page.goto(site["url"] + "about.html")
+    page.wait_for_selector(".row-score")
+    assert page.inner_text(".wordmark") == "TravelSathi"
+    assert page.get_by_role("button", name="Play name rotation").is_visible()
+    assert page.locator(".uses svg").count() == 3
+    assert page.locator(".pipeline li").count() == 5
+    assert page.locator(".live-link").get_attribute("href") == "passenger.html?connect=1"
+    page.locator(".picks button", has_text="Tamil").click()
+    page.locator(".result a").first.wait_for()
+    assert page.evaluate("document.documentElement.scrollWidth <= innerWidth")
+    page.click(".about-actions a[href='demo.html']")
+    page.wait_for_selector(".try[href='passenger.html?connect=1']")
+    assert page.locator(".try").is_visible()
+    assert page.evaluate("document.documentElement.scrollWidth <= innerWidth")
+    page.click(".try")
+    page.wait_for_selector(".ts-provider[open]")
+
+
 def test_passenger_sample_flow_reaches_staff_board(ctx, site):
     p = ctx.open("passenger.html?lang=en")
     p.wait_for_selector("textarea")

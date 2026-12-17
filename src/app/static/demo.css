@@ -51,7 +51,13 @@ iframe.selected{z-index:1;pointer-events:auto;opacity:1}
  .guide{gap:5px}
 }
 @media(max-width:360px){.actions button{font-size:12px;padding:4px 9px}h1{font-size:16px}.brand{font-size:19px}.top{gap:4px}.try{font-size:12px}}
-@media(max-width:640px){.top .try{display:none}.top .ts-menu{margin-left:auto}}
+@media(max-width:640px){
+  .top{gap:8px}
+  .top .try{color:#006355;text-decoration:underline;text-underline-offset:3px;white-space:nowrap}
+  .top .ts-menu{min-height:40px}
+  .top .try span{display:none}
+}
+@media(max-width:360px){.top .brand{gap:5px;font-size:17px}.top .brand img{width:25px}.top .ts-menu i{display:none}}
 .riders{display:contents}.riders b{display:none}
 /* Passenger, crew and desk side by side */
 @media(min-width:1280px){

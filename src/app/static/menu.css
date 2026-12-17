@@ -42,6 +42,13 @@
 .ts-provider .ts-answer{font-size:14px;margin:12px 0 4px}
 .ts-provider .ts-more{background:transparent;border:none;padding:0;cursor:pointer;text-align:left}
 .ts-provider section[inert]{opacity:.65}
+.ts-open-app{display:none}
+@media(max-width:299px){
+  .ts-open-app{display:flex;flex-direction:column;justify-content:center;gap:16px;min-height:100dvh;padding:16px;background:white;color:#142f2b}
+  .ts-open-app strong{font-size:22px;letter-spacing:-.04em}
+  .ts-open-app .ts-save{display:grid;place-items:center;min-height:48px;padding:8px 10px;border-radius:24px;background:#006355;color:white;font-weight:650;text-decoration:none;text-align:center}
+  .ts-open-app ~ #app{display:none}
+}
 @media(min-width:900px){.ticket>.ts-source{order:1;margin:10px 0 0;align-self:flex-start}.desk .ts-source{margin:0 0 5px auto}}
 
 /* First-visit tour (tour.js) */

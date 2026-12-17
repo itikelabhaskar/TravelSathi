@@ -1,6 +1,10 @@
 import { showModelStatus } from "./model-status.js";
+import { disc } from "./icons.js";
 
-showModelStatus(document.querySelector(".byline"), "Made-up journeys");
+showModelStatus(document.querySelector(".byline"), "Simulated trips");
+for (const node of document.querySelectorAll("[data-icon]")) {
+  node.prepend(disc(node.dataset.icon));
+}
 
 const section = document.querySelector(".how");
 if ("IntersectionObserver" in window) {
@@ -12,60 +16,69 @@ if ("IntersectionObserver" in window) {
   watcher.observe(section);
 }
 
-// Hello in English and the 22 languages of the Eighth Schedule, one at a time.
-// Santali and Manipuri fall back to another script they are written in when the device has no font for theirs.
-const HELLO = [
-  ["en", "Hello", "English"], ["hi", "नमस्ते", "Hindi"], ["ta", "வணக்கம்", "Tamil"],
-  ["bn", "নমস্কার", "Bengali"], ["te", "నమస్కారం", "Telugu"], ["mr", "नमस्कार", "Marathi"],
-  ["gu", "નમસ્તે", "Gujarati"], ["ur", "آداب", "Urdu"], ["kn", "ನಮಸ್ಕಾರ", "Kannada"],
-  ["or", "ନମସ୍କାର", "Odia"], ["ml", "നമസ്കാരം", "Malayalam"], ["pa", "ਸਤ ਸ੍ਰੀ ਅਕਾਲ", "Punjabi"],
-  ["as", "নমস্কাৰ", "Assamese"], ["sat", "ᱡᱚᱦᱟᱨ", "Santali", "जोहार"], ["mai", "प्रणाम", "Maithili"],
-  ["mni", "ꯈꯨꯔꯨꯝꯖꯔꯤ", "Manipuri", "খুরুমজরি"], ["ks", "سلام", "Kashmiri"], ["kok", "नमस्कार", "Konkani"],
-  ["brx", "खुलुमबाय", "Bodo"], ["sd", "ڀلي ڪري آيا", "Sindhi"], ["doi", "नमस्कार", "Dogri"],
-  ["ne", "नमस्ते", "Nepali"], ["sa", "नमो नमः", "Sanskrit"],
+// Brand spellings only. The language label describes the name, not the interface.
+const names = [
+  ["en", "TravelSathi", "English"],
+  ["hi", "ट्रैवल साथी", "Hindi"],
+  ["ta", "டிராவல் சாத்தி", "Tamil"],
+  ["bn", "ট্রাভেল সাথী", "Bengali"],
+  ["te", "ట్రావెల్ సాథీ", "Telugu"],
+  ["mr", "ट्रॅव्हल साथी", "Marathi"],
+  ["gu", "ટ્રાવેલ સાથી", "Gujarati"],
+  ["ur", "ٹریول ساتھی", "Urdu"],
+  ["kn", "ಟ್ರಾವೆಲ್ ಸಾಥಿ", "Kannada"],
+  ["or", "ଟ୍ରାଭେଲ ସାଥୀ", "Odia"],
+  ["mai", "ट्रैवल साथी", "Maithili"],
+  ["ml", "ട്രാവൽ സാഥി", "Malayalam"],
+  ["pa", "ਟ੍ਰੈਵਲ ਸਾਥੀ", "Punjabi"],
+  ["as", "ট্ৰেভেল সাথী", "Assamese"],
+  ["kok", "ट्रॅव्हल साथी", "Konkani"],
+  ["sat", "ᱴᱨᱟᱵᱷᱮᱞ ᱥᱟᱛᱷᱤ", "Santali", "ट्रैवल साथी"],
+  ["ks", "ٹریول ساتھی", "Kashmiri"],
+  ["brx", "ट्रेभेल साथी", "Bodo"],
+  ["mni", "ꯇ꯭ꯔꯥꯚꯦꯜ ꯁꯥꯊꯤ", "Manipuri", "ট্রাভেল সাথী"],
+  ["doi", "ट्रैवल साथी", "Dogri"],
+  ["sd", "ٽريول ساٿي", "Sindhi"],
+  ["ne", "ट्राभल साथी", "Nepali"],
+  ["sa", "ट्रैवल साथी", "Sanskrit"],
 ];
-const RTL = new Set(["ur", "ks", "sd"]);
 
+// Use the alternate script if the device lacks the primary script's glyphs.
 function hasFont(text) {
-  // A missing glyph draws the same box as an unassigned code point of the same length.
-  const c = document.createElement("canvas").getContext("2d");
-  if (!c) return true;
-  c.font = "40px system-ui, sans-serif";
-  return c.measureText(text).width !== c.measureText("͸".repeat([...text].length)).width;
+  const ctx = document.createElement("canvas").getContext("2d");
+  if (!ctx) return true;
+  ctx.font = "40px system-ui,sans-serif";
+  return ctx.measureText(text[0]).width !== ctx.measureText("\u0378").width;
+}
+const word = document.querySelector(".wordmark");
+const label = document.querySelector(".rotation span");
+const control = document.querySelector(".rotation button");
+const reduced = matchMedia("(prefers-reduced-motion: reduce)");
+let at = 0, timer, paused = reduced.matches;
+
+function rotate() {
+  at = (at + 1) % names.length;
+  const [lang, text, language, fallback] = names[at];
+  const next = document.createElement("span");
+  next.lang = lang;
+  next.dir = "auto";
+  next.textContent = fallback && !hasFont(text) ? fallback : text;
+  const old = word.lastElementChild;
+  old.className = "out";
+  word.append(next);
+  setTimeout(() => old.remove(), 420);
+  label.textContent = language;
 }
 
-const word = document.querySelector(".hello-word");
-const name = document.querySelector(".hello-name span");
-const pause = document.querySelector(".hello-pause");
-if (word && name && pause) {
-  for (const h of HELLO) if (h[3] && !hasFont(h[1])) h[1] = h[3];
-  let at = 0, timer = 0, paused = false;
-  const show = () => {
-    at = (at + 1) % HELLO.length;
-    const [code, text, label] = HELLO[at];
-    const next = document.createElement("span");
-    next.lang = code;
-    if (RTL.has(code)) next.dir = "rtl";
-    next.textContent = text;
-    next.className = "in";
-    for (const old of word.children) {
-      old.className = "out";
-      setTimeout(() => old.remove(), 700);
-    }
-    word.append(next);
-    requestAnimationFrame(() => requestAnimationFrame(() => next.removeAttribute("class")));
-    name.textContent = label;
-  };
-  const run = () => {
-    clearInterval(timer);
-    if (!paused && !document.hidden) timer = setInterval(show, 1800);
-  };
-  pause.addEventListener("click", () => {
-    paused = !paused;
-    pause.setAttribute("aria-pressed", String(paused));
-    pause.textContent = paused ? "Play" : "Pause";
-    run();
-  });
-  document.addEventListener("visibilitychange", run);
-  run();
+function sync() {
+  clearInterval(timer);
+  control.textContent = paused ? "Play" : "Pause";
+  control.setAttribute("aria-label", control.textContent + " name rotation");
+  if (!paused && !document.hidden) timer = setInterval(rotate, 2400);
 }
+
+control.hidden = false;
+control.addEventListener("click", () => { paused = !paused; sync(); });
+document.addEventListener("visibilitychange", sync);
+reduced.addEventListener("change", () => { paused = reduced.matches; sync(); });
+sync();
