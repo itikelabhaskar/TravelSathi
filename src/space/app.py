@@ -45,9 +45,9 @@ with gr.Blocks(title="TravelSathi", analytics_enabled=False) as demo:
     gr.HTML(f"""
       <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap">
         <strong>TravelSathi · Param 2 Embedding</strong>
-        <a href="{SITE}passenger.html?live=space" target="_blank" rel="noopener">Open full screen ↗</a>
+        <a href="{SITE}passenger.html?live=space&amp;view=passenger" target="_blank" rel="noopener">Open full screen ↗</a>
       </div>
-      <iframe title="TravelSathi passenger app" src="{SITE}passenger.html?live=space"
+      <iframe title="TravelSathi passenger app" src="{SITE}passenger.html?live=space&amp;view=passenger"
         style="width:100%;height:82dvh;min-height:600px;border:1px solid #dbe4de;border-radius:18px"></iframe>
       <p>Simulated journeys only. Use fictional text. Live searches use ZeroGPU with CPU fallback.
         <a href="{SITE}demo.html" target="_blank" rel="noopener">Watch the saved walkthrough</a>

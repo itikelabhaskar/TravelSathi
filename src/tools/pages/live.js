@@ -2,6 +2,8 @@
 (() => {
   const T = window.TSPages;
   const base = new URL(".", document.currentScript.src);
+  const version = new URL(document.currentScript.src).search;
+  const asset = name => new URL(name + version, base);
   const send = window.fetch.bind(window);
   const endpoint = "https://api-3cf4b59f.bharatgen.com/v1/embeddings";
   const space = "https://itikelabhaskar-travelsathi.hf.space";
@@ -25,8 +27,8 @@
   };
   function index() {
     if (!indexPromise) indexPromise = Promise.all([
-      import(new URL("rank.js", base)), data(new URL("index.json", base)).then(r => r.json()),
-      data(new URL("index.f32", base)).then(r => r.arrayBuffer()),
+      import(asset("rank.js")), data(asset("index.json")).then(r => r.json()),
+      data(asset("index.f32")).then(r => r.arrayBuffer()),
     ]).then(([lib, meta, raw]) => ({ meta, ranker: lib.createRanker(meta, new Float32Array(raw)) }))
       .catch(e => { indexPromise = null; throw e; });
     return indexPromise;

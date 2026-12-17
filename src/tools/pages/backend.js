@@ -3,9 +3,10 @@
   const T = window.TSPages;
   const realFetch = window.fetch.bind(window);
   const root = new URL(".", document.currentScript.src).href;   // the site's base path
+  const version = new URL(document.currentScript.src).search;
   const ready = Promise.all([
     realFetch(root + "pages-content.json").then(r => r.json()),
-    realFetch(root + "data.json").then(r => r.json()),
+    realFetch(root + "data.json" + version).then(r => r.json()),
     import(root + "static/privacy.js"),
   ]).then(([content, data, privacy]) => {
     T.clean = privacy.cleanText;

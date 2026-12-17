@@ -6,6 +6,7 @@ Copies app/static (as it is at build time), writes the passenger, staff and demo
 paths relative so the site works under /<repo>/, and adds the in-browser backend with the precomputed Param 2 results.
 """
 
+import hashlib
 import json
 import re
 import shutil
@@ -78,7 +79,13 @@ def fix_url(value: str) -> str | None:
 def fix_html(html: str) -> str:
     html = re.sub(r"<link\b[^>]*\bhref=\"/api/[^>]*>\s*", "", html)
     html = re.sub(r'\b(href|src)="([^"]*)"', lambda m: f'{m[1]}="{fix_url(m[2])}"', html)
-    scripts = "".join(f'<script src="{s}"></script>\n' for s in SCRIPTS)
+    # Hugging Face embeds Pages in a separately cached frame. Refresh the
+    # transport whenever its code or ranking assets change, including on mobile.
+    version = hashlib.sha256()
+    for asset in (*SCRIPTS, "index.f32", "index.json", "rank.js", "data.json"):
+        version.update((HERE / asset).read_bytes())
+    tag = version.hexdigest()[:12]
+    scripts = "".join(f'<script src="{s}?v={tag}"></script>\n' for s in SCRIPTS)
     html = re.sub(r"<meta charset=[^>]*>", lambda m: m[0] + "\n" + scripts, html, count=1)
     return html.replace("<html ", "<html data-replay ", 1)
 
