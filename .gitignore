@@ -16,3 +16,4 @@ _site/
 dist/
 .DS_Store
 Thumbs.db
+.testmondata
