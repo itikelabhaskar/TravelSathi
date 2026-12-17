@@ -1,6 +1,6 @@
 // Offline shell. Network first with a short timeout, then the cache, so a good connection never shows a stale page.
 // Only the passenger shell and /api/content are cached; every other API call, /staff and /demo go straight to the network.
-const VERSION = "ts-passenger-v8";
+const VERSION = "ts-passenger-v9";
 const WAIT_MS = 1500;
 const SHELL = ["/", "/manifest.webmanifest", "/api/content", "/static/icon.svg",
   "/static/base.css", "/static/passenger.css", "/static/menu.css", "/static/menu.js", "/static/model-status.js",

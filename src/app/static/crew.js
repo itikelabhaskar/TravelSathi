@@ -6,7 +6,7 @@ import { CREW } from "./crew-text.js";
 import { STATUS_ICON, icon, jobIcon } from "./crew-icons.js";
 import { askPermission, beep, buzz, canNotify, notify, permission, registerWorker, setupUnlock } from "./crew-alert.js";
 
-const LANGS = [["en", "English"], ["hi", "हिन्दी"], ["ta", "தமிழ்"], ["te", "తెలుగు"]];
+const LANGS = [["en", "English"], ["hi", "हिन्दी"], ["ta", "தமிழ்"], ["te", "తెలుగు"], ["mr", "मराठी"]];
 const story = new URLSearchParams(location.search).has("story");
 const replay = document.documentElement.hasAttribute("data-replay");
 const systemAlerts = !story && !replay;
@@ -224,7 +224,7 @@ function paintList() {
   const list = document.getElementById("list");
   if (!list || !S.me) return;
   const sync = document.getElementById("sync");
-  sync.textContent = S.synced ? S.synced.toLocaleTimeString(S.lang + "-IN", { hour: "2-digit", minute: "2-digit", hour12: false }) : "";
+  sync.textContent = S.synced ? S.synced.toLocaleTimeString(S.lang + "-IN-u-nu-latn", { hour: "2-digit", minute: "2-digit", hour12: false }) : "";
   const jobs = mine();
   const ids = new Set(jobs.map((j) => j.id));
   for (const [id, r] of S.rows) if (!ids.has(id)) { r.el.remove(); S.rows.delete(id); }
@@ -354,7 +354,7 @@ async function start() {
   if (systemAlerts) registerWorker();
   [S.content, { staff: S.staff }] = await Promise.all([api("/api/content"), api("/api/staff")]);
   const saved = story ? "en" : store.get("lang");
-  S.lang = ["en", "hi", "ta", "te"].includes(saved) ? saved : "en";
+  S.lang = LANGS.map((l) => l[0]).includes(saved) ? saved : "en";
   S.allDesks = !story && store.get("desks") === "all";
   const wanted = new URLSearchParams(location.search).get("staff") || store.get("staff");
   const linked = new URLSearchParams(location.search).get("trip");   // from the landing page: this trip's crew, not the last one used

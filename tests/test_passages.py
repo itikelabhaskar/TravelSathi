@@ -9,7 +9,7 @@ import pytest
 from app.content import load_content, passage
 from app.matching import Matcher
 
-LANGS = {"en", "hi", "ta", "te"}
+LANGS = {"en", "hi", "ta", "te", "mr"}
 
 
 def with_passages(content, *rows):

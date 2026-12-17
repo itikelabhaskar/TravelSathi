@@ -5,7 +5,7 @@ export const STORY = [
   "A Telugu speaker sees the same issue in their own language and taps Me too.",
   "Param 2 suggests the same issue for a Hindi report. The passenger confirms.",
   "Three reports, one job. See the two Param 2 matches and the passenger who tapped “Me too”.",
-  "The crew phone works in four languages.",
+  "The crew phone works in five languages.",
   "Staff accept the job. Every phone shows it, in its own language.",
   "Staff say fixed. One passenger says it is still broken, so the job reopens.",
   "Staff say fixed again. Two passengers confirm, then the job closes.",

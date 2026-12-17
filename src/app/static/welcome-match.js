@@ -7,6 +7,7 @@ const replay = document.documentElement.hasAttribute("data-replay");
 // Synthetic messages from our samples and tuning set. The English line is for the reader. Param 2 never sees it.
 const EXAMPLES = [
   { lang: "hi", name: "Hindi", text: "एसी चल रहा है पर डिब्बा ठंडा नहीं हो रहा।", gloss: "The AC is on but the coach isn't getting cool." },
+  { lang: "mr", name: "Marathi", text: "एसी चालू आहे पण डबा थंड होत नाही.", gloss: "The AC is on but the coach isn't getting cool." },
   { lang: "kn", name: "Kannada", text: "ಎಸಿ ಹಾಕಿದ್ರೂ ಬೋಗಿ ತಂಪಾಗ್ತಿಲ್ಲ, ಬೆವರು ಸುರೀತಿದೆ", gloss: "Even with the AC on the coach isn't cooling, we're pouring sweat." },
   { lang: "en", name: "English", text: "Our compartment feels like an oven, the AC vents give only warm air" },
   { lang: "bn", name: "Bengali", text: "এসি এত ঠান্ডা যে কাঁপুনি ধরে যাচ্ছে, একটু কমান", gloss: "The AC is so cold we're shivering, please turn it down." },

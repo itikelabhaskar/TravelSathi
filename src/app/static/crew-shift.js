@@ -9,7 +9,7 @@ const link = (name, label, symbol) => {
 };
 
 function journeyDate(trip, lang) {
-  return new Date(trip.date + "T12:00").toLocaleDateString(lang + "-IN", { day: "numeric", month: "short" });
+  return new Date(trip.date + "T12:00").toLocaleDateString(lang + "-IN-u-nu-latn", { day: "numeric", month: "short" });
 }
 
 function ticket(trip, lang) {

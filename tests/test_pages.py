@@ -359,7 +359,7 @@ def test_responsive_journey_and_air_rights(ctx, site, width, height):
     page.get_by_role("link", name="Passenger, flight").click()
     page.wait_for_selector("#text")
     assert "DA 214" in page.inner_text("#tripbar")
-    for language in ["en", "hi", "ta", "te"]:
+    for language in ["en", "hi", "ta", "te", "mr"]:
         page.locator(f'#lang [data-lang="{language}"]').click()
         page.wait_for_selector("#text")
         assert page.evaluate("""() => document.documentElement.scrollWidth <= innerWidth &&
@@ -399,7 +399,7 @@ def test_crew_job_fits_on_small_handsets(ctx):
     p.wait_for_selector(".job .timer")
     for width in (320, 390):
         p.set_viewport_size({"width": width, "height": 780})
-        for language in ("en", "hi", "ta", "te"):
+        for language in ("en", "hi", "ta", "te", "mr"):
             p.locator(f'.lang[lang="{language}"]').click()
             p.wait_for_selector(".job .what")
             p.evaluate("document.fonts.ready")
@@ -432,7 +432,7 @@ def test_crew_shifts_keep_the_right_journey_and_language(ctx):
     assert "demo.html" in p.locator(".tour").get_attribute("href")
     for size in [320, 390, 768, 1280]:
         p.set_viewport_size({"width": size, "height": 800})
-        for lang in ["en", "hi", "ta", "te"]:
+        for lang in ["en", "hi", "ta", "te", "mr"]:
             p.locator(f'.lang[lang="{lang}"]').click()
             p.evaluate("document.fonts.ready")
             assert p.evaluate("document.documentElement.scrollWidth <= innerWidth"), (size, lang)

@@ -20,7 +20,7 @@ export const cardOf = (id) => id && board.content.cards.find((c) => c.id === id)
 export const cardLabel = (id) => (cardOf(id) ? say(cardOf(id).label) : T("no_card"));
 export const deskName = (id) => (DESKS[id] && DESKS[id][board.lang]) || board.content.desks[id] || id;
 export const langName = (l) => board.content.languages[l] || l;
-export const day = (date) => new Date(`${date}T12:00`).toLocaleDateString(`${board.lang}-IN`, { day: "numeric", month: "short" });
+export const day = (date) => new Date(`${date}T12:00`).toLocaleDateString(`${board.lang}-IN-u-nu-latn`, { day: "numeric", month: "short" });
 export const setText = (el, s) => { if (el.textContent !== s) el.textContent = s; };
 
 // The names on a job's nameboard: the staff language first, then the other languages passengers wrote in.

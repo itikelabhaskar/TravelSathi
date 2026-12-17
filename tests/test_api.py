@@ -203,7 +203,7 @@ def test_rules_search_and_check(client):
     body = c.json()
     assert c.status_code == 200 and body["state"] == "supported"
     assert body["amount"] == 930 and set(body) == {"state", "missing", "steps", "steps_text", "amount", "limit"}
-    assert set(body["steps_text"]["claim_20h"]) == {"en", "hi", "ta", "te"}
+    assert set(body["steps_text"]["claim_20h"]) == {"en", "hi", "ta", "te", "mr"}
     ask = client.post("/api/rules/check", json={"rule_id": "R-AC", "facts": {}}).json()
     assert ask["state"] == "ask" and ask["missing"]
     assert client.post("/api/rules/check", json={"rule_id": "nope", "facts": {}}).status_code == 422

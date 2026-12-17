@@ -33,7 +33,7 @@ export const setBusy = (btn, on) => (on ? btn.setAttribute("aria-busy", "true") 
 
 export const people = (n) => (n === 1 ? tr("one_person") : tr("n_people", { n }));
 export const clock = (iso) => new Date(iso).toLocaleTimeString("en-GB", { hour: "2-digit", minute: "2-digit" });
-export const day = (date) => new Date(`${date}T12:00`).toLocaleDateString(`${app.lang}-IN`, { day: "numeric", month: "short" });
+export const day = (date) => new Date(`${date}T12:00`).toLocaleDateString(`${app.lang}-IN-u-nu-latn`, { day: "numeric", month: "short" });
 
 // The name of a job's problem: its card, or a general name when it has none.
 export function issue(job, lang = app.lang) {

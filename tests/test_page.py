@@ -14,7 +14,7 @@ import pytest
 pytestmark = [pytest.mark.model, pytest.mark.timeout(600), pytest.mark.xdist_group("model")]
 
 STATIC = Path(__file__).parent.parent / "app" / "static"
-LANGS = ("en", "hi", "ta", "te")
+LANGS = ("en", "hi", "ta", "te", "mr")
 INIT = """
 window.__cls = 0;
 new PerformanceObserver((l) => { for (const e of l.getEntries()) if (!e.hadRecentInput) window.__cls += e.value; })
