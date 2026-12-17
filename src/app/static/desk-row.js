@@ -6,27 +6,7 @@ import { paintWhy } from "./staff-why.js";
 import { written, writtenName } from "./written.js";
 import { active, deskName, escalate, icon, openAssign, people, setStatus, staffOf, tags, timing, title, tripShort } from "./desk-common.js";
 
-// /api/jobs/{id}/why per job, kept until the job gets another report. Gives the English gist and the Why panel.
-const whyCache = new Map();
-export function loadWhy(job) {
-  const n = job.reports.length;
-  const c = whyCache.get(job.id);
-  if (c && c.n === n) return c.pending;
-  const entry = { n, data: null, failed: false, pending: null };
-  entry.pending = api(`/api/jobs/${job.id}/why`).then((d) => { entry.data = d; return d; }, () => { entry.failed = true; return null; });
-  whyCache.set(job.id, entry);
-  return entry.pending;
-}
-const whyOf = (id) => whyCache.get(id) || null;
-
-// The English gist of one report: the card Param 2 found closest to it (a gist, not a translation).
-function gist(job, rep) {
-  const c = whyOf(job.id);
-  const scored = c && c.data && c.data.reports.find((r) => r.id === rep.id);
-  if (scored && scored.scores.length) return cardLabel(scored.scores[0].card_id);
-  return null;
-}
-
+// The queue uses the confirmed label. Read scores only when someone opens Why.
 export function makeRow(id, compact, onAction) {
   const r = { id, compact, onAction, sig: "", job: null, open: false, why: { panel: null, data: null, failed: false } };
   r.grid = h("div", { class: "rw-grid" });
@@ -45,7 +25,7 @@ function whyButton(r, job) {
   return btn;
 }
 
-async function toggleWhy(r) {
+function toggleWhy(r) {
   r.open = !r.open;
   r.el.classList.toggle("explaining", r.open);
   r.why.panel.hidden = !r.open;
@@ -55,18 +35,25 @@ async function toggleWhy(r) {
     r.why.panel.querySelector("details[open]")?.removeAttribute("open");
     return;
   }
-  if (!whyOf(r.id)?.data) r.why.panel.replaceChildren(h("p", { class: "grey", text: "Loading reports…" }));
-  await loadWhy(r.job);
-  paintPanel(r);
+  loadWhy(r);
 }
 
-function paintPanel(r) {
-  const c = whyOf(r.id);
-  if (!r.open || !c || (!c.data && !c.failed)) return;
-  if (r.why.data === c.data && !c.failed && r.why.panel.querySelector(".rep")) return;
-  r.why.data = c.data;
-  r.why.failed = c.failed;
-  paintWhy(r.why);
+async function loadWhy(r) {
+  const why = r.why;
+  const count = r.job.reports.length;
+  if (why.count === count && !why.failed) return;
+  why.count = count;
+  why.failed = false;
+  why.panel.replaceChildren(h("p", { class: "grey", text: "Loading reports…" }));
+  try {
+    const data = await api(`/api/jobs/${r.id}/why`);
+    if (count !== why.count) return;
+    why.data = data;
+  } catch {
+    if (count !== why.count) return;
+    why.failed = true;
+  }
+  paintWhy(why, r.job.card_id);
 }
 
 function texts(job) {
@@ -74,16 +61,16 @@ function texts(job) {
   const taps = job.reports.length - said.length;
   if (!said.length && !taps) return null;
   const shown = said.slice(0, 3).map((rep) => {
-    const g = rep.lang === "en" ? null : gist(job, rep);
+    const g = rep.lang !== "en" && job.card_id ? cardLabel(job.card_id) : null;
     return h("div", { class: "said" }, h("span", { class: "lang-tag", text: writtenName(written(rep)) }), h("span", { class: "orig", lang: rep.lang, text: rep.text }),
-      g ? h("span", { class: "gist", lang: "en", text: g }) : null);
+      g ? h("span", { class: "gist", lang: "en", text: `Passenger chose: ${g}` }) : null);
   });
   const more = [];
   if (said.length > 3) more.push(`${said.length - 3} more written`);
   if (taps) more.push(`${taps} reported without typing`);
   return h("div", { class: "txt" },
     h("p", { class: "cap" }, "In their words",
-      h("span", { class: "tip", tabindex: "0", role: "note", "data-tip": "Each report as the passenger wrote it. The grey line is the English name of the card Param 2 found closest: a gist, not a translation." }, icon("info"))),
+      h("span", { class: "tip", tabindex: "0", role: "note", "data-tip": "Original messages with the issue each passenger confirmed. Open Why to compare the model suggestions." }, icon("info"))),
     h("div", { class: "saids" }, shown, more.length ? h("p", { class: "more grey", text: more.join(", ") }) : null));
 }
 
@@ -124,9 +111,8 @@ function who(r, job) {
 // ctx: { now, fresh: bool (flash), newest: bool (beating dot) }
 export function patchRow(r, job, ctx) {
   const t = timing(job, ctx.now);
-  const c = whyOf(job.id);
   const sig = JSON.stringify([job.status, job.people, job.reports.length, job.assigned_to, job.escalated, job.overdue, job.urgent,
-    job.reopened, job.repeat, job.yes, job.no, t.big, t.word, ctx.newest, c && !!c.data]);
+    job.reopened, job.repeat, job.yes, job.no, t.big, t.word, ctx.newest]);
   r.job = job;
   r.el.dataset.status = job.status;
   r.el.classList.toggle("late", job.overdue);
@@ -156,13 +142,7 @@ export function patchRow(r, job, ctx) {
     who(r, job),
     h("div", { class: "acts" }, primary(r, job), escalateBtn(r, job))].filter(Boolean));
   if (focused) { const el = r.grid.querySelector(`[data-act="${focused}"]`); if (el) el.focus(); }
-  if (!r.compact) {
-    if (job.reports.some((rep) => rep.text && rep.lang !== "en") && (!c || c.n !== job.reports.length)) {
-      loadWhy(job).then(() => { if (r.job === job) patchRow(r, job, { ...ctx, fresh: false }); paintPanel(r); });
-    } else if (r.open) {
-      paintPanel(r);
-    }
-  }
+  if (r.open) loadWhy(r);
 }
 
 // Keeps a <ul> in the given order with one row per job; returns the rows by id.

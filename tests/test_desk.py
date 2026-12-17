@@ -262,11 +262,11 @@ def test_queue_filters_search_actions_and_why(browser, base, clock):
     page.get_by_role("button", name="Clear search").click()
     page.wait_for_function("() => !document.querySelector('.rw .hit')")
 
-    # The passengers' own words, with an English gist under the Hindi one.
+    # The passenger's chosen label, in English, sits below the original Hindi.
     wrow = page.locator(f".rw[data-job='{water}']")
     assert wrow.locator(".orig[lang=hi]").inner_text() == "पानी नहीं water"
     wrow.locator(".gist").wait_for()
-    assert wrow.locator(".gist").inner_text()
+    assert wrow.locator(".gist").inner_text() == "Passenger chose: No water in tap or toilet"
     wrow.locator("[data-act=why]").click()
     wrow.locator(".why blockquote").first.wait_for()
     assert wrow.locator("[data-act=why]").get_attribute("aria-expanded") == "true"

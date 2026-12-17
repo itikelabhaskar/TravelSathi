@@ -1,0 +1,2563 @@
+{
+  "checkpoint": "87559b19396cd2de69b45854e4b148fb06fa047c",
+  "instruction": "Cluster identical physical maintenance, delay, or safety issues in transit",
+  "dimensions": 2048,
+  "sha256": {
+    "questions": "fd8fac57215e72338f857b53e4b2351e1af8a2ea27a8e1694660618add54eab9",
+    "cards": "bd9cd67623077adbb608911af20399700603f0ad2b12d8527c3ae2ef521fb763",
+    "index": "ce1e7b23b3f4d4266774c87c2ffad075d89e4dd832f8926bdfbf31532259f526",
+    "vectors": "04b3000a4ed8a099bfc3dc49a7fd1822009114c435ce024e84ef0f8322be3745"
+  },
+  "calls": 185,
+  "texts": 723,
+  "predictions": [
+    {
+      "id": "C001",
+      "top": [
+        "rail-too-cold",
+        "rail-no-cooling"
+      ],
+      "scores": [
+        0.861486,
+        0.138375
+      ],
+      "sure": true,
+      "ask_urgent": false,
+      "raw_cosine": "rail-too-cold"
+    },
+    {
+      "id": "C002",
+      "top": [
+        "rail-too-cold",
+        "rail-no-cooling"
+      ],
+      "scores": [
+        0.599597,
+        0.398731
+      ],
+      "sure": true,
+      "ask_urgent": false,
+      "raw_cosine": "rail-no-cooling"
+    },
+    {
+      "id": "C003",
+      "top": [
+        "rail-no-cooling",
+        "rail-too-cold"
+      ],
+      "scores": [
+        0.664346,
+        0.14525
+      ],
+      "sure": true,
+      "ask_urgent": false,
+      "raw_cosine": "rail-no-cooling"
+    },
+    {
+      "id": "C004",
+      "top": [
+        "rail-no-cooling",
+        "rail-too-cold"
+      ],
+      "scores": [
+        0.991236,
+        0.0082
+      ],
+      "sure": true,
+      "ask_urgent": false,
+      "raw_cosine": "rail-no-cooling"
+    },
+    {
+      "id": "C005",
+      "top": [
+        "rail-no-cooling",
+        "rail-too-cold"
+      ],
+      "scores": [
+        0.914459,
+        0.085364
+      ],
+      "sure": true,
+      "ask_urgent": false,
+      "raw_cosine": "rail-no-cooling"
+    },
+    {
+      "id": "C006",
+      "top": [
+        "rail-no-cooling",
+        "rail-too-cold"
+      ],
+      "scores": [
+        0.956329,
+        0.039851
+      ],
+      "sure": true,
+      "ask_urgent": false,
+      "raw_cosine": "rail-no-cooling"
+    },
+    {
+      "id": "C007",
+      "top": [
+        "rail-no-cooling",
+        "rail-too-cold"
+      ],
+      "scores": [
+        0.738206,
+        0.217898
+      ],
+      "sure": true,
+      "ask_urgent": false,
+      "raw_cosine": "rail-no-cooling"
+    },
+    {
+      "id": "C008",
+      "top": [
+        "rail-too-cold",
+        "rail-no-cooling"
+      ],
+      "scores": [
+        0.999931,
+        5e-05
+      ],
+      "sure": true,
+      "ask_urgent": false,
+      "raw_cosine": "rail-too-cold"
+    },
+    {
+      "id": "C009",
+      "top": [
+        "rail-too-cold",
+        "rail-no-cooling"
+      ],
+      "scores": [
+        0.750237,
+        0.244898
+      ],
+      "sure": true,
+      "ask_urgent": false,
+      "raw_cosine": "rail-too-cold"
+    },
+    {
+      "id": "C010",
+      "top": [
+        "rail-too-cold",
+        "rail-no-cooling"
+      ],
+      "scores": [
+        0.848809,
+        0.032282
+      ],
+      "sure": true,
+      "ask_urgent": false,
+      "raw_cosine": "rail-too-cold"
+    },
+    {
+      "id": "C011",
+      "top": [
+        "rail-too-cold",
+        "rail-no-cooling"
+      ],
+      "scores": [
+        0.982005,
+        0.017427
+      ],
+      "sure": true,
+      "ask_urgent": false,
+      "raw_cosine": "rail-too-cold"
+    },
+    {
+      "id": "C012",
+      "top": [
+        "rail-too-cold",
+        "rail-no-cooling"
+      ],
+      "scores": [
+        0.963979,
+        0.035582
+      ],
+      "sure": true,
+      "ask_urgent": false,
+      "raw_cosine": "rail-too-cold"
+    },
+    {
+      "id": "C013",
+      "top": [
+        "rail-too-cold",
+        "rail-no-cooling"
+      ],
+      "scores": [
+        0.975012,
+        0.00263
+      ],
+      "sure": true,
+      "ask_urgent": false,
+      "raw_cosine": "rail-too-cold"
+    },
+    {
+      "id": "C014",
+      "top": [
+        "rail-too-cold",
+        "rail-no-cooling"
+      ],
+      "scores": [
+        0.938322,
+        0.0471
+      ],
+      "sure": true,
+      "ask_urgent": false,
+      "raw_cosine": "rail-too-cold"
+    },
+    {
+      "id": "C015",
+      "top": [
+        "rail-no-water",
+        "rail-power"
+      ],
+      "scores": [
+        0.996019,
+        0.003405
+      ],
+      "sure": true,
+      "ask_urgent": false,
+      "raw_cosine": "rail-no-water"
+    },
+    {
+      "id": "C016",
+      "top": [
+        "rail-no-water",
+        "rail-dirty-toilet"
+      ],
+      "scores": [
+        0.410671,
+        0.050786
+      ],
+      "sure": false,
+      "ask_urgent": false,
+      "raw_cosine": "rail-no-water"
+    },
+    {
+      "id": "C017",
+      "top": [
+        "rail-no-water",
+        "rail-dirty-toilet"
+      ],
+      "scores": [
+        0.67866,
+        0.290978
+      ],
+      "sure": true,
+      "ask_urgent": false,
+      "raw_cosine": "rail-no-water"
+    },
+    {
+      "id": "C018",
+      "top": [
+        "rail-no-water",
+        "rail-power"
+      ],
+      "scores": [
+        0.924658,
+        0.033851
+      ],
+      "sure": true,
+      "ask_urgent": false,
+      "raw_cosine": "rail-no-water"
+    },
+    {
+      "id": "C019",
+      "top": [
+        "rail-no-water",
+        "rail-power"
+      ],
+      "scores": [
+        0.999998,
+        1e-06
+      ],
+      "sure": true,
+      "ask_urgent": false,
+      "raw_cosine": "rail-no-water"
+    },
+    {
+      "id": "C020",
+      "top": [
+        "rail-no-water",
+        "rail-dirty-toilet"
+      ],
+      "scores": [
+        0.999876,
+        4.6e-05
+      ],
+      "sure": true,
+      "ask_urgent": false,
+      "raw_cosine": "rail-no-water"
+    },
+    {
+      "id": "C021",
+      "top": [
+        "rail-medical",
+        "rail-seat"
+      ],
+      "scores": [
+        0.522982,
+        0.30018
+      ],
+      "sure": true,
+      "ask_urgent": true,
+      "raw_cosine": "rail-seat"
+    },
+    {
+      "id": "C022",
+      "top": [
+        "rail-dirty-toilet",
+        "rail-bedroll"
+      ],
+      "scores": [
+        0.996687,
+        0.001964
+      ],
+      "sure": true,
+      "ask_urgent": false,
+      "raw_cosine": "rail-dirty-toilet"
+    },
+    {
+      "id": "C023",
+      "top": [
+        "rail-dirty-toilet",
+        "rail-no-water"
+      ],
+      "scores": [
+        0.999116,
+        0.000871
+      ],
+      "sure": true,
+      "ask_urgent": false,
+      "raw_cosine": "rail-dirty-toilet"
+    },
+    {
+      "id": "C024",
+      "top": [
+        "rail-dirty-toilet",
+        "rail-no-water"
+      ],
+      "scores": [
+        0.997925,
+        0.00207
+      ],
+      "sure": true,
+      "ask_urgent": false,
+      "raw_cosine": "rail-dirty-toilet"
+    },
+    {
+      "id": "C025",
+      "top": [
+        "rail-dirty-toilet",
+        "rail-seat"
+      ],
+      "scores": [
+        0.998807,
+        0.000883
+      ],
+      "sure": true,
+      "ask_urgent": false,
+      "raw_cosine": "rail-dirty-toilet"
+    },
+    {
+      "id": "C026",
+      "top": [
+        "rail-dirty-toilet",
+        "rail-no-water"
+      ],
+      "scores": [
+        0.976025,
+        0.018559
+      ],
+      "sure": true,
+      "ask_urgent": false,
+      "raw_cosine": "rail-dirty-toilet"
+    },
+    {
+      "id": "C027",
+      "top": [
+        "rail-no-water",
+        "rail-medical"
+      ],
+      "scores": [
+        0.483342,
+        0.199261
+      ],
+      "sure": false,
+      "ask_urgent": true,
+      "raw_cosine": "rail-dirty-toilet"
+    },
+    {
+      "id": "C028",
+      "top": [
+        "rail-no-water",
+        "rail-dirty-toilet"
+      ],
+      "scores": [
+        0.576915,
+        0.267751
+      ],
+      "sure": true,
+      "ask_urgent": false,
+      "raw_cosine": "rail-no-water"
+    },
+    {
+      "id": "C029",
+      "top": [
+        "rail-power",
+        "rail-no-cooling"
+      ],
+      "scores": [
+        0.999989,
+        1e-06
+      ],
+      "sure": true,
+      "ask_urgent": false,
+      "raw_cosine": "rail-power"
+    },
+    {
+      "id": "C030",
+      "top": [
+        "rail-power",
+        "rail-seat"
+      ],
+      "scores": [
+        0.78595,
+        0.134847
+      ],
+      "sure": true,
+      "ask_urgent": false,
+      "raw_cosine": "rail-power"
+    },
+    {
+      "id": "C031",
+      "top": [
+        "rail-power",
+        "rail-no-cooling"
+      ],
+      "scores": [
+        0.990933,
+        0.004469
+      ],
+      "sure": true,
+      "ask_urgent": false,
+      "raw_cosine": "rail-power"
+    },
+    {
+      "id": "C032",
+      "top": [
+        "rail-power",
+        "rail-late"
+      ],
+      "scores": [
+        0.991055,
+        0.000431
+      ],
+      "sure": true,
+      "ask_urgent": false,
+      "raw_cosine": "rail-power"
+    },
+    {
+      "id": "C033",
+      "top": [
+        "rail-power",
+        "rail-bedroll"
+      ],
+      "scores": [
+        0.979107,
+        0.010788
+      ],
+      "sure": true,
+      "ask_urgent": false,
+      "raw_cosine": "rail-power"
+    },
+    {
+      "id": "C034",
+      "top": [
+        "rail-power",
+        "rail-bedroll"
+      ],
+      "scores": [
+        0.999997,
+        2e-06
+      ],
+      "sure": true,
+      "ask_urgent": false,
+      "raw_cosine": "rail-power"
+    },
+    {
+      "id": "C035",
+      "top": [
+        "rail-power",
+        "rail-no-cooling"
+      ],
+      "scores": [
+        0.616843,
+        0.258935
+      ],
+      "sure": true,
+      "ask_urgent": false,
+      "raw_cosine": "rail-no-cooling"
+    },
+    {
+      "id": "C036",
+      "top": [
+        "rail-bedroll",
+        "rail-food"
+      ],
+      "scores": [
+        0.999905,
+        8e-06
+      ],
+      "sure": true,
+      "ask_urgent": false,
+      "raw_cosine": "rail-bedroll"
+    },
+    {
+      "id": "C037",
+      "top": [
+        "rail-bedroll",
+        "rail-seat"
+      ],
+      "scores": [
+        0.999822,
+        8.7e-05
+      ],
+      "sure": true,
+      "ask_urgent": false,
+      "raw_cosine": "rail-bedroll"
+    },
+    {
+      "id": "C038",
+      "top": [
+        "rail-bedroll",
+        "rail-food"
+      ],
+      "scores": [
+        0.102474,
+        0.00482
+      ],
+      "sure": false,
+      "ask_urgent": false,
+      "raw_cosine": "rail-bedroll"
+    },
+    {
+      "id": "C039",
+      "top": [
+        "rail-seat",
+        "rail-bedroll"
+      ],
+      "scores": [
+        0.53142,
+        0.455161
+      ],
+      "sure": true,
+      "ask_urgent": false,
+      "raw_cosine": "rail-bedroll"
+    },
+    {
+      "id": "C040",
+      "top": [
+        "rail-bedroll",
+        "rail-no-water"
+      ],
+      "scores": [
+        0.920529,
+        0.006552
+      ],
+      "sure": true,
+      "ask_urgent": false,
+      "raw_cosine": "rail-bedroll"
+    },
+    {
+      "id": "C041",
+      "top": [
+        "rail-bedroll",
+        "rail-power"
+      ],
+      "scores": [
+        0.980617,
+        0.005976
+      ],
+      "sure": true,
+      "ask_urgent": false,
+      "raw_cosine": "rail-bedroll"
+    },
+    {
+      "id": "C042",
+      "top": [
+        "rail-bedroll",
+        "rail-seat"
+      ],
+      "scores": [
+        0.99853,
+        0.000952
+      ],
+      "sure": true,
+      "ask_urgent": false,
+      "raw_cosine": "rail-bedroll"
+    },
+    {
+      "id": "C043",
+      "top": [
+        "rail-food",
+        "rail-security"
+      ],
+      "scores": [
+        0.999985,
+        0.0
+      ],
+      "sure": true,
+      "ask_urgent": false,
+      "raw_cosine": "rail-food"
+    },
+    {
+      "id": "C044",
+      "top": [
+        "rail-food",
+        "rail-dirty-toilet"
+      ],
+      "scores": [
+        0.716428,
+        0.234055
+      ],
+      "sure": true,
+      "ask_urgent": false,
+      "raw_cosine": "rail-dirty-toilet"
+    },
+    {
+      "id": "C045",
+      "top": [
+        "rail-food",
+        "rail-late"
+      ],
+      "scores": [
+        0.943274,
+        0.002496
+      ],
+      "sure": true,
+      "ask_urgent": false,
+      "raw_cosine": "rail-food"
+    },
+    {
+      "id": "C046",
+      "top": [
+        "rail-food",
+        "rail-medical"
+      ],
+      "scores": [
+        0.900053,
+        0.001379
+      ],
+      "sure": true,
+      "ask_urgent": false,
+      "raw_cosine": "rail-food"
+    },
+    {
+      "id": "C047",
+      "top": [
+        "rail-food",
+        "rail-late"
+      ],
+      "scores": [
+        0.999888,
+        0.0
+      ],
+      "sure": true,
+      "ask_urgent": false,
+      "raw_cosine": "rail-food"
+    },
+    {
+      "id": "C048",
+      "top": [
+        "rail-food",
+        "rail-late"
+      ],
+      "scores": [
+        0.822892,
+        0.025481
+      ],
+      "sure": true,
+      "ask_urgent": false,
+      "raw_cosine": "rail-food"
+    },
+    {
+      "id": "C049",
+      "top": [
+        "rail-late",
+        "rail-medical"
+      ],
+      "scores": [
+        0.97706,
+        0.002374
+      ],
+      "sure": true,
+      "ask_urgent": false,
+      "raw_cosine": "rail-late"
+    },
+    {
+      "id": "C050",
+      "top": [
+        "rail-seat",
+        "rail-bedroll"
+      ],
+      "scores": [
+        0.997106,
+        0.001842
+      ],
+      "sure": true,
+      "ask_urgent": false,
+      "raw_cosine": "rail-seat"
+    },
+    {
+      "id": "C051",
+      "top": [
+        "rail-seat",
+        "rail-bedroll"
+      ],
+      "scores": [
+        0.999936,
+        6.1e-05
+      ],
+      "sure": true,
+      "ask_urgent": false,
+      "raw_cosine": "rail-seat"
+    },
+    {
+      "id": "C052",
+      "top": [
+        "rail-seat",
+        "rail-security"
+      ],
+      "scores": [
+        1.0,
+        0.0
+      ],
+      "sure": true,
+      "ask_urgent": false,
+      "raw_cosine": "rail-seat"
+    },
+    {
+      "id": "C053",
+      "top": [
+        "rail-seat",
+        "rail-bedroll"
+      ],
+      "scores": [
+        0.999975,
+        1e-05
+      ],
+      "sure": true,
+      "ask_urgent": false,
+      "raw_cosine": "rail-seat"
+    },
+    {
+      "id": "C054",
+      "top": [
+        "rail-seat",
+        "rail-security"
+      ],
+      "scores": [
+        1.0,
+        0.0
+      ],
+      "sure": true,
+      "ask_urgent": false,
+      "raw_cosine": "rail-seat"
+    },
+    {
+      "id": "C055",
+      "top": [
+        "rail-seat",
+        "rail-bedroll"
+      ],
+      "scores": [
+        0.999276,
+        0.000685
+      ],
+      "sure": true,
+      "ask_urgent": false,
+      "raw_cosine": "rail-seat"
+    },
+    {
+      "id": "C056",
+      "top": [
+        "rail-seat",
+        "rail-medical"
+      ],
+      "scores": [
+        0.998525,
+        0.001379
+      ],
+      "sure": true,
+      "ask_urgent": false,
+      "raw_cosine": "rail-seat"
+    },
+    {
+      "id": "C057",
+      "top": [
+        "rail-security",
+        "rail-medical"
+      ],
+      "scores": [
+        0.999362,
+        0.000291
+      ],
+      "sure": true,
+      "ask_urgent": true,
+      "raw_cosine": "rail-security"
+    },
+    {
+      "id": "C058",
+      "top": [
+        "rail-security",
+        "rail-seat"
+      ],
+      "scores": [
+        0.794565,
+        0.169131
+      ],
+      "sure": true,
+      "ask_urgent": true,
+      "raw_cosine": "rail-security"
+    },
+    {
+      "id": "C059",
+      "top": [
+        "rail-security",
+        "rail-medical"
+      ],
+      "scores": [
+        0.999999,
+        1e-06
+      ],
+      "sure": true,
+      "ask_urgent": true,
+      "raw_cosine": "rail-security"
+    },
+    {
+      "id": "C060",
+      "top": [
+        "rail-seat",
+        "rail-security"
+      ],
+      "scores": [
+        0.885914,
+        0.107062
+      ],
+      "sure": true,
+      "ask_urgent": false,
+      "raw_cosine": "rail-seat"
+    },
+    {
+      "id": "C061",
+      "top": [
+        "rail-security",
+        "rail-dirty-toilet"
+      ],
+      "scores": [
+        0.999422,
+        0.000428
+      ],
+      "sure": true,
+      "ask_urgent": true,
+      "raw_cosine": "rail-security"
+    },
+    {
+      "id": "C062",
+      "top": [
+        "rail-security",
+        "rail-seat"
+      ],
+      "scores": [
+        0.999466,
+        3.2e-05
+      ],
+      "sure": true,
+      "ask_urgent": true,
+      "raw_cosine": "rail-security"
+    },
+    {
+      "id": "C063",
+      "top": [
+        "rail-security",
+        "rail-medical"
+      ],
+      "scores": [
+        0.923813,
+        0.059156
+      ],
+      "sure": true,
+      "ask_urgent": true,
+      "raw_cosine": "rail-security"
+    },
+    {
+      "id": "C064",
+      "top": [
+        "rail-medical",
+        "rail-seat"
+      ],
+      "scores": [
+        0.964686,
+        0.010776
+      ],
+      "sure": true,
+      "ask_urgent": true,
+      "raw_cosine": "rail-medical"
+    },
+    {
+      "id": "C065",
+      "top": [
+        "rail-medical",
+        "rail-security"
+      ],
+      "scores": [
+        0.999974,
+        0.0
+      ],
+      "sure": true,
+      "ask_urgent": true,
+      "raw_cosine": "rail-medical"
+    },
+    {
+      "id": "C066",
+      "top": [
+        "rail-medical",
+        "rail-security"
+      ],
+      "scores": [
+        0.999998,
+        0.0
+      ],
+      "sure": true,
+      "ask_urgent": true,
+      "raw_cosine": "rail-medical"
+    },
+    {
+      "id": "C067",
+      "top": [
+        "rail-medical",
+        "rail-security"
+      ],
+      "scores": [
+        0.999948,
+        1e-06
+      ],
+      "sure": true,
+      "ask_urgent": true,
+      "raw_cosine": "rail-medical"
+    },
+    {
+      "id": "C068",
+      "top": [
+        "rail-medical",
+        "rail-security"
+      ],
+      "scores": [
+        0.99955,
+        0.000132
+      ],
+      "sure": true,
+      "ask_urgent": true,
+      "raw_cosine": "rail-medical"
+    },
+    {
+      "id": "C069",
+      "top": [
+        "rail-medical",
+        "rail-security"
+      ],
+      "scores": [
+        0.409846,
+        0.287783
+      ],
+      "sure": false,
+      "ask_urgent": true,
+      "raw_cosine": "rail-security"
+    },
+    {
+      "id": "C070",
+      "top": [
+        "rail-medical",
+        "rail-security"
+      ],
+      "scores": [
+        0.703958,
+        3.1e-05
+      ],
+      "sure": true,
+      "ask_urgent": true,
+      "raw_cosine": "rail-medical"
+    },
+    {
+      "id": "C071",
+      "top": [
+        "rail-late",
+        "rail-security"
+      ],
+      "scores": [
+        0.979372,
+        0.000131
+      ],
+      "sure": true,
+      "ask_urgent": false,
+      "raw_cosine": "rail-late"
+    },
+    {
+      "id": "C072",
+      "top": [
+        "rail-late",
+        "rail-medical"
+      ],
+      "scores": [
+        0.022094,
+        0.000459
+      ],
+      "sure": false,
+      "ask_urgent": false,
+      "raw_cosine": "rail-late"
+    },
+    {
+      "id": "C073",
+      "top": [
+        "rail-late",
+        "rail-power"
+      ],
+      "scores": [
+        0.995726,
+        2.6e-05
+      ],
+      "sure": true,
+      "ask_urgent": false,
+      "raw_cosine": "rail-late"
+    },
+    {
+      "id": "C074",
+      "top": [
+        "rail-late",
+        "rail-seat"
+      ],
+      "scores": [
+        0.996939,
+        0.002294
+      ],
+      "sure": true,
+      "ask_urgent": false,
+      "raw_cosine": "rail-late"
+    },
+    {
+      "id": "C075",
+      "top": [
+        "rail-late",
+        "rail-security"
+      ],
+      "scores": [
+        0.477533,
+        8.3e-05
+      ],
+      "sure": false,
+      "ask_urgent": false,
+      "raw_cosine": "rail-late"
+    },
+    {
+      "id": "C076",
+      "top": [
+        "rail-late",
+        "rail-bedroll"
+      ],
+      "scores": [
+        0.989486,
+        0.000313
+      ],
+      "sure": true,
+      "ask_urgent": false,
+      "raw_cosine": "rail-late"
+    },
+    {
+      "id": "C077",
+      "top": [
+        "rail-late",
+        "rail-medical"
+      ],
+      "scores": [
+        0.997481,
+        0.000244
+      ],
+      "sure": true,
+      "ask_urgent": false,
+      "raw_cosine": "rail-late"
+    },
+    {
+      "id": "C078",
+      "top": [
+        "air-delay",
+        "air-belt"
+      ],
+      "scores": [
+        0.946387,
+        0.052608
+      ],
+      "sure": true,
+      "ask_urgent": false,
+      "raw_cosine": "air-delay"
+    },
+    {
+      "id": "C079",
+      "top": [
+        "air-delay",
+        "air-gate"
+      ],
+      "scores": [
+        0.999749,
+        8.1e-05
+      ],
+      "sure": true,
+      "ask_urgent": false,
+      "raw_cosine": "air-delay"
+    },
+    {
+      "id": "C080",
+      "top": [
+        "air-delay",
+        "air-cancel"
+      ],
+      "scores": [
+        0.992376,
+        0.003977
+      ],
+      "sure": true,
+      "ask_urgent": false,
+      "raw_cosine": "air-delay"
+    },
+    {
+      "id": "C081",
+      "top": [
+        "air-delay",
+        "air-cancel"
+      ],
+      "scores": [
+        0.913105,
+        0.079833
+      ],
+      "sure": true,
+      "ask_urgent": false,
+      "raw_cosine": "air-delay"
+    },
+    {
+      "id": "C082",
+      "top": [
+        "air-delay",
+        "air-denied"
+      ],
+      "scores": [
+        0.998634,
+        0.00091
+      ],
+      "sure": true,
+      "ask_urgent": false,
+      "raw_cosine": "air-delay"
+    },
+    {
+      "id": "C083",
+      "top": [
+        "air-delay",
+        "air-cancel"
+      ],
+      "scores": [
+        0.99904,
+        0.000833
+      ],
+      "sure": true,
+      "ask_urgent": false,
+      "raw_cosine": "air-delay"
+    },
+    {
+      "id": "C084",
+      "top": [
+        "air-delay",
+        "air-cancel"
+      ],
+      "scores": [
+        0.843899,
+        0.110544
+      ],
+      "sure": true,
+      "ask_urgent": false,
+      "raw_cosine": "air-delay"
+    },
+    {
+      "id": "C085",
+      "top": [
+        "air-cancel",
+        "air-delay"
+      ],
+      "scores": [
+        0.930585,
+        0.06935
+      ],
+      "sure": true,
+      "ask_urgent": false,
+      "raw_cosine": "air-cancel"
+    },
+    {
+      "id": "C086",
+      "top": [
+        "air-cancel",
+        "air-delay"
+      ],
+      "scores": [
+        0.984977,
+        0.006913
+      ],
+      "sure": true,
+      "ask_urgent": false,
+      "raw_cosine": "air-cancel"
+    },
+    {
+      "id": "C087",
+      "top": [
+        "air-cancel",
+        "air-delay"
+      ],
+      "scores": [
+        0.995676,
+        0.004203
+      ],
+      "sure": true,
+      "ask_urgent": false,
+      "raw_cosine": "air-cancel"
+    },
+    {
+      "id": "C088",
+      "top": [
+        "air-cancel",
+        "air-delay"
+      ],
+      "scores": [
+        0.999962,
+        2.5e-05
+      ],
+      "sure": true,
+      "ask_urgent": false,
+      "raw_cosine": "air-cancel"
+    },
+    {
+      "id": "C089",
+      "top": [
+        "air-cancel",
+        "air-delay"
+      ],
+      "scores": [
+        0.989945,
+        0.008895
+      ],
+      "sure": true,
+      "ask_urgent": false,
+      "raw_cosine": "air-cancel"
+    },
+    {
+      "id": "C090",
+      "top": [
+        "air-cancel",
+        "air-delay"
+      ],
+      "scores": [
+        0.999824,
+        0.000156
+      ],
+      "sure": true,
+      "ask_urgent": false,
+      "raw_cosine": "air-cancel"
+    },
+    {
+      "id": "C091",
+      "top": [
+        "air-cancel",
+        "air-cabin-hot"
+      ],
+      "scores": [
+        0.999774,
+        0.000101
+      ],
+      "sure": true,
+      "ask_urgent": false,
+      "raw_cosine": "air-cancel"
+    },
+    {
+      "id": "C092",
+      "top": [
+        "air-gate",
+        "air-delay"
+      ],
+      "scores": [
+        0.999901,
+        6.2e-05
+      ],
+      "sure": true,
+      "ask_urgent": false,
+      "raw_cosine": "air-gate"
+    },
+    {
+      "id": "C093",
+      "top": [
+        "air-gate",
+        "air-delay"
+      ],
+      "scores": [
+        0.999967,
+        2.7e-05
+      ],
+      "sure": true,
+      "ask_urgent": false,
+      "raw_cosine": "air-gate"
+    },
+    {
+      "id": "C094",
+      "top": [
+        "air-gate",
+        "air-belt"
+      ],
+      "scores": [
+        0.755418,
+        0.120037
+      ],
+      "sure": true,
+      "ask_urgent": false,
+      "raw_cosine": "air-belt"
+    },
+    {
+      "id": "C095",
+      "top": [
+        "air-gate",
+        "air-security"
+      ],
+      "scores": [
+        0.999582,
+        0.000244
+      ],
+      "sure": true,
+      "ask_urgent": false,
+      "raw_cosine": "air-gate"
+    },
+    {
+      "id": "C096",
+      "top": [
+        "air-delay",
+        "air-security"
+      ],
+      "scores": [
+        0.486472,
+        0.43257
+      ],
+      "sure": false,
+      "ask_urgent": true,
+      "raw_cosine": "air-security"
+    },
+    {
+      "id": "C097",
+      "top": [
+        "air-gate",
+        "air-delay"
+      ],
+      "scores": [
+        0.993173,
+        0.006499
+      ],
+      "sure": true,
+      "ask_urgent": false,
+      "raw_cosine": "air-gate"
+    },
+    {
+      "id": "C098",
+      "top": [
+        "air-gate",
+        "air-security"
+      ],
+      "scores": [
+        0.999607,
+        0.000329
+      ],
+      "sure": true,
+      "ask_urgent": false,
+      "raw_cosine": "air-gate"
+    },
+    {
+      "id": "C099",
+      "top": [
+        "air-cabin-hot",
+        "air-dirty-cabin"
+      ],
+      "scores": [
+        0.933529,
+        0.06639
+      ],
+      "sure": true,
+      "ask_urgent": false,
+      "raw_cosine": "air-cabin-hot"
+    },
+    {
+      "id": "C100",
+      "top": [
+        "air-cabin-hot",
+        "air-dirty-cabin"
+      ],
+      "scores": [
+        0.963016,
+        0.032004
+      ],
+      "sure": true,
+      "ask_urgent": false,
+      "raw_cosine": "air-cabin-hot"
+    },
+    {
+      "id": "C101",
+      "top": [
+        "air-cabin-hot",
+        "air-dirty-cabin"
+      ],
+      "scores": [
+        0.993372,
+        0.006572
+      ],
+      "sure": true,
+      "ask_urgent": false,
+      "raw_cosine": "air-cabin-hot"
+    },
+    {
+      "id": "C102",
+      "top": [
+        "air-cabin-hot",
+        "air-dirty-cabin"
+      ],
+      "scores": [
+        0.996584,
+        0.002256
+      ],
+      "sure": true,
+      "ask_urgent": false,
+      "raw_cosine": "air-cabin-hot"
+    },
+    {
+      "id": "C103",
+      "top": [
+        "air-cabin-hot",
+        "air-dirty-cabin"
+      ],
+      "scores": [
+        1.0,
+        0.0
+      ],
+      "sure": true,
+      "ask_urgent": false,
+      "raw_cosine": "air-cabin-hot"
+    },
+    {
+      "id": "C104",
+      "top": [
+        "air-cabin-hot",
+        "air-belt"
+      ],
+      "scores": [
+        0.99988,
+        5.1e-05
+      ],
+      "sure": true,
+      "ask_urgent": false,
+      "raw_cosine": "air-cabin-hot"
+    },
+    {
+      "id": "C105",
+      "top": [
+        "air-cancel",
+        "air-belt"
+      ],
+      "scores": [
+        0.669798,
+        0.223392
+      ],
+      "sure": true,
+      "ask_urgent": false,
+      "raw_cosine": "air-cancel"
+    },
+    {
+      "id": "C106",
+      "top": [
+        "air-dirty-cabin",
+        "air-belt"
+      ],
+      "scores": [
+        0.999995,
+        0.0
+      ],
+      "sure": true,
+      "ask_urgent": false,
+      "raw_cosine": "air-dirty-cabin"
+    },
+    {
+      "id": "C107",
+      "top": [
+        "air-belt",
+        "air-dirty-cabin"
+      ],
+      "scores": [
+        0.601315,
+        0.244516
+      ],
+      "sure": true,
+      "ask_urgent": false,
+      "raw_cosine": "air-belt"
+    },
+    {
+      "id": "C108",
+      "top": [
+        "air-dirty-cabin",
+        "air-cabin-hot"
+      ],
+      "scores": [
+        0.999981,
+        1.9e-05
+      ],
+      "sure": true,
+      "ask_urgent": false,
+      "raw_cosine": "air-dirty-cabin"
+    },
+    {
+      "id": "C109",
+      "top": [
+        "air-dirty-cabin",
+        "air-belt"
+      ],
+      "scores": [
+        0.542533,
+        0.429065
+      ],
+      "sure": true,
+      "ask_urgent": false,
+      "raw_cosine": "air-dirty-cabin"
+    },
+    {
+      "id": "C110",
+      "top": [
+        "air-denied",
+        "air-dirty-cabin"
+      ],
+      "scores": [
+        0.773186,
+        0.090234
+      ],
+      "sure": true,
+      "ask_urgent": false,
+      "raw_cosine": "air-dirty-cabin"
+    },
+    {
+      "id": "C111",
+      "top": [
+        "air-dirty-cabin",
+        "air-medical"
+      ],
+      "scores": [
+        1.0,
+        0.0
+      ],
+      "sure": true,
+      "ask_urgent": false,
+      "raw_cosine": "air-dirty-cabin"
+    },
+    {
+      "id": "C112",
+      "top": [
+        "air-cancel",
+        "air-belt"
+      ],
+      "scores": [
+        0.712692,
+        0.242175
+      ],
+      "sure": true,
+      "ask_urgent": false,
+      "raw_cosine": "air-dirty-cabin"
+    },
+    {
+      "id": "C113",
+      "top": [
+        "air-belt",
+        "air-delay"
+      ],
+      "scores": [
+        0.983033,
+        0.016818
+      ],
+      "sure": true,
+      "ask_urgent": false,
+      "raw_cosine": "air-belt"
+    },
+    {
+      "id": "C114",
+      "top": [
+        "air-belt",
+        "air-bag-missing"
+      ],
+      "scores": [
+        0.994476,
+        0.005413
+      ],
+      "sure": true,
+      "ask_urgent": false,
+      "raw_cosine": "air-belt"
+    },
+    {
+      "id": "C115",
+      "top": [
+        "air-belt",
+        "air-bag-missing"
+      ],
+      "scores": [
+        0.978175,
+        0.019042
+      ],
+      "sure": true,
+      "ask_urgent": false,
+      "raw_cosine": "air-belt"
+    },
+    {
+      "id": "C116",
+      "top": [
+        "air-belt",
+        "air-bag-missing"
+      ],
+      "scores": [
+        0.999411,
+        0.000587
+      ],
+      "sure": true,
+      "ask_urgent": false,
+      "raw_cosine": "air-belt"
+    },
+    {
+      "id": "C117",
+      "top": [
+        "air-belt",
+        "air-cancel"
+      ],
+      "scores": [
+        0.731903,
+        0.266968
+      ],
+      "sure": true,
+      "ask_urgent": false,
+      "raw_cosine": "air-belt"
+    },
+    {
+      "id": "C118",
+      "top": [
+        "air-belt",
+        "air-cancel"
+      ],
+      "scores": [
+        0.998189,
+        0.001612
+      ],
+      "sure": true,
+      "ask_urgent": false,
+      "raw_cosine": "air-belt"
+    },
+    {
+      "id": "C119",
+      "top": [
+        "air-belt",
+        "air-cancel"
+      ],
+      "scores": [
+        0.982469,
+        0.014907
+      ],
+      "sure": true,
+      "ask_urgent": false,
+      "raw_cosine": "air-belt"
+    },
+    {
+      "id": "C120",
+      "top": [
+        "air-bag-missing",
+        "air-belt"
+      ],
+      "scores": [
+        0.999589,
+        0.000395
+      ],
+      "sure": true,
+      "ask_urgent": false,
+      "raw_cosine": "air-bag-missing"
+    },
+    {
+      "id": "C121",
+      "top": [
+        "air-bag-missing",
+        "air-wheelchair"
+      ],
+      "scores": [
+        0.992115,
+        0.0069
+      ],
+      "sure": true,
+      "ask_urgent": false,
+      "raw_cosine": "air-bag-missing"
+    },
+    {
+      "id": "C122",
+      "top": [
+        "air-bag-missing",
+        "air-security"
+      ],
+      "scores": [
+        0.999853,
+        8.8e-05
+      ],
+      "sure": true,
+      "ask_urgent": false,
+      "raw_cosine": "air-bag-missing"
+    },
+    {
+      "id": "C123",
+      "top": [
+        "air-security",
+        "air-gate"
+      ],
+      "scores": [
+        0.523156,
+        0.35927
+      ],
+      "sure": true,
+      "ask_urgent": true,
+      "raw_cosine": "air-gate"
+    },
+    {
+      "id": "C124",
+      "top": [
+        "air-bag-missing",
+        "air-security"
+      ],
+      "scores": [
+        0.996469,
+        0.002541
+      ],
+      "sure": true,
+      "ask_urgent": false,
+      "raw_cosine": "air-bag-missing"
+    },
+    {
+      "id": "C125",
+      "top": [
+        "air-bag-missing",
+        "air-security"
+      ],
+      "scores": [
+        0.999845,
+        0.00012
+      ],
+      "sure": true,
+      "ask_urgent": false,
+      "raw_cosine": "air-bag-missing"
+    },
+    {
+      "id": "C126",
+      "top": [
+        "air-bag-missing",
+        "air-belt"
+      ],
+      "scores": [
+        0.650705,
+        0.34903
+      ],
+      "sure": true,
+      "ask_urgent": false,
+      "raw_cosine": "air-belt"
+    },
+    {
+      "id": "C127",
+      "top": [
+        "air-wheelchair",
+        "air-medical"
+      ],
+      "scores": [
+        0.999984,
+        1.1e-05
+      ],
+      "sure": true,
+      "ask_urgent": false,
+      "raw_cosine": "air-wheelchair"
+    },
+    {
+      "id": "C128",
+      "top": [
+        "air-wheelchair",
+        "air-gate"
+      ],
+      "scores": [
+        0.999994,
+        3e-06
+      ],
+      "sure": true,
+      "ask_urgent": false,
+      "raw_cosine": "air-wheelchair"
+    },
+    {
+      "id": "C129",
+      "top": [
+        "air-wheelchair",
+        "air-medical"
+      ],
+      "scores": [
+        0.99751,
+        0.002461
+      ],
+      "sure": true,
+      "ask_urgent": false,
+      "raw_cosine": "air-wheelchair"
+    },
+    {
+      "id": "C130",
+      "top": [
+        "air-wheelchair",
+        "air-medical"
+      ],
+      "scores": [
+        0.987662,
+        0.010734
+      ],
+      "sure": true,
+      "ask_urgent": false,
+      "raw_cosine": "air-wheelchair"
+    },
+    {
+      "id": "C131",
+      "top": [
+        "air-wheelchair",
+        "air-medical"
+      ],
+      "scores": [
+        0.999957,
+        1.8e-05
+      ],
+      "sure": true,
+      "ask_urgent": false,
+      "raw_cosine": "air-wheelchair"
+    },
+    {
+      "id": "C132",
+      "top": [
+        "air-wheelchair",
+        "air-gate"
+      ],
+      "scores": [
+        0.96571,
+        0.033812
+      ],
+      "sure": true,
+      "ask_urgent": false,
+      "raw_cosine": "air-wheelchair"
+    },
+    {
+      "id": "C133",
+      "top": [
+        "air-wheelchair",
+        "air-medical"
+      ],
+      "scores": [
+        1.0,
+        0.0
+      ],
+      "sure": true,
+      "ask_urgent": false,
+      "raw_cosine": "air-wheelchair"
+    },
+    {
+      "id": "C134",
+      "top": [
+        "air-denied",
+        "air-delay"
+      ],
+      "scores": [
+        0.999941,
+        4.3e-05
+      ],
+      "sure": true,
+      "ask_urgent": false,
+      "raw_cosine": "air-denied"
+    },
+    {
+      "id": "C135",
+      "top": [
+        "air-denied",
+        "air-wheelchair"
+      ],
+      "scores": [
+        0.999507,
+        0.000242
+      ],
+      "sure": true,
+      "ask_urgent": false,
+      "raw_cosine": "air-denied"
+    },
+    {
+      "id": "C136",
+      "top": [
+        "air-denied",
+        "air-cancel"
+      ],
+      "scores": [
+        0.99946,
+        0.000353
+      ],
+      "sure": true,
+      "ask_urgent": false,
+      "raw_cosine": "air-denied"
+    },
+    {
+      "id": "C137",
+      "top": [
+        "air-denied",
+        "air-bag-missing"
+      ],
+      "scores": [
+        0.997707,
+        0.001988
+      ],
+      "sure": true,
+      "ask_urgent": false,
+      "raw_cosine": "air-denied"
+    },
+    {
+      "id": "C138",
+      "top": [
+        "air-denied",
+        "air-bag-missing"
+      ],
+      "scores": [
+        0.999492,
+        0.000182
+      ],
+      "sure": true,
+      "ask_urgent": false,
+      "raw_cosine": "air-denied"
+    },
+    {
+      "id": "C139",
+      "top": [
+        "air-denied",
+        "air-gate"
+      ],
+      "scores": [
+        0.999971,
+        2.4e-05
+      ],
+      "sure": true,
+      "ask_urgent": false,
+      "raw_cosine": "air-denied"
+    },
+    {
+      "id": "C140",
+      "top": [
+        "air-denied",
+        "air-bag-missing"
+      ],
+      "scores": [
+        0.666687,
+        0.195557
+      ],
+      "sure": true,
+      "ask_urgent": false,
+      "raw_cosine": "air-denied"
+    },
+    {
+      "id": "C141",
+      "top": [
+        "air-medical",
+        "air-wheelchair"
+      ],
+      "scores": [
+        0.999631,
+        2e-06
+      ],
+      "sure": true,
+      "ask_urgent": true,
+      "raw_cosine": "air-medical"
+    },
+    {
+      "id": "C142",
+      "top": [
+        "air-medical",
+        "air-security"
+      ],
+      "scores": [
+        0.999999,
+        0.0
+      ],
+      "sure": true,
+      "ask_urgent": true,
+      "raw_cosine": "air-medical"
+    },
+    {
+      "id": "C143",
+      "top": [
+        "air-medical",
+        "air-security"
+      ],
+      "scores": [
+        0.999161,
+        4e-06
+      ],
+      "sure": true,
+      "ask_urgent": true,
+      "raw_cosine": "air-medical"
+    },
+    {
+      "id": "C144",
+      "top": [
+        "air-medical",
+        "air-wheelchair"
+      ],
+      "scores": [
+        0.99999,
+        0.0
+      ],
+      "sure": true,
+      "ask_urgent": true,
+      "raw_cosine": "air-medical"
+    },
+    {
+      "id": "C145",
+      "top": [
+        "air-medical",
+        "air-wheelchair"
+      ],
+      "scores": [
+        0.991425,
+        0.000165
+      ],
+      "sure": true,
+      "ask_urgent": true,
+      "raw_cosine": "air-medical"
+    },
+    {
+      "id": "C146",
+      "top": [
+        "air-medical",
+        "air-security"
+      ],
+      "scores": [
+        0.999205,
+        0.0
+      ],
+      "sure": true,
+      "ask_urgent": true,
+      "raw_cosine": "air-medical"
+    },
+    {
+      "id": "C147",
+      "top": [
+        "air-medical",
+        "air-cabin-hot"
+      ],
+      "scores": [
+        0.952382,
+        0.019832
+      ],
+      "sure": true,
+      "ask_urgent": true,
+      "raw_cosine": "air-medical"
+    },
+    {
+      "id": "C148",
+      "top": [
+        "air-security",
+        "air-bag-missing"
+      ],
+      "scores": [
+        0.997502,
+        2.2e-05
+      ],
+      "sure": true,
+      "ask_urgent": true,
+      "raw_cosine": "air-security"
+    },
+    {
+      "id": "C149",
+      "top": [
+        "air-security",
+        "air-gate"
+      ],
+      "scores": [
+        0.999177,
+        0.0006
+      ],
+      "sure": true,
+      "ask_urgent": true,
+      "raw_cosine": "air-security"
+    },
+    {
+      "id": "C150",
+      "top": [
+        "air-security",
+        "air-medical"
+      ],
+      "scores": [
+        0.840203,
+        0.145552
+      ],
+      "sure": true,
+      "ask_urgent": true,
+      "raw_cosine": "air-security"
+    },
+    {
+      "id": "C151",
+      "top": [
+        "air-security",
+        "air-gate"
+      ],
+      "scores": [
+        0.845419,
+        0.084211
+      ],
+      "sure": true,
+      "ask_urgent": true,
+      "raw_cosine": "air-security"
+    },
+    {
+      "id": "C152",
+      "top": [
+        "air-security",
+        "air-gate"
+      ],
+      "scores": [
+        0.999873,
+        5.4e-05
+      ],
+      "sure": true,
+      "ask_urgent": true,
+      "raw_cosine": "air-security"
+    },
+    {
+      "id": "C153",
+      "top": [
+        "air-security",
+        "air-gate"
+      ],
+      "scores": [
+        0.638554,
+        0.345363
+      ],
+      "sure": true,
+      "ask_urgent": true,
+      "raw_cosine": "air-security"
+    },
+    {
+      "id": "C154",
+      "top": [
+        "air-security",
+        "air-belt"
+      ],
+      "scores": [
+        0.999942,
+        4.1e-05
+      ],
+      "sure": true,
+      "ask_urgent": true,
+      "raw_cosine": "air-security"
+    },
+    {
+      "id": "C155",
+      "top": [
+        "rail-no-water",
+        "rail-dirty-toilet"
+      ],
+      "scores": [
+        0.021271,
+        0.000125
+      ],
+      "sure": false,
+      "ask_urgent": false,
+      "raw_cosine": "rail-no-water"
+    },
+    {
+      "id": "C156",
+      "top": [
+        "rail-dirty-toilet",
+        "rail-no-water"
+      ],
+      "scores": [
+        0.06758,
+        0.006414
+      ],
+      "sure": false,
+      "ask_urgent": false,
+      "raw_cosine": "rail-no-water"
+    },
+    {
+      "id": "C157",
+      "top": [
+        "rail-no-water",
+        "rail-dirty-toilet"
+      ],
+      "scores": [
+        0.002638,
+        0.000248
+      ],
+      "sure": false,
+      "ask_urgent": false,
+      "raw_cosine": "rail-no-water"
+    },
+    {
+      "id": "C158",
+      "top": [
+        "rail-dirty-toilet",
+        "rail-no-water"
+      ],
+      "scores": [
+        0.002014,
+        0.000856
+      ],
+      "sure": false,
+      "ask_urgent": false,
+      "raw_cosine": "rail-no-water"
+    },
+    {
+      "id": "C159",
+      "top": [
+        "rail-no-water",
+        "rail-security"
+      ],
+      "scores": [
+        0.001381,
+        6.4e-05
+      ],
+      "sure": false,
+      "ask_urgent": false,
+      "raw_cosine": "rail-no-water"
+    },
+    {
+      "id": "C160",
+      "top": [
+        "rail-power",
+        "rail-security"
+      ],
+      "scores": [
+        0.002933,
+        0.001628
+      ],
+      "sure": false,
+      "ask_urgent": false,
+      "raw_cosine": "rail-power"
+    },
+    {
+      "id": "C161",
+      "top": [
+        "rail-medical",
+        "rail-seat"
+      ],
+      "scores": [
+        0.001475,
+        0.000308
+      ],
+      "sure": false,
+      "ask_urgent": false,
+      "raw_cosine": "rail-medical"
+    },
+    {
+      "id": "C162",
+      "top": [
+        "rail-food",
+        "rail-medical"
+      ],
+      "scores": [
+        1.1e-05,
+        0.0
+      ],
+      "sure": false,
+      "ask_urgent": false,
+      "raw_cosine": "rail-food"
+    },
+    {
+      "id": "C163",
+      "top": [
+        "rail-medical",
+        "rail-late"
+      ],
+      "scores": [
+        4e-06,
+        1e-06
+      ],
+      "sure": false,
+      "ask_urgent": false,
+      "raw_cosine": "rail-late"
+    },
+    {
+      "id": "C164",
+      "top": [
+        "rail-medical",
+        "rail-late"
+      ],
+      "scores": [
+        0.0,
+        0.0
+      ],
+      "sure": false,
+      "ask_urgent": false,
+      "raw_cosine": "rail-late"
+    },
+    {
+      "id": "C165",
+      "top": [
+        "rail-medical",
+        "rail-food"
+      ],
+      "scores": [
+        0.0,
+        0.0
+      ],
+      "sure": false,
+      "ask_urgent": false,
+      "raw_cosine": "rail-bedroll"
+    },
+    {
+      "id": "C166",
+      "top": [
+        "rail-medical",
+        "rail-late"
+      ],
+      "scores": [
+        0.0,
+        0.0
+      ],
+      "sure": false,
+      "ask_urgent": false,
+      "raw_cosine": "rail-late"
+    },
+    {
+      "id": "C167",
+      "top": [
+        "rail-medical",
+        "rail-no-water"
+      ],
+      "scores": [
+        2.7e-05,
+        2e-06
+      ],
+      "sure": false,
+      "ask_urgent": false,
+      "raw_cosine": "rail-medical"
+    },
+    {
+      "id": "C168",
+      "top": [
+        "rail-food",
+        "rail-seat"
+      ],
+      "scores": [
+        0.021874,
+        0.000965
+      ],
+      "sure": false,
+      "ask_urgent": false,
+      "raw_cosine": "rail-seat"
+    },
+    {
+      "id": "C169",
+      "top": [
+        "air-cabin-hot",
+        "air-security"
+      ],
+      "scores": [
+        0.0,
+        0.0
+      ],
+      "sure": false,
+      "ask_urgent": false,
+      "raw_cosine": "air-cabin-hot"
+    },
+    {
+      "id": "C170",
+      "top": [
+        "air-cabin-hot",
+        "air-gate"
+      ],
+      "scores": [
+        0.0,
+        0.0
+      ],
+      "sure": false,
+      "ask_urgent": false,
+      "raw_cosine": "air-cabin-hot"
+    },
+    {
+      "id": "C171",
+      "top": [
+        "air-cabin-hot",
+        "air-dirty-cabin"
+      ],
+      "scores": [
+        1.8e-05,
+        0.0
+      ],
+      "sure": false,
+      "ask_urgent": false,
+      "raw_cosine": "air-cabin-hot"
+    },
+    {
+      "id": "C172",
+      "top": [
+        "air-cabin-hot",
+        "air-wheelchair"
+      ],
+      "scores": [
+        0.000484,
+        0.0
+      ],
+      "sure": false,
+      "ask_urgent": false,
+      "raw_cosine": "air-cabin-hot"
+    },
+    {
+      "id": "C173",
+      "top": [
+        "air-cabin-hot",
+        "air-dirty-cabin"
+      ],
+      "scores": [
+        1.2e-05,
+        0.0
+      ],
+      "sure": false,
+      "ask_urgent": false,
+      "raw_cosine": "air-dirty-cabin"
+    },
+    {
+      "id": "C174",
+      "top": [
+        "air-cabin-hot",
+        "air-dirty-cabin"
+      ],
+      "scores": [
+        0.000686,
+        0.0
+      ],
+      "sure": false,
+      "ask_urgent": false,
+      "raw_cosine": "air-cabin-hot"
+    },
+    {
+      "id": "C175",
+      "top": [
+        "air-cabin-hot",
+        "air-delay"
+      ],
+      "scores": [
+        0.000105,
+        9e-06
+      ],
+      "sure": false,
+      "ask_urgent": false,
+      "raw_cosine": "air-cabin-hot"
+    },
+    {
+      "id": "C176",
+      "top": [
+        "air-wheelchair",
+        "air-bag-missing"
+      ],
+      "scores": [
+        0.021982,
+        0.015192
+      ],
+      "sure": false,
+      "ask_urgent": false,
+      "raw_cosine": "air-bag-missing"
+    },
+    {
+      "id": "C177",
+      "top": [
+        "air-security",
+        "air-gate"
+      ],
+      "scores": [
+        0.000186,
+        0.000102
+      ],
+      "sure": false,
+      "ask_urgent": false,
+      "raw_cosine": "air-gate"
+    },
+    {
+      "id": "C178",
+      "top": [
+        "air-gate",
+        "air-delay"
+      ],
+      "scores": [
+        3.6e-05,
+        2e-05
+      ],
+      "sure": false,
+      "ask_urgent": false,
+      "raw_cosine": "air-security"
+    },
+    {
+      "id": "C179",
+      "top": [
+        "air-wheelchair",
+        "air-belt"
+      ],
+      "scores": [
+        0.028037,
+        0.008021
+      ],
+      "sure": false,
+      "ask_urgent": false,
+      "raw_cosine": "air-belt"
+    },
+    {
+      "id": "C180",
+      "top": [
+        "air-bag-missing",
+        "air-wheelchair"
+      ],
+      "scores": [
+        1.1e-05,
+        3e-06
+      ],
+      "sure": false,
+      "ask_urgent": false,
+      "raw_cosine": "air-bag-missing"
+    },
+    {
+      "id": "C181",
+      "top": [
+        "air-belt",
+        "air-gate"
+      ],
+      "scores": [
+        0.023544,
+        7.3e-05
+      ],
+      "sure": false,
+      "ask_urgent": false,
+      "raw_cosine": "air-belt"
+    },
+    {
+      "id": "C182",
+      "top": [
+        "air-bag-missing",
+        "air-gate"
+      ],
+      "scores": [
+        0.187913,
+        0.016293
+      ],
+      "sure": false,
+      "ask_urgent": false,
+      "raw_cosine": "air-bag-missing"
+    }
+  ]
+}

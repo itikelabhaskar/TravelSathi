@@ -1,17 +1,33 @@
 # Evaluation of the issue matching
 
-This folder measures how well TravelSathi matches a passenger's text to one of 21 issue cards. A 22nd, a dirty toilet or cabin on a flight, was added after the blind run; see the end. It compares the original matcher (v1) with the frozen issue matcher (v2). We keep the blind results and the SHA-256 fingerprint. The original blind CSV is not distributed.
+## Start with the open challenge
 
-## How to run
+[The public challenge](challenge.md) covers the current 22 issues. It includes every prompt, its expected label, the observed outputs and the local embedding vectors. Start here to check the results without the event key or model weights.
+
+Run from the repository root with Python 3.12 and the virtual environment active. Set `PYTHONPATH=src` as described in the [setup instructions](../README.md#run-locally).
+
+```sh
+python -m pip install -r requirements-test.txt
+python -m evaluation.challenge
+python -m evaluation.challenge --mode rail --language te --errors
+python -m evaluation.challenge --case C060
+```
+
+The command validates the fingerprints, recalculates the matches and rescans both text baselines. It uses saved query vectors, so these checks do not establish that a new checkpoint will behave identically. The [capture instructions](challenge.md#reproduce-the-run) explain how to rerun inference.
+
+## Historical comparison
+
+The early experiments below tested 21 issues. The sealed run predates the 22nd category. The original CSV is withheld. Its fingerprint and per-error records can be inspected, but the sealed run cannot be reproduced from this repository alone. The four development sets remain available. Running the current model on them can produce different results because the shipped catalogue has changed.
+
+### Development experiments
 
 ```
-.venv/bin/python -m evaluation.run                 # tuning sets, v1 and v2, writes results.json
-.venv/bin/python -m evaluation.run --blind PATH    # sealed set, once, writes blind_results.json
-.venv/bin/python -m evaluation.overlap             # checks that no card example copies a tuning text
-.venv/bin/python -m pytest -q tests/test_evaluation.py tests/test_matching.py
+python -m evaluation.run                 # tuning sets, v1 and v2, writes results.json
+python -m evaluation.overlap             # checks that no card example copies a tuning text
+python -m pytest -q tests/test_evaluation.py tests/test_matching.py
 ```
 
-Use `PARAM_BACKEND=local` for these commands. The evaluation uses the local Param 2 Embedding 1.4B weights. The API checks below are separate. The tests use a fake embedder and do not load the model.
+The tuning runner requires local dependencies and weights with `PARAM_BACKEND=local`. It writes `results.json`, so use a disposable checkout to preserve the original report. Overlap checks and standard tests do not load weights.
 
 ## Protocol
 
@@ -39,9 +55,9 @@ Matcher (`src/app/matching.py`):
 
 v1 in the comparison is the cards in `cards_v1.json` with the old rule: raw cosine, maximum per card, "sure" when the best card beats the best decoy, danger question when one of the top two cards is urgent.
 
-## Ideas tried and how they did
+## Controlled comparisons
 
-Cross-validated on the final cards (details in the work report). Log loss is lower when better.
+Historical cross-validation on the 21-card catalogue. Log loss is lower when better.
 
 | Idea | Log loss | Notes |
 | --- | --- | --- |
@@ -58,7 +74,7 @@ The temperature was 0.03 in every fold (grid 0.02 to 0.08). More examples and de
 
 These sets were used to choose v2. They show that the changes work on texts like these, and nothing else.
 
-| Set | Version | top-1 | top-2 | off-topic flagged | danger caught | false danger | real not sure | wrong merges |
+| Set | Version | top-1 | top-2 | off-topic flagged | danger caught | false danger | in-scope uncertain | wrong merges |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
 | fresh | v1 | 97/105 | 100/105 | 15/20 | 19/20 | 7/85 | 3/105 | 42 |
 | fresh | v2 | 101/105 | 102/105 | 19/20 | 20/20 | 0/85 | 2/105 | 18 |
@@ -71,7 +87,7 @@ These sets were used to choose v2. They show that the changes work on texts like
 
 Hinglish on fresh: top-1 6/9 for v1, 8/9 for v2. Grouping by top-1 card on fresh: F1 0.833 for v1, 0.922 for v2.
 
-v2 is worse than v1 on three tuning cells: one real replay report marked not sure, one heldout top-1 miss, and 3 wrong merges on heldout.
+v2 is worse than v1 on three tuning cells: one in-scope replay report marked uncertain, one heldout top-1 miss, and 3 wrong merges on heldout.
 
 Across all tuning sets, top-1 and top-2 are not lower for any language except two single texts: one Hindi top-1 miss (30/31 against 31/31) and one English top-2 miss (44/45 against 45/45). Tanglish top-1 rises from 17/23 to 22/23.
 
@@ -92,7 +108,7 @@ Scored once on 16 December 2026 at 22:56 IST, after the matcher and cards were f
 | Right issue in the two shown | 234/252 | 242/252 |
 | Danger question on danger reports | 43/48 | 47/48 |
 | Danger question on ordinary reports | 4/204 | 7/204 |
-| Real reports marked not sure | 4/252 | 14/252 |
+| In-scope messages marked uncertain | 4/252 | 14/252 |
 | Off-topic texts flagged | 49/60 | 51/60 |
 | Grouping by first issue: F1 | 0.662 | 0.827 |
 | Grouping by first issue: wrong merges | 623 | 264 |
@@ -101,11 +117,11 @@ The gain in "right issue first" is paired: 31 texts are right only with v2 and 7
 
 What got worse, or did not change:
 
-- v2 marks 14 real reports as not sure, against 4 for v1. Cross-validation on the tuning data predicted about 2. A report marked not sure still shows its two suggestions and the full list, so the passenger picks by hand.
+- v2 marks 14 in-scope reports as not sure, against 4 for v1. Cross-validation on the tuning data predicted about 2. A report marked not sure still shows its two suggestions and the full list, so the passenger picks by hand.
 - v2 asks the danger question on 7 ordinary reports, against 4. It sums the shares of the urgent cards, so several small shares can pass 0.2. We chose to ask too often rather than miss a danger report.
 - Hindi first-issue accuracy fell from 20/21 to 18/21.
 - Tamil typed in Latin letters is still the weakest: 15/21 first (9/21 for v1).
-- The off-topic difference (51 against 49) is within noise: 7 texts are caught only by v1 and 5 only by v2.
+- The off-topic difference (51 against 49) is within noise: 5 texts are caught only by v1 and 7 only by v2.
 
 Each language has 21 in-scope texts here, so per-language differences of one or two texts are noise.
 

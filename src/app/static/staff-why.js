@@ -15,12 +15,14 @@ function scoreRow(score) {
     h("span", { class: "n", text: Math.round(value * 100) + "%" }));
 }
 
-function report(rep) {
+function report(rep, chosen) {
   if (!rep.text) {
     return h("div", { class: "rep tapped" }, tag(rep), h("span", { text: T("me_too") }));
   }
   return h("div", { class: "rep" },
     h("div", { class: "message" }, tag(rep), said(rep)),
+    rep.scores.length && chosen && rep.scores[0].card_id !== chosen
+      ? h("p", { class: "by", text: `Passenger chose “${cardLabel(chosen)}”. Param 2’s first suggestion was different.` }) : null,
     rep.scores.length ? scoreRow(rep.scores[0]) : h("span", { class: "by", text: T("no_scores") }));
 }
 
@@ -34,7 +36,7 @@ function comparison(reports) {
       h("div", { class: "message" }, tag(rep), said(rep)), rep.scores.map(scoreRow))));
 }
 
-export function paintWhy(r) {
+export function paintWhy(r, chosen = r.job?.card_id) {
   if (r.failed) { r.panel.replaceChildren(h("p", { text: T("why_failed") })); return; }
   if (!r.data) return;
   const { reports, nearest_other: other } = r.data;
@@ -42,7 +44,7 @@ export function paintWhy(r) {
   const header = h("div", { class: "why-summary" },
     h("h3", { text: multiple ? reports.length + " reports → 1 job" : "Report match" }),
     multiple && h("p", { text: "Same issue and location on this trip within 90 min." }));
-  const group = h("div", { class: "evidence-list" }, reports.map(report));
+  const group = h("div", { class: "evidence-list" }, reports.map(rep => report(rep, chosen)));
   const separate = other && h("div", { class: "other" },
     h("p", {}, T("nearest") + " ", h("b", { text: cardLabel(other.card_id) })), said(other),
     h("p", { class: "sim-line", text: T("separate", { n: other.similarity.toFixed(2) }) }));

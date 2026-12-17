@@ -38,14 +38,44 @@ A Space iframe may have separate storage. Open the app in a full tab for the mul
 - [Rights](src/app/rules.py) uses 11 rule entries and [31 source-linked summaries](src/app/content/passages.json). Each clause has one passenger-style example. Close, conflicting matches prompt a choice before checking facts. This is guidance. Only the operator decides a claim.
 - **Languages.** The passenger and crew UI support English, Hindi, Marathi, Tamil and Telugu. Operations uses English. Script hints help group messages, but Devanagari can be Hindi or Marathi and Latin script can represent several languages. The original message stays visible.
 
-## Results
+## Check the results yourself
+
+[![Verification and deployment](https://github.com/itikelabhaskar/TravelSathi/actions/workflows/pages.yml/badge.svg)](https://github.com/itikelabhaskar/TravelSathi/actions/workflows/pages.yml)
+
+Start with the [182 public prompts](evaluation/challenge.csv). The [test protocol](evaluation/challenge.md), [query vectors](evaluation/open/queries.npz), [local predictions](evaluation/open/observed.json) and [event API decisions](evaluation/open/event-api.json) are included. These synthetic cases were frozen before scoring. Their author knew the categories. This is a reproducible regression test, separate from the earlier blind experiment.
+
+From the repository root, in a Python 3.12 virtual environment, set `$env:PYTHONPATH = "src"` in PowerShell or `export PYTHONPATH=src` in a POSIX shell.
+
+```sh
+python -m pip install -r requirements-test.txt
+python -m evaluation.challenge --compare-api
+python -m evaluation.challenge --language te --errors
+```
+
+No model download or API key is needed to check the saved results. [Re-run inference](evaluation/challenge.md#reproduce-the-run) to test the checkpoint itself.
+
+| Open evaluation | TravelSathi | Character TF-IDF |
+| --- | ---: | ---: |
+| Correct first suggestion, 154 in-scope reports | **140/154** | 100/154 |
+| Same-issue agreement across languages, F1 | **0.819** | 0.457 |
+| Different issues predicted as the same, out of 3,024 negative pairs | **65** | 217 |
+
+The pairing check compares first choices on 3,402 same-mode, non-urgent pairs across language labels. These pairs reuse messages. They measure category agreement, not real incidents or staff hours saved. The passenger chooses the issue before the trip, location and time checks run.
+
+The intended issue appeared in the first two on **147/154** reports. All 28 unrelated examples were flagged as uncertain. Raw cosine also scored 140/154 first, so this run gives no evidence that centering alone improves top-one accuracy. The API and local weights agreed on the top two in order on 182/182 prompts. One uncertainty flag differed.
+
+**Where human confirmation mattered.** The urgent question appeared on 27/28 urgent reports and 4/126 ordinary ones. In [case C060](evaluation/challenge.csv#L61), a Telugu report about two people fighting ranked a seat dispute first and security second. The browser test verifies the passenger can choose security and get the helpline. The desk shows the passenger's choice. Opening **Why?** reveals the model's original suggestion. Always use official emergency channels for actual incidents.
+
+[All language and mode results](evaluation/challenge.md#results) · [Machine-readable scores](evaluation/open/scores.json) · [Browser parity and correction tests](tests/test_challenge.py)
+
+## Other evaluations
 
 | Check | Param 2 | Comparison |
 | --- | --- | --- |
 | First issue correct on 252 sealed synthetic messages | **230/252** | Letter-pattern TF-IDF 158/252, shared words 132/252 |
 | Expected option available on 41 development questions about rights | **41/41** | Correct summary first on 40/41, shared words first on 10/41 |
 | Unrelated rights questions with no result | **9/9** | Same development set |
-| First issue correct on a separate API sample | **47/48** | 11/12 unrelated inputs flagged as uncertain |
+| First issue correct on an API sample from the tuning sets | **47/48** | 11/12 unrelated inputs flagged as uncertain |
 
 The sealed set used 21 issues. We later added a dirty-cabin issue for flights. First-choice accuracy stayed at 230/252 and top-two coverage went from 242 to 241. The blind file is withheld. Its [fingerprint](evaluation/blind.sha256), [results](evaluation/blind_results.json) and [baseline](evaluation/keyword_results.json) document the run. Synthetic evaluation text was prepared offline with AI assistance. We have not measured field performance or obtained native-speaker review for every translation.
 
@@ -101,6 +131,8 @@ The server uses [one adapter](src/app/embedder.py). The hosted app uses [browser
 | Welcome examples and guided story | Pages uses saved outputs. The full server uses the same suggestion, submission and rights routes, including the first welcome sample. |
 | [Replay generation](src/tools/pages/precompute.py), tests and evaluation | The same model encodes the 541 references and 348 report and 69 question samples for a full replay build. Evaluation scripts call the same matcher or the running server for each case. |
 
+For the public challenge, [capture.py](evaluation/capture.py) initializes the same matcher with three local reference batches and embeds each of 182 synthetic messages once. [live.py](evaluation/live.py) with `--challenge` sends those same messages to `/api/suggest` on a running API backend. Neither creates tickets. The offline verification loads recorded vectors and sends nothing.
+
 No embedding is requested for an empty report, a manual join, an urgent submission, a status update, a passenger vote or an eligibility calculation. A typed message may already have triggered a suggestion. The [browser ranker](src/tools/pages/rank.js) uses full vectors for decisions and a normalized 256-number prefix for staff comparisons.
 
 ## Data, tests and credits
@@ -114,7 +146,7 @@ python -m pytest -n 3
 python -m pytest -n 2 --model
 ```
 
-The second run also needs the downloaded checkpoint. See [hosting and verification](docs/pages.md) for rebuilding assets and checking credentials.
+The second run also needs the downloaded checkpoint. The [verification workflow](.github/workflows/pages.yml) runs the data audit, overlap check, offline score verification and tests without weights before each Pages deployment. See [hosting and verification](docs/pages.md) for rebuilding assets and checking credentials.
 
 The [IRCTC rules](https://contents.irctc.co.in/en/RefundCancellationRules.pdf) and [March announcement](https://www.pib.gov.in/PressReleasePage.aspx?PRID=2244597&lang=1&reg=20) differ on voluntary cancellations. Affected cards link both and ask the passenger to check the booking. Flight sources include DGCA requirements and the Ministry of Civil Aviation passenger charter. The ledger records licences and dates. We distribute our own summaries and links.
 

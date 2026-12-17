@@ -1,28 +1,72 @@
-name: Deploy TravelSathi
+name: Verify and deploy TravelSathi
 
 on:
   push:
     branches: [main]
+  pull_request:
   workflow_dispatch:
 
 permissions:
   contents: read
-  pages: write
-  id-token: write
 
 concurrency:
-  group: pages
+  group: travel-${{ github.ref }}
   cancel-in-progress: true
 
 jobs:
-  deploy:
+  verify:
     runs-on: ubuntu-latest
+    timeout-minutes: 15
+    env:
+      PYTHONPATH: src
+      OPENBLAS_NUM_THREADS: "1"
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v6
+        with:
+          python-version: "3.12"
+          cache: pip
+          cache-dependency-path: |
+            requirements-api.txt
+            requirements-test.txt
+      - name: Install the test environment without model weights
+        run: |
+          python -m pip install -r requirements-test.txt
+          python -m playwright install --with-deps chromium
+      - name: Verify attribution, data quality and evaluation evidence
+        run: |
+          python -m evaluation.audit
+          python -m evaluation.overlap
+          python -m evaluation.challenge --compare-api
+      - name: Run API, ranking and browser regression tests
+        run: python -m pytest -m "not model" -n 2 -q --tb=short --junitxml=reports/tests.xml
+      - name: Keep the test report
+        if: always()
+        uses: actions/upload-artifact@v5
+        with:
+          name: test-report
+          path: reports/tests.xml
+          if-no-files-found: ignore
+          retention-days: 7
+
+  deploy:
+    needs: verify
+    if: github.ref == 'refs/heads/main' && github.event_name != 'pull_request'
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      pages: write
+      id-token: write
     environment:
       name: github-pages
       url: ${{ steps.deployment.outputs.page_url }}
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-python@v5
+      - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v6
         with:
           python-version: "3.12"
       - name: Build the replay and browser matcher
