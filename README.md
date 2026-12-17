@@ -9,7 +9,8 @@
   <a href="https://itikelabhaskar.github.io/TravelSathi/demo.html">Guided demo</a> ·
   <a href="https://huggingface.co/spaces/itikelabhaskar/TravelSathi">Try your own words (ZeroGPU)</a> ·
   <a href="https://itikelabhaskar.github.io/TravelSathi/benchmarks.html">Benchmarks</a> ·
-  <a href="extra/travelsathi-demo.mp4">Video (MP4, 104 s)</a>
+  <a href="extra/travelsathi-demo.mp4">Video (MP4, 104 s)</a> ·
+  <a href="deck/TravelSathi.pptx">Slides (PPTX)</a> · <a href="deck/TravelSathi.pdf">PDF</a>
 </p>
 
 [![Demo: a Tamil, a Telugu and a Hindi passenger report one AC fault; the crew phone and the desk see one job](extra/travelsathi-demo.gif)](extra/travelsathi-demo.mp4)
