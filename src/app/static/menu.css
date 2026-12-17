@@ -43,3 +43,11 @@
 .ts-provider .ts-more{background:transparent;border:none;padding:0;cursor:pointer;text-align:left}
 .ts-provider section[inert]{opacity:.65}
 @media(min-width:900px){.ticket>.ts-source{order:1;margin:10px 0 0;align-self:flex-start}.desk .ts-source{margin:0 0 5px auto}}
+
+.ts-field-head{display:flex;align-items:center;gap:4px}
+.ts-info{display:grid;place-items:center;width:36px;height:36px;padding:0;border:0;border-radius:50%;background:transparent;color:#006355;cursor:help}
+.ts-info span{display:grid;place-items:center;margin:0;width:18px;height:18px;border:1.5px solid currentColor;border-radius:50%;font:700 12px/1 DM,system-ui,sans-serif}
+.ts-info:hover,.ts-info[aria-expanded=true]{background:#e3efe8}
+.ts-tip{margin:4px 0 8px;padding:10px 12px;border-radius:10px;background:#edf5f1;color:#244b40;font-size:14px;line-height:1.5}
+.ts-tip[hidden]{display:none}
+.ts-panel .ts-field:has(.ts-field-head){margin-top:5px}
