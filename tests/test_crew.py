@@ -163,12 +163,16 @@ def test_language_switch_and_no_errors(browser, base):
     page = open_crew(browser, base)
     page.wait_for_selector(".job")
     assert page.locator(".job .pill").first.inner_text() == "Accept"
-    for code, word in (("hi", "स्वीकार करें"), ("ta", "ஏற்கவும்"), ("te", "అంగీకరించు")):
+    for code, word in (("hi", "स्वीकार करें"), ("ta", "ஏற்கிறேன்"), ("te", "అంగీకరించు")):
         page.click(f'.lang[lang="{code}"]')
         assert page.locator(".job .pill").first.inner_text() == word
         assert page.locator("#seg-all").inner_text() != "All desks"
     assert page.locator("html").get_attribute("lang") == "te"
     assert page.errors == []
+    page.goto(page.url.split("?")[0] + "?lang=ta")                 # a link's language wins over the saved one
+    page.wait_for_selector(".job")
+    assert page.locator("html").get_attribute("lang") == "ta"
+    assert page.locator(".job .pill").first.inner_text() == "ஏற்கிறேன்"
 
 
 def test_direct_assignment_moves_between_crew_inboxes(browser, base):

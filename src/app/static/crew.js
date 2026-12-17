@@ -267,7 +267,7 @@ function render() {
   document.documentElement.lang = S.lang;
   document.documentElement.classList.toggle("story", story);
   document.getElementById("languages").replaceChildren(langButtons());
-  document.getElementById("mode").textContent = T("crew") + " · " + T(replay ? "replay" : "simulation");
+  document.getElementById("mode").textContent = T("crew") + " · " + T("simulation");
   if (story) document.getElementById("brand").removeAttribute("href");
   hideBanner();
   S.rows.clear();
@@ -369,7 +369,9 @@ async function start() {
   const known = LANGS.map((l) => l[0]);
   const device = (navigator.languages || [navigator.language]).map((l) => (l || "").slice(0, 2));
   const params = new URLSearchParams(location.search);
-  S.lang = story ? "en" : [params.get("lang"), store.get("lang"), ...device, "en"].find((l) => known.includes(l));
+  const asked = params.get("lang");   // a link's language wins, as on the passenger page
+  S.lang = [asked, ...(story ? [] : [store.get("lang"), ...device]), "en"].find((l) => known.includes(l));
+  if (asked && !story && S.lang === asked) store.set("lang", asked);
   S.allDesks = !story && store.get("desks") === "all";
   const wanted = params.get("staff") || store.get("staff");
   const linked = params.get("trip");   // from the landing page: this trip's crew, not the last one used

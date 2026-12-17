@@ -10,7 +10,7 @@ import { written } from "./written.js";
 const quote = (text) => h("blockquote", { class: "quote", tabindex: "0", text });
 
 // Wrote in Tamil with the app in English? One tap turns the app to Tamil and keeps this screen.
-const SHOW_IN = { en: "Show in English", hi: "हिन्दी में दिखाएँ", ta: "தமிழில் காட்டு", te: "తెలుగులో చూపించు", mr: "मराठीत दाखवा" };
+const SHOW_IN = { en: "Show in English", hi: "हिन्दी में दिखाएँ", ta: "தமிழில் பார்க்க", te: "తెలుగులో చూపించు", mr: "मराठीत दाखवा" };
 const switchers = (text) => {
   const offer = written({ text, lang: app.lang }).filter((l) => SHOW_IN[l] && l !== app.lang);
   return offer.length ? [h("div", { class: "switch" }, offer.map((l) => h("button", { class: "btn ghost", type: "button", lang: l, text: SHOW_IN[l],

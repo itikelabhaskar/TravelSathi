@@ -247,7 +247,7 @@ def test_error_bodies_are_detail_only(client):
 
 
 def test_pages_served_and_security_headers(client):
-    for path in ("/", "/welcome", "/rail", "/rail/queue", "/rail/analytics", "/rail/crew", "/demo", "/api/health"):
+    for path in ("/", "/welcome", "/about", "/rail", "/rail/queue", "/rail/analytics", "/rail/crew", "/demo", "/api/health"):
         r = client.get(path)
         assert r.status_code == 200
         assert r.headers["content-security-policy"] == CSP

@@ -483,7 +483,7 @@ def _add_routes(app: FastAPI, service: Service) -> None:
     def staff_redirect() -> RedirectResponse:
         return RedirectResponse("/rail/queue", status_code=302)
 
-    for path, name in (("/", "index.html"), ("/demo", "demo.html"), ("/welcome", "welcome.html"),
+    for path, name in (("/", "index.html"), ("/demo", "demo.html"), ("/welcome", "welcome.html"), ("/about", "about.html"),
                        ("/rail", "desk.html"), ("/rail/queue", "desk.html"), ("/rail/analytics", "desk.html"),
                        ("/rail/crew", "crew.html")):
         app.add_api_route(path, _page_route(name), methods=["GET"], include_in_schema=False)

@@ -114,7 +114,7 @@ def test_build_has_no_absolute_paths_or_extras(site):
 
     assert build.leftovers(site["dir"]) == []
     top = {p.name for p in site["dir"].iterdir()}
-    assert {"index.html", "passenger.html", "desk.html", "crew.html", "staff.html", "demo.html", "data.json", "static"} <= top
+    assert {"index.html", "passenger.html", "about.html", "desk.html", "crew.html", "staff.html", "demo.html", "data.json", "static"} <= top
     assert not top & {"docs", "TravelSathi", "evaluation", ".env", "app"}
     assert not (site["dir"] / "static" / "sw.js").exists()
     assert "<html data-replay " in (site["dir"] / "index.html").read_text(encoding="utf-8")
@@ -123,12 +123,15 @@ def test_build_has_no_absolute_paths_or_extras(site):
 def test_welcome_links_reach_all_modes(ctx):
     w = ctx.open("")
     w.wait_for_selector("#service:visible")
-    assert "saved Param 2 matches" in w.inner_text("#service")
-    assert "Saved Param 2 results" in w.inner_text(".byline")
-    assert w.locator("main a[href^='passenger.html?trip=']").count() == 2
-    assert w.locator("main a[href^='desk.html?trip=']").count() == 2
-    assert w.locator("main a[href^='crew.html?trip=']").count() == 2
+    assert "stay in this browser" in w.inner_text("#service")
+    for mode, trip in (("Flight", "DA214"), ("Train", "12622")):
+        w.get_by_role("button", name=mode).click()
+        for page in ("passenger", "crew", "desk"):
+            assert w.locator(f"main a[href^='{page}.html?trip={trip}']").count() == 1
     assert w.locator("main a[href='demo.html']").count() == 1
+    w.get_by_role("link", name="What is this?").click()
+    w.wait_for_selector(".row-score")
+    assert "Saved Param 2 results" in w.inner_text(".byline")
 
 
 def test_passenger_sample_flow_reaches_staff_board(ctx, site):
@@ -150,7 +153,7 @@ def test_passenger_sample_flow_reaches_staff_board(ctx, site):
     crew.locator(".job").first.wait_for()
     assert crew.locator(".job").count() == 1
     welcome = ctx.open("index.html")
-    assert welcome.locator(".go a").count() == 6   # three roles, each by train or flight
+    assert welcome.locator(".role").count() == 3
     assert not any(w.bad or w.errors for w in ctx.watches), [(w.bad, w.errors) for w in ctx.watches]
 
 
@@ -300,8 +303,9 @@ def test_staff_ops_routes_match_the_server(ctx, site):
 def test_mobile_handoff_replay_and_manual_rights(ctx, site):
     page = ctx.open("")
     assert page.evaluate("document.documentElement.scrollWidth <= innerWidth")
-    page.select_option("#language", "hi")
-    page.get_by_role("link", name="यात्री, ट्रेन").click()
+    page.get_by_role("link", name="Passenger").click()
+    page.wait_for_selector("textarea")
+    page.locator(".lg", has_text="हिन्दी").click()
     page.wait_for_selector("#text")
     assert page.locator("html").get_attribute("lang") == "hi"
     assert "B3" in page.locator("#tripbar").inner_text()
@@ -357,7 +361,8 @@ def test_responsive_journey_and_air_rights(ctx, site, width, height):
     page.set_viewport_size({"width": width, "height": height})
     page.evaluate("document.fonts.ready")
     assert page.evaluate("document.documentElement.scrollWidth <= innerWidth")
-    page.get_by_role("link", name="Passenger, flight").click()
+    page.get_by_role("button", name="Flight").click()
+    page.get_by_role("link", name="Passenger").click()
     page.wait_for_selector("#text")
     assert "DA 214" in page.inner_text("#tripbar")
     for language in ["en", "hi", "ta", "te", "mr"]:
@@ -555,7 +560,7 @@ def test_desk_search_empty_and_filter_navigation(ctx):
     p.press("#q", "Enter")
     p.wait_for_selector(".tools button:not([hidden]).quiet")
     assert p.inner_text("h1") == "0 matching jobs"
-    assert "Replay" in p.inner_text("#screen .sub")
+    assert "saved Param 2 results" in p.inner_text("#screen .sub")
     p.click(".nv[data-screen=control]")
     assert "desk=rail-water" not in p.url
     assert not p.watch.errors
@@ -679,11 +684,13 @@ def test_privacy_matches_the_server_and_cleans_pending_legacy_text(ctx):
 
 def test_landing_page_opens_each_role_on_the_chosen_trip(ctx):
     page = ctx.open("index.html")
-    page.get_by_role("link", name="On-board crew, flight").click()
+    page.get_by_role("button", name="Flight").click()
+    page.get_by_role("link", name="On-board crew").click()
     page.locator("[data-staff='S-CAB-1']").wait_for()
     assert not page.locator("[data-staff='S-TTE-1']").is_visible()
     page = ctx.open("index.html")
-    page.get_by_role("link", name="Operations desk, flight").click()
+    page.get_by_role("button", name="Flight").click()
+    page.get_by_role("link", name="Operations desk").click()
     page.locator(".trips [data-trip^='DA214'][aria-pressed=true]").wait_for(state="attached")
 
 
@@ -769,7 +776,7 @@ def test_nearby_cancellation_and_delay_are_separate_choices(ctx):
 
 @pytest.mark.parametrize("width", [320, 768, 1280])
 def test_benchmarks_compare_on_a_fixed_scale_and_show_counts(ctx, width, site):
-    page = ctx.open("")
+    page = ctx.open("about.html")
     page.set_viewport_size({"width": width, "height": 800})
     page.locator('a[href="benchmarks.html"]').click()
     page.wait_for_selector("#rail summary")

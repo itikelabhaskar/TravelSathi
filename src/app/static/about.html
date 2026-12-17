@@ -1,0 +1,70 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+  <meta name="theme-color" content="#fafaf7">
+  <meta name="description" content="How TravelSathi turns reports in many languages into one crew job, and where it uses Param 2.">
+  <title>What is TravelSathi?</title>
+  <link rel="icon" href="/static/icon.svg" type="image/svg+xml">
+  <link rel="preload" href="/static/fonts/dm-sans.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="/static/welcome.css">
+  <link rel="stylesheet" href="/static/menu.css">
+  <script type="module" src="/static/about.js"></script>
+  <script type="module" src="/static/welcome-match.js"></script>
+  <script type="module" src="/static/menu.js"></script>
+</head>
+<body class="about">
+  <header class="header">
+    <a class="brand" href="/welcome"><img src="/static/icon.svg" alt="" width="35" height="35">TravelSathi</a>
+    <nav aria-label="Primary">
+      <a href="#how">How it works</a>
+      <a href="#param">Where we use Param 2</a>
+      <a class="open" href="/welcome">Choose who you are</a>
+    </nav>
+    <button class="ts-menu" data-menu="about" type="button" aria-haspopup="dialog" aria-expanded="false" hidden></button>
+  </header>
+  <main>
+    <section class="what" aria-labelledby="what-h">
+      <h1 id="what-h">What is TravelSathi?</h1>
+      <p>Passengers on a train or flight report a problem in their own language. The crew gets one job for all the reports of the same problem. Passengers say when it is really fixed, and the app shows the official refund rule and the proof to keep.</p>
+      <p class="byline">Simulated journeys · Powered by BharatGen Param 2</p>
+    </section>
+    <section id="how" class="how">
+      <div class="example">
+        <div class="message" lang="ta">ஏசி ஓடுது ஆனா குளிர்ந்த காற்று வரல.</div>
+        <div class="message" lang="te">ఏసీ నుంచి వేడి గాలి వస్తోంది. బోగీ అంతా ఉక్కగా ఉంది.</div>
+        <div class="message" lang="hi">एसी चल रहा है पर डिब्बा ठंडा नहीं हो रहा।</div>
+        <div class="joined"><span aria-hidden="true">✓</span><div><strong>AC isn’t cooling</strong><br>Coach B3 · 3 reports · 1 crew job</div></div>
+      </div>
+      <div>
+        <h2>Three languages, one job</h2>
+        <p>Write what’s happening. Param 2 suggests a match across languages. You confirm it, or choose a different issue.</p>
+        <p>Reports about the same problem in the same coach can share a crew response. Each passenger can still say it’s broken.</p>
+        <p>Check the official rule and what evidence to keep for your own journey.</p>
+      </div>
+    </section>
+    <section id="param" class="param" aria-labelledby="param-h">
+      <div class="param-copy">
+        <h2 id="param-h">Where we use Param 2</h2>
+        <p>Param 2 is the only AI in TravelSathi. The app calls it in three places:</p>
+        <ol class="places">
+          <li><small>Passenger app, report box</small><b>Match the problem</b>It compares the passenger’s words with the known issues and offers the two closest. Reports with the same confirmed issue become one crew job.</li>
+          <li><small>Passenger app, My rights</small><b>Find the refund rule</b>Ask in your language. Param 2 finds a short rule summary with a link to the official page.</li>
+          <li><small>Operations desk, job queue</small><b>Search every report</b>Staff type one phrase and find the same problem in every language.</li>
+        </ol>
+        <p>Each call turns text into 2,048 numbers that stand for its meaning, so the same complaint lands close together in any script. Param 2 never writes an answer. A person confirms each match, and plain code groups the jobs and checks the refund conditions.</p>
+      </div>
+      <div id="match" class="match"></div>
+      <figure class="score">
+        <figcaption>Right issue named first, on 252 test messages in 12 languages and scripts</figcaption>
+        <div><span>Matching words</span><progress max="252" value="132" aria-label="Matching words"></progress><b>132</b></div>
+        <div><span>Matching letter patterns</span><progress max="252" value="158" aria-label="Matching letter patterns"></progress><b>158</b></div>
+        <div class="ours"><span>Param 2</span><progress max="252" value="230" aria-label="Param 2"></progress><b>230</b></div>
+        <p>These synthetic messages were kept sealed until the first evaluation.</p>
+        <a class="results" href="https://itikelabhaskar.github.io/TravelSathi/benchmarks.html">See results on public rail posts and language tests →</a>
+      </figure>
+    </section>
+  </main>
+</body>
+</html>
