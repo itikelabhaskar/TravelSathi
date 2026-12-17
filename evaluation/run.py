@@ -25,8 +25,8 @@ from app.content import Content, load_content
 from app.embedder import REVISION, Embedder, make_embedder
 from app.matching import (ASK_URGENT_SHARE, CARD_INSTRUCTION, SURE_SHARE, TEMPERATURE, Matcher, Scored,
                           Suggestion)
+from evaluation import ROOT, SOURCE
 
-ROOT = Path(__file__).resolve().parent.parent
 FRESH = ROOT / "evaluation" / "fresh.csv"
 TUNE = ROOT / "evaluation" / "tune.csv"
 CARDS_V1 = ROOT / "evaluation" / "cards_v1.json"
@@ -428,7 +428,7 @@ def evaluate(embedder: Embedder, content: Content, content_v1: Content) -> dict:
         "date": date.today().isoformat(),
         "backend": embedder.name,
         "model": {"name": "Param2-Embedding-1.4B", "revision": REVISION},
-        "cards": {"last_changed_in": _git("log", "-n1", "--format=%h", "--", "app/content/cards.json"),
+        "cards": {"last_changed_in": _git("log", "-n1", "--format=%h", "--", (SOURCE / "app/content/cards.json").relative_to(ROOT).as_posix()),
                   "v1": "evaluation/cards_v1.json with the old max-cosine rule"},
         "settings_v2": {"centred": True, "example_score": "best example per card", "temperature": TEMPERATURE,
                         "sure_share": SURE_SHARE, "ask_urgent_share": ASK_URGENT_SHARE},

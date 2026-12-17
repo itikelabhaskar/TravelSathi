@@ -23,7 +23,7 @@ class Content:
     languages: dict[str, str]
     strings: dict[str, dict]
     staff: dict[str, dict] = field(default_factory=dict)
-    passages: dict[str, dict] = field(default_factory=dict)   # verbatim extracts of the official documents
+    passages: dict[str, dict] = field(default_factory=dict)   # source-linked summaries of official documents
     passage_cutoff: float = 1.0
 
 
@@ -32,9 +32,17 @@ def _read(name: str):
 
 
 def passage(p: dict, documents: dict[str, dict]) -> dict:
-    """One extract with its document's travel mode, name and page link filled in."""
+    """One summary with its document's travel mode, name and page link filled in."""
     doc = documents[p["doc"]]
     return {**p, "mode": doc["mode"], "document": doc["name"], "source": f"{doc['url']}#page={p['page']}"}
+
+
+def public_passage(p: dict) -> dict:
+    """Match the dated source, but never present superseded cutoffs as advice."""
+    card = {k: p[k] for k in PASSAGE_KEYS}
+    if revision := p.get("update"):
+        card.update(title=revision["title"], text=revision["text"], update_url=revision["url"])
+    return card
 
 
 @lru_cache(maxsize=1)

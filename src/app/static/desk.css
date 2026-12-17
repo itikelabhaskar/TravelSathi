@@ -392,3 +392,10 @@ h1{letter-spacing:-.045em;line-height:1.14}
 .bin[aria-pressed=true]{background:var(--ink);border-color:var(--ink);color:#fff}.bin[aria-pressed=true] b{color:#cfe3da}
 .said .lang-tag{align-self:flex-start;margin-bottom:5px;padding:2px 8px;border-radius:7px;background:#e3f3ec;color:#005e4d;font-size:12.5px;font-weight:650}
 @media(min-width:1100px){.queue .time .st{max-width:165px;white-space:normal}}
+
+html:has(.embedded-desk){scrollbar-width:thin;scrollbar-color:#bed2c9 transparent}
+.embedded-desk .rise{animation:none}
+.embedded-desk .why .rep{padding-block:10px}
+.embedded-desk .why-summary{padding:12px 15px}
+.embedded-desk .why .scores{margin-top:6px}
+.embedded-desk .why .message{gap:5px}

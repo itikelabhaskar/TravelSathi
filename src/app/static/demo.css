@@ -24,6 +24,11 @@ button{border:1px solid #cddbd4;background:transparent;border-radius:40px;font-w
 .scene{min-width:0}
 .roles{justify-content:center;gap:3px;max-width:430px;margin:0 auto 12px}
 .roles button{flex:1;max-width:90px;min-height:44px;font-size:14px;border:0;padding:6px}
+.roles>button span{display:none}
+#chapter{font-weight:580;color:#506962}
+#step{white-space:nowrap;font-variant-numeric:tabular-nums}
+#chapter::before{content:"/";margin-right:12px;color:#8ca39b}
+.meter{gap:12px}
 .roles button:hover,button#reset:hover{background:#e3eae5}
 .roles button[aria-pressed=true]{color:white;background:#163f38}
 .stage{height:clamp(525px,calc(100dvh - 166px),795px);margin:auto;position:relative;max-width:430px}
@@ -51,8 +56,8 @@ iframe.selected{z-index:1;pointer-events:auto;opacity:1}
 /* Passenger, crew and desk side by side */
 @media(min-width:1280px){
   .top{height:64px;max-width:1500px;padding:0 28px}
-  main{display:block;max-width:1500px;padding:0 28px 20px;margin-top:0}
-  .guide{display:grid;grid-template-columns:auto minmax(0,1fr) auto;align-items:center;gap:0 44px;min-height:104px;margin-bottom:10px}
+  main{display:block;max-width:1500px;padding:0 28px 12px;margin-top:0}
+  .guide{display:grid;grid-template-columns:auto minmax(0,1fr) auto;align-items:center;gap:0 clamp(20px,2.5vw,40px);min-height:96px;margin-bottom:6px}
   .kicker,.details{display:none}
   h1{font-size:36px;margin:0;letter-spacing:-.045em}
   #line{font-size:19px;min-height:2.76em;margin-top:7px}
@@ -60,11 +65,19 @@ iframe.selected{z-index:1;pointer-events:auto;opacity:1}
   .roles,.stage{display:grid;grid-template-columns:3fr 3fr 4fr;gap:20px;max-width:none}
   .roles{margin:0 0 10px;align-items:center}
   .roles button{max-width:none}
-  .roles>button{justify-self:start;min-width:96px}
+  .riders button{min-width:0;padding-inline:3px}
+  .roles>button,.riders button{transition:color .18s,background-color .18s}
+  .guide .actions{width:265px;display:grid;grid-template-columns:1.2fr 1fr;gap:8px}
+  .guide .actions button{padding-inline:9px}
+  .guide .actions button[hidden]{display:none}
+  .roles>button{justify-self:stretch;display:flex;align-items:center;justify-content:space-between;padding:0 14px}
+  .roles>button span{display:inline;font-weight:500;font-size:13px;opacity:.86}
+  .roles>button:not([aria-pressed=true]){background:#e9eee9}
+  .roles>button:not([aria-pressed=true]):hover{background:#dce8e1}
   .riders{display:flex;align-items:center;gap:3px;min-width:0}
   .riders b{display:block;margin-right:8px;font-size:14px;font-weight:700}
   .riders button.rider:not([aria-pressed=true]){background:#dfe9e3}
-  .stage{height:clamp(480px,calc(100dvh - 256px),860px);grid-template-rows:minmax(0,1fr)}
+  .stage{height:clamp(440px,calc(100dvh - 236px),860px);grid-template-rows:minmax(0,1fr)}
   iframe{position:static;grid-row:1;border-width:2px;transition:opacity .22s ease,border-color .22s ease,box-shadow .22s ease}
   iframe:nth-child(-n+3){grid-column:1}
   iframe.crew{grid-column:2}iframe.board{grid-column:3}
@@ -72,3 +85,19 @@ iframe.selected{z-index:1;pointer-events:auto;opacity:1}
   iframe.rider{z-index:1}
   iframe.selected:not(.rider),iframe.selected{border-color:#007563;box-shadow:0 0 0 4px rgba(0,117,99,.16),0 12px 30px #193d3312}
 }
+
+@media(min-width:1280px) and (max-height:800px){
+  .top{height:56px}
+  .guide{min-height:84px}
+  h1{font-size:31px}
+  #line{font-size:17px;margin-top:4px}
+  .stage{height:clamp(420px,calc(100dvh - 212px),620px)}
+}
+@media(max-width:840px){
+  .meter{gap:8px}
+  #chapter::before{margin-right:8px}
+  #chapter{white-space:nowrap}
+  .stage{height:max(390px,calc(100dvh - 280px))}
+  #line{min-height:4.2em}
+}
+@media(prefers-reduced-motion:reduce){.roles button,iframe,progress::-webkit-progress-value{transition:none}}

@@ -10,10 +10,12 @@ from pathlib import Path
 
 import pytest
 
+from evaluation import SOURCE
+
 # One xdist group: each worker would otherwise load the model weights at once and pass the 120 s timeout.
 pytestmark = [pytest.mark.model, pytest.mark.timeout(600), pytest.mark.xdist_group("model")]
 
-STATIC = Path(__file__).parent.parent / "app" / "static"
+STATIC = SOURCE / "app" / "static"
 LANGS = ("en", "hi", "ta", "te", "mr")
 INIT = """
 window.__cls = 0;

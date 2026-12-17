@@ -1,6 +1,7 @@
 {
  "backend": "local",
- "label": "synthetic questions, cutoff chosen on this same set",
+ "label": "synthetic development questions, examples and cutoffs tuned on this set",
+ "alternative_paths": 17,
  "questions": 41,
  "off_topic": 9,
  "languages": {
@@ -14,21 +15,1065 @@
   "ml": 1,
   "gu": 1
  },
- "right_passage_first": 34,
- "right_passage_in_two": 38,
- "right_rule_or_passage_shown": 40,
+ "right_passage_first": 40,
+ "right_passage_in_two": 40,
+ "right_rule_or_passage_shown": 41,
  "off_topic_answered_with_nothing": 9,
- "shared_word_baseline_first": 7,
- "misses": [
+ "shared_word_baseline_first": 10,
+ "misses": [],
+ "cases": [
   {
+   "expected": [
+    "P-FAILED"
+   ],
+   "text": "Money got deducted but my train ticket was never booked",
    "mode": "rail",
-   "lang": "en",
-   "text": "They put me in sleeper though I paid for 3AC",
+   "found": true,
+   "matches": [
+    {
+     "rule_id": "R-CONNECT",
+     "score": 0.7114
+    }
+   ],
+   "passages": [
+    {
+     "id": "P-FAILED",
+     "score": 0.8669,
+     "alternative": true
+    },
+    {
+     "id": "P-NOSEAT",
+     "score": 0.7436
+    }
+   ]
+  },
+  {
+   "expected": [
+    "P-FAILED"
+   ],
+   "text": "पैसे कट गए लेकिन टिकट नहीं बना",
+   "mode": "rail",
+   "found": true,
+   "matches": [],
+   "passages": [
+    {
+     "id": "P-FAILED",
+     "score": 0.7624
+    },
+    {
+     "id": "P-NOSEAT",
+     "score": 0.7181
+    }
+   ]
+  },
+  {
+   "expected": [
+    "P-CONFIRMED"
+   ],
+   "text": "I want to cancel my confirmed ticket three days before, how much will they cut?",
+   "mode": "rail",
+   "found": true,
+   "matches": [
+    {
+     "rule_id": "R-LATE",
+     "score": 0.7065
+    }
+   ],
+   "passages": [
+    {
+     "id": "P-CONFIRMED",
+     "score": 0.8199,
+     "alternative": true
+    },
+    {
+     "id": "P-LATECANCEL",
+     "score": 0.8003
+    }
+   ]
+  },
+  {
+   "expected": [
+    "P-CONFIRMED"
+   ],
+   "text": "కన్ఫర్మ్ టికెట్ మూడు రోజుల ముందు రద్దు చేస్తే ఎంత కోత పడుతుంది?",
+   "mode": "rail",
+   "found": true,
+   "matches": [
+    {
+     "rule_id": "R-LATE",
+     "score": 0.724
+    },
+    {
+     "rule_id": "R-CANCEL",
+     "score": 0.6868
+    }
+   ],
+   "passages": [
+    {
+     "id": "P-CONFIRMED",
+     "score": 0.7637,
+     "alternative": true
+    },
+    {
+     "id": "P-LATECANCEL",
+     "score": 0.7536
+    }
+   ]
+  },
+  {
+   "expected": [
+    "P-LATECANCEL"
+   ],
+   "text": "ट्रेन छूटने से दो घंटे पहले कन्फर्म टिकट कैंसिल करूँ तो पैसा मिलेगा?",
+   "mode": "rail",
+   "found": true,
+   "matches": [
+    {
+     "rule_id": "R-CONNECT",
+     "score": 0.7399
+    },
+    {
+     "rule_id": "R-CANCEL",
+     "score": 0.7281
+    },
+    {
+     "rule_id": "R-LATE",
+     "score": 0.7265
+    }
+   ],
+   "passages": [
+    {
+     "id": "P-LATECANCEL",
+     "score": 0.8439,
+     "alternative": true
+    },
+    {
+     "id": "P-CONFIRMED",
+     "score": 0.7966
+    }
+   ]
+  },
+  {
+   "expected": [
+    "P-WAITLIST",
+    "P-CHARTED"
+   ],
+   "text": "வெயிட்டிங் லிஸ்ட் டிக்கெட்டை ரத்து செய்தால் பணம் திரும்ப வருமா?",
+   "mode": "rail",
+   "found": true,
+   "matches": [
+    {
+     "rule_id": "R-CANCEL",
+     "score": 0.6961
+    }
+   ],
+   "passages": [
+    {
+     "id": "P-WAITLIST",
+     "score": 0.7745,
+     "alternative": true
+    },
+    {
+     "id": "P-LATECANCEL",
+     "score": 0.729
+    }
+   ]
+  },
+  {
+   "expected": [
+    "P-WAITLIST",
+    "P-CHARTED"
+   ],
+   "text": "waiting list ticket refund",
+   "mode": "rail",
+   "found": true,
+   "matches": [
+    {
+     "rule_id": "R-CONNECT",
+     "score": 0.6941
+    }
+   ],
+   "passages": [
+    {
+     "id": "P-WAITLIST",
+     "score": 0.748,
+     "alternative": true
+    },
+    {
+     "id": "P-TATKAL",
+     "score": 0.7209
+    }
+   ]
+  },
+  {
+   "expected": [
+    "P-CHARTED",
+    "P-WAITLIST"
+   ],
+   "text": "চার্ট তৈরির পরেও আমার টিকিট ওয়েটিং লিস্টে, টাকা কি ফেরত পাব?",
+   "mode": "rail",
+   "found": true,
+   "matches": [],
+   "passages": [
+    {
+     "id": "P-CHARTED",
+     "score": 0.7813
+    },
+    {
+     "id": "P-FAILED",
+     "score": 0.7117
+    }
+   ]
+  },
+  {
+   "expected": [
+    "P-PARTIAL"
+   ],
+   "text": "Two of us are confirmed and one is on waiting list, can we cancel and get money back?",
+   "mode": "rail",
+   "found": true,
+   "matches": [],
+   "passages": [
+    {
+     "id": "P-PARTIAL",
+     "score": 0.7572
+    },
+    {
+     "id": "P-WAITLIST",
+     "score": 0.7338
+    }
+   ]
+  },
+  {
+   "expected": [
+    "P-TRAINCANCEL"
+   ],
+   "text": "रेल्वेने गाडीच रद्द केली, तिकिटाचे पैसे कसे मिळतील?",
+   "mode": "rail",
+   "found": true,
+   "matches": [
+    {
+     "rule_id": "R-CANCEL",
+     "score": 0.8269
+    },
+    {
+     "rule_id": "R-LATE",
+     "score": 0.7763
+    },
+    {
+     "rule_id": "R-CONNECT",
+     "score": 0.7638
+    }
+   ],
+   "passages": [
+    {
+     "id": "P-TRAINCANCEL",
+     "score": 0.804
+    },
+    {
+     "id": "P-WAITLIST",
+     "score": 0.7973
+    }
+   ]
+  },
+  {
+   "expected": [
+    "P-TRAINLATE"
+   ],
+   "text": "ರೈಲು ಐದು ಗಂಟೆ ತಡ, ನಾನು ಪ್ರಯಾಣ ಮಾಡುವುದಿಲ್ಲ, ಹಣ ವಾಪಸ್ ಬರುತ್ತದೆಯೇ?",
+   "mode": "rail",
+   "found": true,
+   "matches": [
+    {
+     "rule_id": "R-LATE",
+     "score": 0.7902
+    },
+    {
+     "rule_id": "R-CONNECT",
+     "score": 0.755
+    },
+    {
+     "rule_id": "R-CANCEL",
+     "score": 0.7277
+    }
+   ],
+   "passages": [
+    {
+     "id": "P-LATECANCEL",
+     "score": 0.761
+    },
+    {
+     "id": "P-TRAINCANCEL",
+     "score": 0.7546
+    }
+   ]
+  },
+  {
+   "expected": [
+    "P-NOSEAT"
+   ],
+   "text": "मेरी रिज़र्व सीट रेलवे ने दी ही नहीं, पूरा किराया वापस चाहिए",
+   "mode": "rail",
+   "found": true,
+   "matches": [
+    {
+     "rule_id": "R-LATE",
+     "score": 0.7661
+    },
+    {
+     "rule_id": "R-CANCEL",
+     "score": 0.7628
+    },
+    {
+     "rule_id": "R-CONNECT",
+     "score": 0.7365
+    }
+   ],
+   "passages": [
+    {
+     "id": "P-NOSEAT",
+     "score": 0.8155,
+     "alternative": true
+    },
+    {
+     "id": "P-FAILED",
+     "score": 0.778
+    }
+   ]
+  },
+  {
+   "expected": [
+    "P-MIDWAY"
+   ],
+   "text": "I fell ill and got down midway, what about the rest of the fare?",
+   "mode": "rail",
+   "found": true,
+   "matches": [
+    {
+     "rule_id": "R-AC",
+     "score": 0.6963
+    },
+    {
+     "rule_id": "R-CONNECT",
+     "score": 0.6829
+    }
+   ],
+   "passages": [
+    {
+     "id": "P-MIDWAY",
+     "score": 0.7395,
+     "alternative": true
+    },
+    {
+     "id": "P-ACFAIL",
+     "score": 0.7055
+    }
+   ]
+  },
+  {
+   "expected": [
+    "P-ACFAIL"
+   ],
+   "text": "ஏசி வேலை செய்யவில்லை, கட்டணத்தில் கொஞ்சம் திரும்பக் கிடைக்குமா?",
+   "mode": "rail",
+   "found": true,
+   "matches": [
+    {
+     "rule_id": "R-AC",
+     "score": 0.7467
+    }
+   ],
+   "passages": [
+    {
+     "id": "P-ACFAIL",
+     "score": 0.7717
+    },
+    {
+     "id": "P-LOWERCLASS",
+     "score": 0.725
+    }
+   ]
+  },
+  {
    "expected": [
     "P-LOWERCLASS"
    ],
-   "got": [],
-   "rule": null
+   "text": "എസി ടിക്കറ്റ് എടുത്തിട്ട് സ്ലീപ്പറിൽ യാത്ര ചെയ്യേണ്ടി വന്നു, ബാക്കി തുക കിട്ടുമോ?",
+   "mode": "rail",
+   "found": true,
+   "matches": [
+    {
+     "rule_id": "R-AC",
+     "score": 0.753
+    }
+   ],
+   "passages": [
+    {
+     "id": "P-LOWERCLASS",
+     "score": 0.851,
+     "alternative": true
+    },
+    {
+     "id": "P-ACFAIL",
+     "score": 0.7369
+    }
+   ]
+  },
+  {
+   "expected": [
+    "P-LOWERCLASS"
+   ],
+   "text": "They put me in sleeper though I paid for 3AC",
+   "mode": "rail",
+   "found": true,
+   "matches": [],
+   "passages": [
+    {
+     "id": "P-LOWERCLASS",
+     "score": 0.7074
+    }
+   ]
+  },
+  {
+   "expected": [
+    "P-TATKAL"
+   ],
+   "text": "तत्काल टिकट कैंसिल करने पर रिफंड मिलता है क्या?",
+   "mode": "rail",
+   "found": true,
+   "matches": [
+    {
+     "rule_id": "R-CANCEL",
+     "score": 0.7455
+    },
+    {
+     "rule_id": "R-LATE",
+     "score": 0.7154
+    }
+   ],
+   "passages": [
+    {
+     "id": "P-TATKAL",
+     "score": 0.8059,
+     "alternative": true
+    },
+    {
+     "id": "P-LATECANCEL",
+     "score": 0.8002
+    }
+   ]
+  },
+  {
+   "expected": [
+    "P-TATKAL"
+   ],
+   "text": "తత్కాల్ టికెట్ క్యాన్సిల్ చేస్తే డబ్బులు వస్తాయా?",
+   "mode": "rail",
+   "found": true,
+   "matches": [
+    {
+     "rule_id": "R-CANCEL",
+     "score": 0.7397
+    },
+    {
+     "rule_id": "R-LATE",
+     "score": 0.7229
+    },
+    {
+     "rule_id": "R-CONNECT",
+     "score": 0.7075
+    }
+   ],
+   "passages": [
+    {
+     "id": "P-TATKAL",
+     "score": 0.8019,
+     "alternative": true
+    },
+    {
+     "id": "P-LATECANCEL",
+     "score": 0.7637
+    }
+   ]
+  },
+  {
+   "expected": [
+    "P-TDR"
+   ],
+   "text": "how do I file TDR",
+   "mode": "rail",
+   "found": true,
+   "matches": [],
+   "passages": [
+    {
+     "id": "P-TDR",
+     "score": 0.8272
+    }
+   ]
+  },
+  {
+   "expected": [
+    "P-TDR"
+   ],
+   "text": "ચાર્ટ બની ગયા પછી રિફંડ માટે TDR કેવી રીતે ભરવું?",
+   "mode": "rail",
+   "found": true,
+   "matches": [],
+   "passages": [
+    {
+     "id": "P-TDR",
+     "score": 0.8385
+    }
+   ]
+  },
+  {
+   "expected": [
+    "P-DIVERTED"
+   ],
+   "text": "ट्रेन का रास्ता बदल गया और मेरे स्टेशन पर आई ही नहीं",
+   "mode": "rail",
+   "found": true,
+   "matches": [
+    {
+     "rule_id": "R-CONNECT",
+     "score": 0.7063
+    }
+   ],
+   "passages": [
+    {
+     "id": "P-DIVERTED",
+     "score": 0.9196,
+     "alternative": true
+    },
+    {
+     "id": "P-NOSEAT",
+     "score": 0.801
+    }
+   ]
+  },
+  {
+   "expected": [
+    "P-CONNECT"
+   ],
+   "text": "முதல் ரயில் தாமதமானதால் அடுத்த ரயிலைத் தவறவிட்டேன்",
+   "mode": "rail",
+   "found": true,
+   "matches": [
+    {
+     "rule_id": "R-CONNECT",
+     "score": 0.8181
+    },
+    {
+     "rule_id": "R-LATE",
+     "score": 0.7404
+    }
+   ],
+   "passages": [
+    {
+     "id": "P-CONNECT",
+     "score": 0.8569
+    },
+    {
+     "id": "P-DIVERTED",
+     "score": 0.7771
+    }
+   ]
+  },
+  {
+   "expected": [
+    "Q-DENIED"
+   ],
+   "text": "The flight was overbooked and they refused to let me board",
+   "mode": "air",
+   "found": true,
+   "matches": [],
+   "passages": [
+    {
+     "id": "Q-DENIED",
+     "score": 0.9457
+    },
+    {
+     "id": "Q-CANCEL",
+     "score": 0.7147
+    }
+   ]
+  },
+  {
+   "expected": [
+    "Q-DENIED"
+   ],
+   "text": "टिकट कन्फर्म था फिर भी फ़्लाइट भरी होने के कारण चढ़ने नहीं दिया",
+   "mode": "air",
+   "found": true,
+   "matches": [
+    {
+     "rule_id": "A-REFUND",
+     "score": 0.6827
+    }
+   ],
+   "passages": [
+    {
+     "id": "Q-DENIED",
+     "score": 0.8487,
+     "alternative": true
+    },
+    {
+     "id": "Q-MEDICAL",
+     "score": 0.7161
+    }
+   ]
+  },
+  {
+   "expected": [
+    "Q-CANCEL"
+   ],
+   "text": "విమానం రద్దు అయింది, వేరే విమానం ఇస్తారా లేక డబ్బు తిరిగి ఇస్తారా?",
+   "mode": "air",
+   "found": true,
+   "matches": [
+    {
+     "rule_id": "A-CANCEL",
+     "score": 0.8371
+    },
+    {
+     "rule_id": "A-LONG",
+     "score": 0.7632
+    },
+    {
+     "rule_id": "A-REFUND",
+     "score": 0.7413
+    }
+   ],
+   "passages": [
+    {
+     "id": "Q-CANCEL",
+     "score": 0.818
+    },
+    {
+     "id": "Q-LONG",
+     "score": 0.7697
+    }
+   ]
+  },
+  {
+   "expected": [
+    "Q-LONG"
+   ],
+   "text": "ফ্লাইট সাত ঘণ্টা দেরি, টাকা ফেরত নিতে পারি?",
+   "mode": "air",
+   "found": true,
+   "matches": [
+    {
+     "rule_id": "A-LONG",
+     "score": 0.7698
+    },
+    {
+     "rule_id": "A-REFUND",
+     "score": 0.7391
+    },
+    {
+     "rule_id": "A-CANCEL",
+     "score": 0.6924
+    }
+   ],
+   "passages": [
+    {
+     "id": "Q-LONG",
+     "score": 0.7994
+    },
+    {
+     "id": "Q-CARD",
+     "score": 0.7343
+    }
+   ]
+  },
+  {
+   "expected": [
+    "Q-DOWNGRADE"
+   ],
+   "text": "I paid for business class but was made to sit in economy",
+   "mode": "air",
+   "found": true,
+   "matches": [],
+   "passages": [
+    {
+     "id": "Q-DOWNGRADE",
+     "score": 0.8313
+    },
+    {
+     "id": "Q-DENIED",
+     "score": 0.709
+    }
+   ]
+  },
+  {
+   "expected": [
+    "Q-MEAL"
+   ],
+   "text": "விமானம் தாமதம், சாப்பாடு இலவசமாகத் தருவார்களா?",
+   "mode": "air",
+   "found": true,
+   "matches": [
+    {
+     "rule_id": "A-MEAL",
+     "score": 0.8654
+    },
+    {
+     "rule_id": "A-LONG",
+     "score": 0.6829
+    }
+   ],
+   "passages": [
+    {
+     "id": "Q-MEAL",
+     "score": 0.8269
+    },
+    {
+     "id": "Q-LONG",
+     "score": 0.7374
+    }
+   ]
+  },
+  {
+   "expected": [
+    "Q-COMPLAIN"
+   ],
+   "text": "एयरलाइन सुन नहीं रही, शिकायत कहाँ करें?",
+   "mode": "air",
+   "found": true,
+   "matches": [],
+   "passages": [
+    {
+     "id": "Q-COMPLAIN",
+     "score": 0.8558
+    },
+    {
+     "id": "Q-CANCEL",
+     "score": 0.6796
+    }
+   ]
+  },
+  {
+   "expected": [
+    "Q-CARD"
+   ],
+   "text": "How many days for refund to reach my credit card?",
+   "mode": "air",
+   "found": true,
+   "matches": [],
+   "passages": [
+    {
+     "id": "Q-CARD",
+     "score": 0.8374
+    }
+   ]
+  },
+  {
+   "expected": [
+    "Q-AGENT"
+   ],
+   "text": "एजंटकडून तिकीट घेतले होते, परतावा कोण देणार?",
+   "mode": "air",
+   "found": true,
+   "matches": [],
+   "passages": [
+    {
+     "id": "Q-AGENT",
+     "score": 0.7306
+    },
+    {
+     "id": "Q-DOWNGRADE",
+     "score": 0.6522
+    }
+   ]
+  },
+  {
+   "expected": [
+    "Q-NOSHOW"
+   ],
+   "text": "I missed my flight, can I at least get the airport taxes back?",
+   "mode": "air",
+   "found": true,
+   "matches": [
+    {
+     "rule_id": "A-CANCEL",
+     "score": 0.6955
+    }
+   ],
+   "passages": [
+    {
+     "id": "Q-NOSHOW",
+     "score": 0.8441,
+     "alternative": true
+    },
+    {
+     "id": "Q-LONG",
+     "score": 0.7363
+    }
+   ]
+  },
+  {
+   "expected": [
+    "Q-LOOKIN"
+   ],
+   "text": "कल ही टिकट बुक किया था, अब बिना चार्ज के कैंसिल कर सकते हैं?",
+   "mode": "air",
+   "found": true,
+   "matches": [
+    {
+     "rule_id": "A-LOOK",
+     "score": 0.6903
+    }
+   ],
+   "passages": [
+    {
+     "id": "Q-LOOKIN",
+     "score": 0.7169
+    },
+    {
+     "id": "Q-NOSHOW",
+     "score": 0.6887
+    }
+   ]
+  },
+  {
+   "expected": [
+    "Q-CREDIT"
+   ],
+   "text": "డబ్బు బదులు క్రెడిట్ షెల్ ఇస్తామంటున్నారు, నాకు డబ్బే కావాలి",
+   "mode": "air",
+   "found": true,
+   "matches": [],
+   "passages": [
+    {
+     "id": "Q-CREDIT",
+     "score": 0.6973
+    }
+   ]
+  },
+  {
+   "expected": [
+    "Q-MAXCHARGE"
+   ],
+   "text": "The cancellation fee is more than the ticket price, is that allowed?",
+   "mode": "air",
+   "found": true,
+   "matches": [
+    {
+     "rule_id": "A-REFUND",
+     "score": 0.6976
+    },
+    {
+     "rule_id": "A-CANCEL",
+     "score": 0.687
+    }
+   ],
+   "passages": [
+    {
+     "id": "Q-MAXCHARGE",
+     "score": 0.757,
+     "alternative": true
+    },
+    {
+     "id": "Q-LOOKIN",
+     "score": 0.6994
+    }
+   ]
+  },
+  {
+   "expected": [
+    "Q-NAME"
+   ],
+   "text": "ಟಿಕೆಟ್‌ನಲ್ಲಿ ನನ್ನ ಹೆಸರಿನ ಅಕ್ಷರ ತಪ್ಪಾಗಿದೆ, ಸರಿಪಡಿಸಲು ಹಣ ಕೊಡಬೇಕೇ?",
+   "mode": "air",
+   "found": true,
+   "matches": [
+    {
+     "rule_id": "A-NAME",
+     "score": 0.8033
+    }
+   ],
+   "passages": [
+    {
+     "id": "Q-NAME",
+     "score": 0.8056
+    }
+   ]
+  },
+  {
+   "expected": [
+    "Q-MEDICAL"
+   ],
+   "text": "அம்மா மருத்துவமனையில் அனுமதி, விமான டிக்கெட்டை ரத்து செய்ய வேண்டும்",
+   "mode": "air",
+   "found": true,
+   "matches": [],
+   "passages": [
+    {
+     "id": "Q-MEDICAL",
+     "score": 0.7851
+    },
+    {
+     "id": "Q-DENIED",
+     "score": 0.6708
+    }
+   ]
+  },
+  {
+   "expected": [],
+   "text": "What is the capital of France?",
+   "mode": "rail",
+   "found": false,
+   "matches": [],
+   "passages": []
+  },
+  {
+   "expected": [],
+   "text": "आज मौसम कैसा रहेगा?",
+   "mode": "rail",
+   "found": false,
+   "matches": [],
+   "passages": []
+  },
+  {
+   "expected": [],
+   "text": "Which platform does my train leave from?",
+   "mode": "rail",
+   "found": false,
+   "matches": [],
+   "passages": []
+  },
+  {
+   "expected": [],
+   "text": "நல்ல பிரியாணி எங்கே கிடைக்கும்?",
+   "mode": "rail",
+   "found": false,
+   "matches": [],
+   "passages": []
+  },
+  {
+   "expected": [],
+   "text": "నా హోటల్ బుకింగ్ రద్దు చేయాలి",
+   "mode": "rail",
+   "found": false,
+   "matches": [],
+   "passages": []
+  },
+  {
+   "expected": [],
+   "text": "How heavy can my cabin bag be?",
+   "mode": "air",
+   "found": false,
+   "matches": [],
+   "passages": []
+  },
+  {
+   "expected": [],
+   "text": "विमान में वाई-फाई मिलता है क्या?",
+   "mode": "air",
+   "found": false,
+   "matches": [],
+   "passages": []
+  },
+  {
+   "expected": [],
+   "text": "Where is the prayer room in the airport?",
+   "mode": "air",
+   "found": false,
+   "matches": [],
+   "passages": []
+  },
+  {
+   "expected": [],
+   "text": "আমার ফোন চার্জ হচ্ছে না",
+   "mode": "air",
+   "found": false,
+   "matches": [],
+   "passages": []
+  },
+  {
+   "expected": [
+    "Q-BAG"
+   ],
+   "text": "My suitcase came two days late, what will the airline pay me?",
+   "mode": "air",
+   "found": true,
+   "matches": [],
+   "passages": [
+    {
+     "id": "Q-BAG",
+     "score": 0.7345
+    },
+    {
+     "id": "Q-LONG",
+     "score": 0.7023
+    }
+   ]
+  },
+  {
+   "expected": [
+    "Q-BAG"
+   ],
+   "text": "నా బ్యాగ్ ఇంకా రాలేదు, ఎంత పరిహారం ఇస్తారు?",
+   "mode": "air",
+   "found": true,
+   "matches": [],
+   "passages": [
+    {
+     "id": "Q-BAG",
+     "score": 0.7307
+    }
+   ]
+  },
+  {
+   "expected": [
+    "Q-BAG"
+   ],
+   "text": "एयरलाइन ने मेरा सूटकेस तोड़ दिया, कितना मुआवज़ा मिलेगा?",
+   "mode": "air",
+   "found": true,
+   "matches": [
+    {
+     "rule_id": "A-CANCEL",
+     "score": 0.6945
+    }
+   ],
+   "passages": [
+    {
+     "id": "Q-BAG",
+     "score": 0.7891,
+     "alternative": true
+    },
+    {
+     "id": "Q-DOWNGRADE",
+     "score": 0.7157
+    }
+   ]
+  },
+  {
+   "expected": [
+    "Q-BAG"
+   ],
+   "text": "विमानात माझे सामान हरवले, भरपाई किती मिळते?",
+   "mode": "air",
+   "found": true,
+   "matches": [
+    {
+     "rule_id": "A-CANCEL",
+     "score": 0.7289
+    }
+   ],
+   "passages": [
+    {
+     "id": "Q-BAG",
+     "score": 0.8148,
+     "alternative": true
+    },
+    {
+     "id": "Q-DOWNGRADE",
+     "score": 0.7084
+    }
+   ]
   }
  ]
 }

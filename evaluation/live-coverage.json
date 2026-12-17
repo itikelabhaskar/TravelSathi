@@ -1,9 +1,9 @@
 {
-  "checked_at": "2026-12-16T22:58:21+00:00",
+  "checked_at": "2026-12-17T10:30:13+00:00",
   "model": "param2-embedding",
   "backend": "api",
-  "calls_before": 0,
-  "calls_after": 60,
+  "calls_before": 77,
+  "calls_after": 137,
   "cases": [
     {
       "route": "suggest",
@@ -15,7 +15,7 @@
         "air-cabin-hot",
         "air-belt"
       ],
-      "elapsed_ms": 234,
+      "elapsed_ms": 140,
       "sure": true,
       "ask_urgent": false
     },
@@ -27,9 +27,9 @@
       "expected": "air-cabin-hot",
       "returned": [
         "air-cabin-hot",
-        "air-delay"
+        "air-dirty-cabin"
       ],
-      "elapsed_ms": 94,
+      "elapsed_ms": 141,
       "sure": true,
       "ask_urgent": false
     },
@@ -43,7 +43,7 @@
         "air-cancel",
         "air-delay"
       ],
-      "elapsed_ms": 109,
+      "elapsed_ms": 125,
       "sure": true,
       "ask_urgent": false
     },
@@ -57,7 +57,7 @@
         "air-bag-missing",
         "air-belt"
       ],
-      "elapsed_ms": 94,
+      "elapsed_ms": 125,
       "sure": true,
       "ask_urgent": false
     },
@@ -71,7 +71,7 @@
         "rail-food",
         "rail-security"
       ],
-      "elapsed_ms": 109,
+      "elapsed_ms": 141,
       "sure": false,
       "ask_urgent": false
     },
@@ -85,7 +85,7 @@
         "rail-no-cooling",
         "rail-too-cold"
       ],
-      "elapsed_ms": 110,
+      "elapsed_ms": 156,
       "sure": true,
       "ask_urgent": false
     },
@@ -99,7 +99,7 @@
         "rail-medical",
         "rail-security"
       ],
-      "elapsed_ms": 94,
+      "elapsed_ms": 562,
       "sure": true,
       "ask_urgent": true
     },
@@ -113,7 +113,7 @@
         "rail-power",
         "rail-no-cooling"
       ],
-      "elapsed_ms": 93,
+      "elapsed_ms": 141,
       "sure": true,
       "ask_urgent": false
     },
@@ -125,9 +125,9 @@
       "expected": "air-cabin-hot",
       "returned": [
         "air-cabin-hot",
-        "air-belt"
+        "air-dirty-cabin"
       ],
-      "elapsed_ms": 125,
+      "elapsed_ms": 141,
       "sure": true,
       "ask_urgent": false
     },
@@ -141,7 +141,7 @@
         "rail-food",
         "rail-dirty-toilet"
       ],
-      "elapsed_ms": 94,
+      "elapsed_ms": 125,
       "sure": false,
       "ask_urgent": false
     },
@@ -155,7 +155,7 @@
         "rail-bedroll",
         "rail-dirty-toilet"
       ],
-      "elapsed_ms": 109,
+      "elapsed_ms": 203,
       "sure": true,
       "ask_urgent": false
     },
@@ -169,7 +169,7 @@
         "rail-no-water",
         "rail-dirty-toilet"
       ],
-      "elapsed_ms": 94,
+      "elapsed_ms": 500,
       "sure": true,
       "ask_urgent": false
     },
@@ -183,7 +183,7 @@
         "air-denied",
         "air-cancel"
       ],
-      "elapsed_ms": 110,
+      "elapsed_ms": 343,
       "sure": true,
       "ask_urgent": false
     },
@@ -197,7 +197,7 @@
         "rail-dirty-toilet",
         "rail-no-water"
       ],
-      "elapsed_ms": 93,
+      "elapsed_ms": 297,
       "sure": true,
       "ask_urgent": false
     },
@@ -211,7 +211,7 @@
         "air-security",
         "air-bag-missing"
       ],
-      "elapsed_ms": 110,
+      "elapsed_ms": 266,
       "sure": false,
       "ask_urgent": false
     },
@@ -225,7 +225,7 @@
         "air-bag-missing",
         "air-security"
       ],
-      "elapsed_ms": 93,
+      "elapsed_ms": 234,
       "sure": true,
       "ask_urgent": false
     },
@@ -239,7 +239,7 @@
         "rail-security",
         "rail-medical"
       ],
-      "elapsed_ms": 94,
+      "elapsed_ms": 203,
       "sure": true,
       "ask_urgent": true
     },
@@ -253,7 +253,7 @@
         "rail-dirty-toilet",
         "rail-no-water"
       ],
-      "elapsed_ms": 110,
+      "elapsed_ms": 547,
       "sure": true,
       "ask_urgent": false
     },
@@ -267,7 +267,7 @@
         "air-delay",
         "air-cancel"
       ],
-      "elapsed_ms": 93,
+      "elapsed_ms": 219,
       "sure": true,
       "ask_urgent": false
     },
@@ -279,9 +279,9 @@
       "expected": "none",
       "returned": [
         "rail-no-water",
-        "rail-dirty-toilet"
+        "rail-power"
       ],
-      "elapsed_ms": 110,
+      "elapsed_ms": 203,
       "sure": false,
       "ask_urgent": false
     },
@@ -295,7 +295,7 @@
         "rail-too-cold",
         "rail-no-cooling"
       ],
-      "elapsed_ms": 93,
+      "elapsed_ms": 219,
       "sure": true,
       "ask_urgent": false
     },
@@ -309,7 +309,7 @@
         "rail-medical",
         "rail-security"
       ],
-      "elapsed_ms": 94,
+      "elapsed_ms": 281,
       "sure": true,
       "ask_urgent": true
     },
@@ -323,7 +323,7 @@
         "rail-security",
         "rail-medical"
       ],
-      "elapsed_ms": 94,
+      "elapsed_ms": 188,
       "sure": true,
       "ask_urgent": true
     },
@@ -337,7 +337,7 @@
         "air-delay",
         "air-belt"
       ],
-      "elapsed_ms": 109,
+      "elapsed_ms": 187,
       "sure": true,
       "ask_urgent": false
     },
@@ -351,7 +351,7 @@
         "rail-security",
         "rail-food"
       ],
-      "elapsed_ms": 94,
+      "elapsed_ms": 172,
       "sure": false,
       "ask_urgent": false
     },
@@ -365,7 +365,7 @@
         "rail-late",
         "rail-security"
       ],
-      "elapsed_ms": 94,
+      "elapsed_ms": 453,
       "sure": true,
       "ask_urgent": false
     },
@@ -379,7 +379,7 @@
         "rail-no-cooling",
         "rail-too-cold"
       ],
-      "elapsed_ms": 94,
+      "elapsed_ms": 188,
       "sure": true,
       "ask_urgent": false
     },
@@ -393,7 +393,7 @@
         "air-bag-missing",
         "air-belt"
       ],
-      "elapsed_ms": 109,
+      "elapsed_ms": 172,
       "sure": true,
       "ask_urgent": false
     },
@@ -407,7 +407,7 @@
         "air-cancel",
         "air-delay"
       ],
-      "elapsed_ms": 94,
+      "elapsed_ms": 187,
       "sure": true,
       "ask_urgent": false
     },
@@ -421,7 +421,7 @@
         "rail-no-cooling",
         "rail-too-cold"
       ],
-      "elapsed_ms": 109,
+      "elapsed_ms": 172,
       "sure": true,
       "ask_urgent": false
     },
@@ -435,7 +435,7 @@
         "rail-too-cold",
         "rail-no-cooling"
       ],
-      "elapsed_ms": 94,
+      "elapsed_ms": 156,
       "sure": true,
       "ask_urgent": false
     },
@@ -449,7 +449,7 @@
         "air-medical",
         "air-security"
       ],
-      "elapsed_ms": 94,
+      "elapsed_ms": 188,
       "sure": true,
       "ask_urgent": true
     },
@@ -463,7 +463,7 @@
         "rail-dirty-toilet",
         "rail-no-water"
       ],
-      "elapsed_ms": 93,
+      "elapsed_ms": 172,
       "sure": true,
       "ask_urgent": false
     },
@@ -475,9 +475,9 @@
       "expected": "air-cabin-hot",
       "returned": [
         "air-cabin-hot",
-        "air-delay"
+        "air-dirty-cabin"
       ],
-      "elapsed_ms": 94,
+      "elapsed_ms": 171,
       "sure": true,
       "ask_urgent": false
     },
@@ -491,7 +491,7 @@
         "rail-power",
         "rail-no-cooling"
       ],
-      "elapsed_ms": 109,
+      "elapsed_ms": 188,
       "sure": false,
       "ask_urgent": false
     },
@@ -505,7 +505,7 @@
         "rail-seat",
         "rail-security"
       ],
-      "elapsed_ms": 360,
+      "elapsed_ms": 187,
       "sure": true,
       "ask_urgent": false
     },
@@ -519,7 +519,7 @@
         "air-denied",
         "air-wheelchair"
       ],
-      "elapsed_ms": 109,
+      "elapsed_ms": 172,
       "sure": true,
       "ask_urgent": false
     },
@@ -531,9 +531,9 @@
       "expected": "rail-no-water",
       "returned": [
         "rail-no-water",
-        "rail-dirty-toilet"
+        "rail-no-cooling"
       ],
-      "elapsed_ms": 94,
+      "elapsed_ms": 172,
       "sure": true,
       "ask_urgent": false
     },
@@ -547,7 +547,7 @@
         "rail-late",
         "rail-security"
       ],
-      "elapsed_ms": 94,
+      "elapsed_ms": 188,
       "sure": true,
       "ask_urgent": false
     },
@@ -561,7 +561,7 @@
         "air-cabin-hot",
         "air-delay"
       ],
-      "elapsed_ms": 93,
+      "elapsed_ms": 172,
       "sure": false,
       "ask_urgent": false
     },
@@ -575,7 +575,7 @@
         "rail-dirty-toilet",
         "rail-bedroll"
       ],
-      "elapsed_ms": 110,
+      "elapsed_ms": 187,
       "sure": true,
       "ask_urgent": false
     },
@@ -589,7 +589,7 @@
         "rail-no-water",
         "rail-power"
       ],
-      "elapsed_ms": 94,
+      "elapsed_ms": 172,
       "sure": true,
       "ask_urgent": false
     },
@@ -603,7 +603,7 @@
         "rail-too-cold",
         "rail-no-cooling"
       ],
-      "elapsed_ms": 109,
+      "elapsed_ms": 156,
       "sure": true,
       "ask_urgent": false
     },
@@ -617,7 +617,7 @@
         "air-wheelchair",
         "air-denied"
       ],
-      "elapsed_ms": 94,
+      "elapsed_ms": 172,
       "sure": true,
       "ask_urgent": false
     },
@@ -628,10 +628,10 @@
       "text": "ਹੋਟਲ ਦੇ ਕਮਰੇ ਵਿੱਚ ਪਾਣੀ ਨਹੀਂ ਆ ਰਿਹਾ",
       "expected": "none",
       "returned": [
-        "air-cabin-hot",
-        "air-gate"
+        "air-dirty-cabin",
+        "air-cabin-hot"
       ],
-      "elapsed_ms": 93,
+      "elapsed_ms": 172,
       "sure": false,
       "ask_urgent": false
     },
@@ -645,7 +645,7 @@
         "air-cancel",
         "air-denied"
       ],
-      "elapsed_ms": 94,
+      "elapsed_ms": 172,
       "sure": true,
       "ask_urgent": false
     },
@@ -659,7 +659,7 @@
         "rail-medical",
         "rail-seat"
       ],
-      "elapsed_ms": 110,
+      "elapsed_ms": 172,
       "sure": true,
       "ask_urgent": true
     },
@@ -673,7 +673,7 @@
         "rail-seat",
         "rail-security"
       ],
-      "elapsed_ms": 93,
+      "elapsed_ms": 203,
       "sure": false,
       "ask_urgent": true
     },
@@ -687,7 +687,7 @@
         "rail-no-water",
         "rail-dirty-toilet"
       ],
-      "elapsed_ms": 94,
+      "elapsed_ms": 203,
       "sure": true,
       "ask_urgent": false
     },
@@ -701,7 +701,7 @@
         "rail-no-water",
         "rail-dirty-toilet"
       ],
-      "elapsed_ms": 109,
+      "elapsed_ms": 172,
       "sure": false,
       "ask_urgent": false
     },
@@ -715,7 +715,7 @@
         "air-bag-missing",
         "air-belt"
       ],
-      "elapsed_ms": 94,
+      "elapsed_ms": 156,
       "sure": true,
       "ask_urgent": false
     },
@@ -729,7 +729,7 @@
         "air-cancel",
         "air-cabin-hot"
       ],
-      "elapsed_ms": 94,
+      "elapsed_ms": 172,
       "sure": true,
       "ask_urgent": false
     },
@@ -743,7 +743,7 @@
         "air-gate",
         "air-security"
       ],
-      "elapsed_ms": 94,
+      "elapsed_ms": 531,
       "sure": true,
       "ask_urgent": false
     },
@@ -757,7 +757,7 @@
         "rail-too-cold",
         "rail-no-cooling"
       ],
-      "elapsed_ms": 109,
+      "elapsed_ms": 172,
       "sure": true,
       "ask_urgent": false
     },
@@ -771,7 +771,7 @@
         "air-belt",
         "air-gate"
       ],
-      "elapsed_ms": 94,
+      "elapsed_ms": 172,
       "sure": false,
       "ask_urgent": false
     },
@@ -785,7 +785,7 @@
         "rail-no-water",
         "rail-dirty-toilet"
       ],
-      "elapsed_ms": 94,
+      "elapsed_ms": 156,
       "sure": true,
       "ask_urgent": false
     },
@@ -799,7 +799,7 @@
         "air-belt",
         "air-bag-missing"
       ],
-      "elapsed_ms": 109,
+      "elapsed_ms": 156,
       "sure": true,
       "ask_urgent": false
     },
@@ -813,7 +813,7 @@
         "air-gate",
         "air-denied"
       ],
-      "elapsed_ms": 94,
+      "elapsed_ms": 204,
       "sure": true,
       "ask_urgent": false
     },
@@ -827,7 +827,7 @@
         "rail-seat",
         "rail-security"
       ],
-      "elapsed_ms": 93,
+      "elapsed_ms": 156,
       "sure": true,
       "ask_urgent": false
     },
@@ -841,7 +841,7 @@
         "air-security",
         "air-bag-missing"
       ],
-      "elapsed_ms": 94,
+      "elapsed_ms": 156,
       "sure": false,
       "ask_urgent": false
     }

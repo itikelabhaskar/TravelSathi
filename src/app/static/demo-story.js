@@ -1,15 +1,15 @@
 // The story player: drives the real phones and the staff board through their DOM, one step at a time.
 // Same origin. The server uses Param 2 and the Pages export replays recorded suggestions.
 export const STORY = [
-  "A passenger in coach B3 reports the AC in Tamil.",
-  "A Telugu speaker sees the same issue in their own language and taps Me too.",
-  "Param 2 suggests the same issue for a Hindi report. The passenger confirms.",
-  "Three reports, one job. See the two Param 2 matches and the passenger who tapped “Me too”.",
-  "The crew phone works in five languages.",
-  "Staff accept the job. Every phone shows it, in its own language.",
-  "Staff say fixed. One passenger says it is still broken, so the job reopens.",
-  "Staff say fixed again. Two passengers confirm, then the job closes.",
-  "The Hindi passenger sees the next step: a certificate from the TTE before leaving the train.",
+  "A Tamil speaker reports warm air. Param 2 suggests the issue. The passenger confirms it.",
+  "A second passenger sees the issue in Telugu and joins with one tap.",
+  "A Hindi report describes the same fault. Its author confirms the same issue.",
+  "Same trip, coach and issue within 90 minutes. Two reports and a tap become one crew job.",
+  "The technician can read the job in any of five languages. Original messages stay visible.",
+  "The technician accepts. All three passengers can see that help is on the way.",
+  "The AC is still blowing warm air. One passenger reopens the job.",
+  "After a second repair, two passengers confirm the fix. The shared job closes.",
+  "Before getting off, the passenger can request proof of the AC failure from the ticket examiner.",
 ];
 const READ_MS = 2100;      // pause for reading after each step
 const LEAD_MS = 700;       // the highlight shows this long before the tap
@@ -125,7 +125,7 @@ export function createPlayer({ phones, crew, board, ui, reset }) {
       const target = bottom - top <= board.clientHeight - 16 ? heading : panel;
       board.contentWindow.scrollBy({ top: target.getBoundingClientRect().top - 12, behavior: reduced ? "auto" : "smooth" });
     }
-    await wait(READ_MS + 1500);
+    await wait(READ_MS + 2100);
     // Close the panel, so the job's status and owner stay in view beside the phones for the rest of the story.
     if (why()?.getAttribute("aria-expanded") === "true") why().click();
     board.contentWindow.scrollTo({ top: 0, behavior: reduced ? "auto" : "smooth" });
@@ -165,7 +165,10 @@ export function createPlayer({ phones, crew, board, ui, reset }) {
     await tap(hi, opt, my);
     const next = await waitFor(hi, ".rule .next", "the refund next step", my);
     await glance(hi, next, my, 1500);
-    await wait(READ_MS + 2000);
+    await wait(READ_MS + 2200);
+    find(hi, "#screen").scrollTo({ top: 0, behavior: reduced ? "auto" : "smooth" });
+    ui.caption(8, "Three passengers. One repair job. Two passengers confirmed it was fixed.");
+    await wait(1600);
     ui.done();
   }
 

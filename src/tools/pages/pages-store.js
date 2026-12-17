@@ -124,15 +124,22 @@
       || (a.first_at < b.first_at ? -1 : a.first_at > b.first_at ? 1 : 0) || a.id - b.id);
   };
 
-  T.setStatus = (content, id, status) => {
+  T.setStatus = (content, id, status, staffId) => {
     if (status !== "accepted" && status !== "fixed") throw new HttpError(422, "invalid request: status");
     return T.tx((s) => {
       const job = byId(s, id);
       if (!job) throw new HttpError(404, "unknown job");
+      if (staffId != null) {
+        const person = content._pages.staff.find(p => p.id === staffId);
+        if (!person || person.trip_id !== job.trip_id) throw new HttpError(409, "choose a crew member on this trip");
+        if (job.assigned_to && job.assigned_to !== staffId) throw new HttpError(409, "this job is assigned to someone else");
+      }
       if (job.status !== status) {
         if (!["open", "accepted"].includes(job.status) || (status === "accepted" && job.status !== "open")) throw new HttpError(409, "a fixed job cannot change");
+        const now = Date.now();
+        if (staffId && !job.assigned_to) Object.assign(job, { assigned_to: staffId, assigned_at: now });
         job.status = status;
-        job[status === "accepted" ? "accepted_at" : "fixed_at"] = Date.now();
+        job[status === "accepted" ? "accepted_at" : "fixed_at"] = now;
       }
       return jobDict(s, content, job);
     });

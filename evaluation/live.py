@@ -10,6 +10,8 @@ from pathlib import Path
 
 import httpx
 
+from evaluation import SOURCE
+
 # These deliberately avoid the sample chips and the sealed evaluation data.
 REPORTS = [
     ("ta", "rail", "பி மூன்று பெட்டியில் ஏசி காற்று வருது ஆனா கொஞ்சமும் குளிர்ச்சி இல்லை", "rail-no-cooling"),
@@ -43,7 +45,7 @@ def coverage_cases():
 
 
 def check(rail_rights=False, coverage=False):
-    saved = (Path(__file__).parents[1] / "tools/pages/data.json").read_text(encoding="utf-8")
+    saved = (SOURCE / "tools/pages/data.json").read_text(encoding="utf-8")
     replay = json.dumps(json.loads(saved), ensure_ascii=False)
     checks = [("suggest", REPORTS), ("rules/search", RIGHTS)]
     if rail_rights:
@@ -76,6 +78,9 @@ def check(rail_rights=False, coverage=False):
                            returned=ids, elapsed_ms=ms)
                 if route == "suggest":
                     row.update(sure=response["sure"], ask_urgent=response["ask_urgent"])
+                else:
+                    row.update(passages=[p["id"] for p in response["passages"]],
+                               clarification=any(p.get("alternative") for p in response["passages"]))
                 rows.append(row)
         after = client.get("health").raise_for_status().json()
     if after["calls"] - before["calls"] < len(rows):
@@ -100,5 +105,5 @@ if __name__ == "__main__":
                                  first_two=sum(r["expected"] in r["returned"] for r in issues),
                                  unrelated=len(other), flagged=sum(not r["sure"] for r in other))
     print(json.dumps(result, ensure_ascii=False, indent=2))
-    if not args.coverage and any(next(iter(row["returned"]), None) != row["expected"] for row in result["cases"]):
+    if not args.coverage and any(next(iter(row["returned"] or row.get("passages", [])), None) != row["expected"] for row in result["cases"]):
         raise SystemExit("At least one first result differed from the expected outcome")

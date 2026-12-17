@@ -11,9 +11,10 @@ from pathlib import Path
 
 import pytest
 
+from evaluation import SOURCE
+
 pytestmark = [pytest.mark.timeout(300), pytest.mark.xdist_group("pages")]
 
-ROOT = Path(__file__).parent.parent
 SUB = "/embeddathon/"
 AC = "rail-no-cooling"
 TRIP, UNIT = "12622-2026-12-17", "B3"
@@ -40,7 +41,7 @@ class Subpath(Quiet):
 @pytest.fixture(scope="module")
 def site(tmp_path_factory):
     out = tmp_path_factory.mktemp("site")
-    subprocess.run([sys.executable, str(ROOT / "tools" / "pages" / "build.py"), str(out)], check=True, capture_output=True)
+    subprocess.run([sys.executable, str(SOURCE / "tools" / "pages" / "build.py"), str(out)], check=True, capture_output=True)
     with socket.socket() as s:
         s.bind(("127.0.0.1", 0))
         port = s.getsockname()[1]
@@ -108,7 +109,7 @@ def text_of(site, key, lang):
 
 
 def test_build_has_no_absolute_paths_or_extras(site):
-    sys.path.insert(0, str(ROOT / "tools" / "pages"))
+    sys.path.insert(0, str(SOURCE / "tools" / "pages"))
     import build
 
     assert build.leftovers(site["dir"]) == []
@@ -637,8 +638,8 @@ def test_demo_keeps_one_frame_and_explains_the_job_once(ctx, site):
 def test_masking_precedes_offline_storage_and_replay(ctx):
     page = ctx.open("passenger.html?lang=en&reporter=offline-mask")
     page.wait_for_selector("#text")
-    raw = "Cafe\u0301 B३ · PNR Z7Y8X9 / ID २३४५ ६७८९ १२३४ / foo@example.org / +91 98765 43210"
-    safe = "Café B3 · PNR [PNR] / ID [ID] / [email] / [phone]"
+    raw = "Cafe\u0301 B३ · PNR Z7Y8X9 · booking ref aBcDef · PNR abcdef / ID २३४५ ६७८९ १२३४ / foo@example.org / +91 98765 43210"
+    safe = "Café B3 · PNR [PNR] · booking ref [PNR] · PNR [PNR] / ID [ID] / [email] / [phone]"
     suggestion = call(page, "/api/suggest", {"trip_id": TRIP, "unit": UNIT, "text": raw})
     assert suggestion["body"]["text"] == safe
     page.evaluate("""() => {
@@ -664,7 +665,7 @@ def test_privacy_matches_the_server_and_cleans_pending_legacy_text(ctx):
     p.wait_for_selector("#text")
     for text in ["PNR: 123-456-7890", "passport A1234567", "x+1@mail.test", "ticket ౧౨౩౪౫౬౭౮౯౦",
                  "Café ൨൦, B3", "১২৬২২ on platform ৩", "PNR A2BC34", "ID 1234-1234-1234",
-                 "PNR status unknown", "PNR status 2458916302", "booking ref QWERTY"]:
+                 "PNR status unknown", "PNR status 2458916302", "booking ref QWERTY", "PNR abcdef", "booking ref aBcDef", "my booking reference number failed"]:
         assert p.evaluate("t => window.TSPages.clean(t)", text) == mask(text)
     p.evaluate("""() => localStorage.setItem("ts:previous:outbox", JSON.stringify([{
         text: "booking ref ABC234", reporter_id: "previous", client_id: "prior",
@@ -684,3 +685,83 @@ def test_landing_page_opens_each_role_on_the_chosen_trip(ctx):
     page = ctx.open("index.html")
     page.get_by_role("link", name="Operations desk, flight").click()
     page.locator(".trips [data-trip^='DA214'][aria-pressed=true]").wait_for(state="attached")
+
+
+def test_flight_officers_and_crew_switch_survive_reload(ctx):
+    flight = "DA214-2026-12-17"
+    tomorrow = "12622-2026-12-18"
+    p = ctx.open("desk.html?trip=" + flight)
+    p.wait_for_selector("#who-dlg[open] .who-opt")
+    assert set(p.locator(".who-opt").evaluate_all("xs => xs.map(x => x.dataset.staff)")) == {"S-CAB-1", "S-OPS-1"}
+    p.click("[data-staff=S-OPS-1]")
+    p.click("[data-menu]")
+    assert p.locator("select[name=trip]").input_value() == flight
+    assert p.locator("select[name=officer]").input_value() == "S-OPS-1"
+    p.select_option("select[name=trip]", tomorrow)
+    assert not p.locator("select[name=officer] option[value=S-OPS-1]").count()
+    p.select_option("select[name=officer]", "S-TTE-2")
+    p.click(".ts-save")
+    p.wait_for_url("**/desk.html")
+    p.reload()
+    p.wait_for_selector(f'.trips [data-trip="{tomorrow}"][aria-pressed=true]')
+    assert p.locator("#me-name").inner_text() == "Anitha Raj"
+    p.click(f'.trips [data-trip="{flight}"]')
+    p.click("#who-dlg [data-staff=S-OPS-1]")
+    p.reload()
+    p.wait_for_selector(f'.trips [data-trip="{flight}"][aria-pressed=true]')
+    assert p.locator("#me-name").inner_text() == "Arjun Deshmukh"
+
+    crew = ctx.open("crew.html?trip=" + flight)
+    crew.click("[data-staff=S-CAB-1]")
+    crew.click("#change")
+    crew.locator(".journeys button").first.click()
+    crew.click("[data-staff=S-ELE-1]")
+    crew.reload()
+    crew.wait_for_selector(".who .person")
+    assert "Suresh Babu" in crew.inner_text(".who")
+    assert "trip=" + TRIP in crew.url
+
+
+def test_queue_language_filter_is_scoped_and_crew_claims_its_job(ctx, site):
+    p = ctx.open("passenger.html")
+    for lang, card in [("ta", AC), ("en", "rail-no-water")]:
+        call(p, "/api/reports", {"trip_id": TRIP, "unit": UNIT, "reporter_id": lang, "lang": lang,
+                                 "card_id": card, "urgent": False, "text": text_of(site, "sample_" + card, lang)})
+    desk = ctx.open("desk.html?screen=queue&officer=S-TTE-1")
+    desk.click("[data-bin=ta]")
+    assert "words=ta" in desk.url and desk.locator(".rw").count() == 1
+    desk.click(".nv[data-screen=analytics]")
+    assert "words=" not in desk.url
+    desk.click(".nv[data-screen=queue]")
+    desk.wait_for_function("document.querySelectorAll('.rw').length === 2")
+    crew = ctx.open("crew.html?staff=S-ELE-1")
+    crew.get_by_role("button", name="Accept", exact=True).click()
+    crew.wait_for_selector(".job[data-status=accepted]")
+    job = next(j for j in call(p, "/api/jobs")["body"]["jobs"] if j["card_id"] == AC)
+    assert job["assigned_to"] == "S-ELE-1"
+    path = f"/api/jobs/{job['id']}/status"
+    assert call(p, path, {"status": "accepted", "staff_id": "S-TTE-1"})["status"] == 409
+    assert not any(w.errors for w in ctx.watches)
+
+
+def test_nearby_cancellation_and_delay_are_separate_choices(ctx):
+    p = ctx.open("passenger.html?lang=en")
+    p.locator(".tab").nth(1).click()
+    p.fill("#rq", "My train is late. I might cancel.")
+    p.evaluate("""() => {
+      const fetch = window.fetch;
+      window.fetch = (url, opts) => String(url).endsWith('/api/rules/search')
+        ? Promise.resolve(Response.json({ found: true, matches: [{rule_id:'R-LATE',score:.743}],
+            passages: [{id:'P-LATECANCEL',score:.7246,alternative:true}] }))
+        : fetch(url, opts);
+    }""")
+    p.click("#actions button")
+    choices = p.locator(".results .topics .topic")
+    choices.last.click()
+    assert "March 2026" in p.inner_text(".official")
+    assert "pib.gov.in" in p.locator(".official a").first.get_attribute("href")
+    assert not p.locator(".rule").count()
+    choices.first.click()
+    p.wait_for_selector(".rule input")
+    assert not p.locator(".official").count()
+    assert not p.watch.errors

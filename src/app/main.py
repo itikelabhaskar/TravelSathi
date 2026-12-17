@@ -19,7 +19,7 @@ from starlette.exceptions import HTTPException as StarletteHTTPException
 from starlette.middleware.gzip import GZipMiddleware
 
 from app.config import MAX_TEXT, Settings, load_settings
-from app.content import PASSAGE_KEYS, Content, load_content
+from app.content import Content, load_content, public_passage
 from app.embedder import REVISION, Embedder, EmbedderError, make_embedder
 from app.matching import CARD_INSTRUCTION, Matcher
 from app.privacy import mask
@@ -84,6 +84,7 @@ class ConfirmIn(Strict):
 
 class StatusIn(Strict):
     status: Literal["accepted", "fixed"]
+    staff_id: str | None = Field(default=None, min_length=1, max_length=64)
 
 
 class AssignIn(Strict):
@@ -125,7 +126,7 @@ def public_content(content: Content) -> dict:
     rules = [{k: r[k] for k in keys} for r in content.rules.values()]
     return {"languages": content.languages, "strings": content.strings, "trips": content.trips, "cards": cards,
             "desks": content.desks, "facts": content.facts, "rules": rules,
-            "passages": [{k: p[k] for k in PASSAGE_KEYS} for p in content.passages.values()]}
+            "passages": [public_passage(p) for p in content.passages.values()]}
 
 
 # Demo frames run the same matching and issue logic in a separate, ephemeral queue.
@@ -279,9 +280,7 @@ class Service:
             found = self.need_matcher().search_rights(_clean(body.text), body.mode)
         except EmbedderError:
             raise _fail(503, MODEL_DOWN)
-        return {"found": bool(found.rules or found.passages),
-                "matches": [{"rule_id": s.id, "score": _rounded(s.score)} for s in found.rules],
-                "passages": [{"id": s.id, "score": _rounded(s.score)} for s in found.passages]}
+        return found.response()
 
     def rules_check(self, body: RuleCheckIn) -> dict:
         if body.rule_id not in self.content.rules:
@@ -423,11 +422,11 @@ def _add_routes(app: FastAPI, service: Service) -> None:
     @app.post("/api/jobs/{job_id}/status")
     def status(job_id: int, req: StatusIn) -> dict:
         try:
-            return service.store.set_status(job_id, req.status)
+            return service.store.set_status(job_id, req.status, req.staff_id)
         except KeyError:
             raise _fail(404, "unknown job")
-        except ValueError:
-            raise _fail(409, "a fixed job cannot change")
+        except ValueError as exc:
+            raise _fail(409, str(exc))
 
     @app.post("/api/jobs/{job_id}/assign")
     def assign(job_id: int, req: AssignIn) -> dict:

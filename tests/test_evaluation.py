@@ -194,7 +194,7 @@ def test_overlap_flags_copies_and_light_rewordings():
 def test_shipped_cards_do_not_copy_a_tuning_text():
     from evaluation import overlap
 
-    assert overlap.find_overlaps(overlap.card_phrases(overlap.ROOT / "app" / "content" / "cards.json"),
+    assert overlap.find_overlaps(overlap.card_phrases(overlap.SOURCE / "app" / "content" / "cards.json"),
                                  overlap.tuning_texts()) == []
 
 
@@ -205,6 +205,8 @@ def test_shipped_index_ledger_and_evidence():
     check = audit()
     assert not check["errors"]
     assert check["attributed_rules"] == 11
+    assert check["attributed_passages"] == 31
+    assert check["rows"] == {"issues": 447, "rights": 32, "passages": 62}
     sample = list(coverage_cases())
     assert len(sample) == len({row[2] for row in sample}) == 60
     assert sum(row[3] == "none" for row in sample) == 12

@@ -1,5 +1,6 @@
 // One menu on every page: move between the views, change the saved settings, see how Param 2 is running.
 // Not shown inside the demo's frames. Settings use the same storage keys as each page's own controls.
+import { officersFor } from "./roster.js";
 import { api, h } from "./api.js";
 import { showModelStatus } from "./model-status.js";
 
@@ -56,7 +57,11 @@ async function settings(host) {
   const crew = h("select", { name: "crew" }), officer = h("select", { name: "officer" });
   const url = new URLSearchParams(location.search);
   options(lang, Object.entries(content.languages), url.get("lang") || document.documentElement.lang || read("ts:lang"));
-  options(trip, Object.values(content.trips).map((x) => [x.id, `${x.name}, ${x.date.slice(8)}/${x.date.slice(5, 7)}`]), url.get("trip") || read("ts:trip"));
+  const staffId = url.get("staff") || read("ts-crew:staff");
+  const officerId = url.get("officer") || read("ts-desk:officer");
+  const currentTrip = here === "desk" ? read("ts-desk:trip")
+    : here === "crew" ? staff.find(s => s.id === staffId)?.trip_id || read("ts-crew:trip") : null;
+  options(trip, Object.values(content.trips).map((x) => [x.id, `${x.name}, ${x.date.slice(8)}/${x.date.slice(5, 7)}`]), url.get("trip") || currentTrip || read("ts:trip"));
   const place = (u) => {
     const key = { "Departure gate": "gate", "On board": "board", "Arrival belt": "belt" }[u];
     return key ? content.strings[key][document.documentElement.lang] || u : u;
@@ -65,11 +70,12 @@ async function settings(host) {
     const units = content.trips[trip.value].units;
     const saved = url.get("unit") || read("ts:unit");
     options(unit, units.map((u) => [u, place(u)]), units.includes(saved) ? saved : "B3");
-    options(crew, [["", t("ask")], ...staff.filter((s) => s.trip_id === trip.value).map((s) => [s.id, `${s.name}, ${s.role}`])], read("ts-crew:staff"));
+    const people = rows => [["", t("ask")], ...rows.map(s => [s.id, `${s.name}, ${s.role}`])];
+    options(crew, people(staff.filter(s => s.trip_id === trip.value)), staffId);
+    options(officer, people(officersFor(content.trips[trip.value], staff)), officerId);
   };
   byTrip();
   trip.addEventListener("change", byTrip);
-  options(officer, [["", t("ask")], ...staff.filter((s) => s.division.startsWith("Southern Railway")).map((s) => [s.id, `${s.name}, ${s.role}`])], read("ts-desk:officer"));
   const form = h("form", {}, h("h2", { text: t("settings") }), field("language", lang), field("journey", trip), field("unit", unit),
     staff.length ? field("crew_user", crew) : null, staff.length ? field("officer", officer) : null,
     h("button", { class: "ts-save", type: "submit", text: t("save") }));
@@ -78,6 +84,8 @@ async function settings(host) {
     write("ts:lang", lang.value);
     write("ts-crew:lang", lang.value);
     write("ts:trip", trip.value);
+    write("ts-desk:trip", trip.value);
+    write("ts-crew:trip", trip.value);
     write("ts:unit", unit.value);
     if (staff.length) { write("ts-crew:staff", crew.value); write("ts-desk:officer", officer.value); }
     const next = new URL(location.href);

@@ -10,9 +10,9 @@ from itertools import combinations
 from pathlib import Path
 
 from app.content import load_content
+from app.matching import passage_texts
 from app.privacy import mask, normalize
-
-ROOT = Path(__file__).parents[1]
+from evaluation import ROOT, SOURCE
 
 
 def references(content):
@@ -26,6 +26,9 @@ def references(content):
             yield "rights", rule["mode"], key, text
     for text in content.rule_decoys:
         yield "rights", "both", "off-topic", text
+    for key, passage in content.passages.items():
+        for text in passage_texts(passage):
+            yield "passages", passage["mode"], key, text
 
 
 def script(text):
@@ -63,8 +66,17 @@ def audit():
     for key, rule in content.rules.items():
         if rule["source"].split("#")[0] not in sources or not rule["clause"]:
             errors.append(f"Missing source or clause for {key}")
-    for name in ("cards", "rules"):
-        rows = json.loads((ROOT / "app/content" / (name + ".json")).read_text(encoding="utf-8"))[name]
+    for key, passage in content.passages.items():
+        url, _, page = passage["source"].partition("#page=")
+        if revision := passage.get("update"):
+            if revision["url"] not in sources or not revision["text"] or set(revision["title"]) != set(content.languages):
+                errors.append(f"Incomplete revision for {key}")
+        if (url not in sources or not passage["clause"] or int(passage["page"]) < 1
+                or page != str(passage["page"]) or not passage.get("example")
+                or set(passage["title"]) != set(content.languages)):
+            errors.append(f"Missing source, page, label or example for {key}")
+    for name in ("cards", "rules", "passages"):
+        rows = json.loads((SOURCE / "app/content" / (name + ".json")).read_text(encoding="utf-8"))[name]
         if len({row["id"] for row in rows}) != len(rows):
             errors.append(f"Duplicate id in {name}")
     by_text = defaultdict(list)
@@ -87,7 +99,7 @@ def audit():
     return {"rows": dict(counts), "unique_normalized": len(by_text),
             "repeated_across_pools": sum(len(scopes) - 1 for scopes in by_text.values()),
             "similar_pairs_at_90_percent": close, "dominant_letter_script": dict(scripts),
-            "attributed_rules": len(content.rules), "errors": errors}
+            "attributed_rules": len(content.rules), "attributed_passages": len(content.passages), "errors": errors}
 
 
 if __name__ == "__main__":

@@ -31,8 +31,8 @@ def mask(text: str) -> str:
         kind = match.lastgroup
         start, end = match.span(kind)
         value = match.group(kind)
-        # "PNR status" is a word, "PNR QWERTY" is a code: letters alone count only in capitals.
-        if kind == "pnr" and value.isalpha() and not value.isupper():
+        # Keep common prose only. Booking codes can arrive in any letter case.
+        if kind == "pnr" and value in {"status", "Status", "number", "Number", "failed", "Failed"}:
             continue
         out.append(text[last:start])
         out.append(_TAGS[kind])

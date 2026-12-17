@@ -11,6 +11,8 @@ const tabs = [...document.querySelectorAll(".roles button")];
 const scenes = [ta, te, hi, board, crew, crew, crew, crew, hi];
 const meter = document.querySelector("progress");
 const intro = $("line").textContent;
+const journey = $("chapter").textContent;
+const chapters = ["Report", "Join", "Match", "Group", "Handoff", "Accept", "Reopen", "Confirm", "Keep proof"];
 showModelStatus(document.querySelector(".mode"), "Guided demo");
 
 // On a wide screen a passenger, the crew phone and the desk are side by side, and following one only rings it.
@@ -51,6 +53,7 @@ const ui = {
   follow,
   caption(i, text) {
     $("step").textContent = i < 0 ? "Ready" : `${i + 1} of ${STORY.length}`;
+    $("chapter").textContent = chapters[i] || journey;
     meter.value = i + 1;
     $("line").textContent = text;
     $("caption").classList.remove("bad");
@@ -62,6 +65,7 @@ const ui = {
     $("caption").classList.add("bad");
   },
   done() {
+    $("chapter").textContent = "Resolved";
     $("play").textContent = "Play again";
   },
   state(playing, paused) {

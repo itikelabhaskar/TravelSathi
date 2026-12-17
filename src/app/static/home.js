@@ -214,6 +214,8 @@ async function suggest(btn, box) {
   nav.sending = true;
   const t = nav.count;
   setBusy(btn, true);
+  // Compact the ticket on tap. Slow model responses must not move the next screen.
+  $("app").dataset.screen = "matching";
   try {
     const s = await api("/api/suggest", { trip_id: app.tripId, unit: app.unit, text }, nav.signal);
     if (t !== nav.count) return;

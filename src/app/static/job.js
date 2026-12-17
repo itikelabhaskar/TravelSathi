@@ -28,7 +28,8 @@ function head(about, heading) {
   const where = `${isRail(about.trip_id) ? tr("coach") + " " : ""}${place(about.unit)}`;
   return h("div", { class: "head" }, disc(cardIcon(about.card_id, about.urgent), "disc big"),
     h("div", {}, h(heading, { class: "issue", text: name }),
-      h("p", { class: "where", text: where })));
+      h("p", { class: "where", text: where })),
+    h("button", { class: "btn quiet back-home", type: "button", text: tr("back"), onclick: home }));
 }
 
 // view: {id, item, people, fresh}. item is the report just sent, used until the first update arrives.
@@ -52,14 +53,14 @@ export function jobPanel(host, view) {
   const refunds = h("div", { class: "refunds" });
   host.className = "jobview";
   const history = h("details", { class: "history" }, h("summary", { text: tr("history") }), when);
+  history.append(h("p", { class: "soft", text: recordNote(about) }));
   const own = !about.card_id && !about.urgent && view.item?.text;   // sent without an issue: show what was written
   host.replaceChildren(...[note, head(about, note ? "h2" : "h1"), own && h("blockquote", { class: "quote", text: own }),
     h("section", { class: "progress" }, strip.el, h("div", { class: "now" }, words, count)), ask,
     about.card_id === "rail-no-cooling" && h("aside", { class: "evidence" }, icon("doc"), h("span", { text: tr("now_evidence") }),
       tteButton({ tripId: about.trip_id, unit: about.unit, firstAt: () => updates.get(view.id)?.first_at })),
-    refunds,
-    h("section", { class: "record" }, history, share, done, h("p", { class: "soft", text: recordNote(about) })),
-    h("button", { class: "btn quiet", type: "button", text: tr("back"), onclick: home })].filter(Boolean));
+    h("section", { class: "record" }, history, share, done),
+    refunds].filter(Boolean));
   if (note) setText(noteText, saved(view.people));
   mountRefunds(refunds, view.id, about.urgent, about.card_id);
 

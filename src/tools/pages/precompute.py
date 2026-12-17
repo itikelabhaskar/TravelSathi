@@ -17,6 +17,7 @@ import numpy as np
 
 ROOT = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(ROOT))
+DATA = ROOT / "evaluation" if (ROOT / "evaluation").is_dir() else ROOT.parent / "evaluation"
 
 from app.config import load_settings  # noqa: E402
 from app.content import load_content  # noqa: E402
@@ -50,7 +51,7 @@ def collect(content) -> tuple[dict[str, set[str]], dict[str, set[str]]]:
         if key.startswith(("ask_rail_", "ask_air_")):   # the example questions on the rights screen
             questions[key.split("_")[1]].update(by_lang.values())
     for name in ("fresh.csv", "tune.csv"):   # never evaluation/blind*, never .local/sealed
-        with open(ROOT / "evaluation" / name, encoding="utf-8", newline="") as f:
+        with open(DATA / name, encoding="utf-8", newline="") as f:
             for row in csv.DictReader(f):
                 reports[row["mode"]].add(row["text"])
     for rule in content.rules.values():
@@ -86,9 +87,7 @@ def main() -> None:
         for raw in sorted(texts):
             text = _clean(raw)
             found = matcher.search_rights(text, mode)
-            out[text] = {"found": bool(found.rules or found.passages),
-                         "matches": [{"rule_id": s.id, "score": round(s.score, 4)} for s in found.rules],
-                         "passages": [{"id": s.id, "score": round(s.score, 4)} for s in found.passages]}
+            out[text] = found.response()
     data = {"prefix": PREFIX, "suggest": suggest, "rules": rules}
     OUT.write_text(json.dumps(data, ensure_ascii=False, separators=(",", ":")), encoding="utf-8")
     n = sum(len(v) for v in suggest.values())

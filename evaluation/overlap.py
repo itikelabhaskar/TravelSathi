@@ -13,6 +13,7 @@ from difflib import SequenceMatcher
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
+SOURCE = ROOT / "src" if (ROOT / "src/app").is_dir() else ROOT
 TUNING = [ROOT / "evaluation" / "fresh.csv", ROOT / "evaluation" / "tune.csv",
           ROOT / "TravelSathi" / "replay.csv", ROOT / "TravelSathi" / "cards_test" / "heldout.csv"]
 CHAR_LIMIT = 0.75
@@ -53,7 +54,7 @@ def card_phrases(cards_path: Path) -> list[str]:
 
 
 def main() -> int:
-    path = Path(sys.argv[1]) if len(sys.argv) > 1 else ROOT / "app" / "content" / "cards.json"
+    path = Path(sys.argv[1]) if len(sys.argv) > 1 else SOURCE / "app" / "content" / "cards.json"
     hits = find_overlaps(card_phrases(path), tuning_texts())
     for p, t in hits:
         print(f"COPY? {p!r}  ~  {t!r}")

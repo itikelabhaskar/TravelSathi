@@ -11,7 +11,7 @@ const LANGS = [["en", "English"], ["hi", "हिन्दी"], ["ta", "தம�
 const story = new URLSearchParams(location.search).has("story");
 const replay = document.documentElement.hasAttribute("data-replay");
 const systemAlerts = !story && !replay;
-const POLL_MS = 10000;
+const POLL_MS = story ? 2000 : 10000;
 const KEY = story ? "ts-crew-story:" : "ts-crew:";
 const store = {
   get(k) { try { return localStorage.getItem(KEY + k); } catch { return null; } },
@@ -81,10 +81,10 @@ function choose(p) {
   if (p) S.tripId = p.trip_id;
   store.set("staff", p?.id);
   const url = new URL(location.href);
-  if (url.searchParams.has("staff")) {
-    url.searchParams.delete("staff");
-    history.replaceState(history.state, "", url);
-  }
+  store.set("trip", S.tripId);
+  url.searchParams.delete("staff");
+  if (url.searchParams.has("trip") && S.tripId) url.searchParams.set("trip", S.tripId);
+  history.replaceState(history.state, "", url);
   S.seen = null;
   S.jobs = [];
   S.synced = null;
@@ -143,7 +143,7 @@ async function act(r, status, btn) {
   btn.setAttribute("aria-busy", "true");
   r.accept.disabled = r.fixed.disabled = true;
   try {
-    await api(`/api/jobs/${r.id}/status`, { status });
+    await api(`/api/jobs/${r.id}/status`, { status, staff_id: S.me.id });
   } catch {
     r.error.textContent = T("failed");
     r.error.hidden = false;
@@ -201,7 +201,7 @@ function patchRow(r, job) {
   // The first repair starts with acceptance. If it failed, the same crew may
   // confirm another attempt without sending the job back through dispatch.
   r.fixed.hidden = job.status === "open" && !isAgain;
-  r.btns.hidden = job.status === "fixed";
+  r.btns.hidden = job.status === "fixed" || Boolean(owner && owner.id !== S.me.id);
   r.fixed.classList.toggle("ghost", job.status === "open");
 }
 
@@ -212,8 +212,15 @@ function paintSaid(r, job) {
   const shown = typed.slice(-3);
   const kids = [];
   for (const rep of shown) {
-    kids.push(h("div", { class: "q" }, h("span", { class: "lang-tag", text: writtenName(written(rep), S.lang) }), h("blockquote", { lang: rep.lang, text: `“${rep.text}”` }),
-        rep.lang !== "en" && whatEn(job) ? h("p", { class: "gist" }, h("b", { text: T("in_english") + ": " }), whatEn(job)) : null));
+    kids.push(h("div", { class: "q" },
+      h("span", { class: "lang-tag", text: writtenName(written(rep), S.lang) }),
+      h("blockquote", { lang: rep.lang, text: `“${rep.text}”` })));
+  }
+  if (shown.some(rep => rep.lang !== "en") && whatEn(job)) {
+    kids.push(h("p", { class: "gist" }, h("b", { text: T("in_english") + ": " }), whatEn(job)));
+  }
+  if (typed.length && typed.length < reps.length) {
+    kids.push(h("p", { class: "joined-note", text: T("without_text", { n: reps.length - typed.length }) }));
   }
   if (!typed.length) kids.push(h("p", { class: "gist", text: T("picture_only") }));
   if (typed.length > shown.length) kids.push(h("p", { class: "gist", text: T("more_quotes", { n: typed.length - shown.length }) }));
@@ -269,7 +276,7 @@ function showBanner(text, urgent) {
   bannerEl.replaceChildren(icon(urgent ? "alert" : "bell"), h("p", { text }), h("button", { type: "button", id: "banner-close", text: T("dismiss"), onclick: hideBanner }));
   bannerEl.hidden = false;
   clearTimeout(S.bannerTimer);
-  S.bannerTimer = setTimeout(hideBanner, 15000);
+  S.bannerTimer = setTimeout(hideBanner, story ? 3200 : 15000);
 }
 function hideBanner() { bannerEl.hidden = true; clearTimeout(S.bannerTimer); }
 
@@ -361,7 +368,7 @@ async function start() {
   const wanted = new URLSearchParams(location.search).get("staff") || store.get("staff");
   const linked = new URLSearchParams(location.search).get("trip");   // from the landing page: this trip's crew, not the last one used
   S.me = S.staff.find((p) => p.id === wanted && p.trip_id && (!S.content.trips[linked] || p.trip_id === linked)) || null;
-  S.tripId = S.me?.trip_id || linked;
+  S.tripId = S.me?.trip_id || linked || store.get("trip");
   render();
   if (replay) window.addEventListener("storage", e => {
     if (e.key === (story ? "travelsathi-story-state" : "travelsathi-pages-state")) poll();

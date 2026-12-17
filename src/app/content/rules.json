@@ -7,6 +7,7 @@
    "source":"https://contents.irctc.co.in/en/RefundCancellationRules.pdf#page=5","clause":"IRCTC refund rules, clause 9"},
   {"id":"R-LATE","mode":"rail","checkable":true,"facts":["delay_minutes","travelled","train_departed"],
    "examples":[
+    "My train is running several hours behind schedule. I will not board and want my fare back.",
     "రైలు గంటల తరబడి ఆలస్యంగా నడుస్తోంది. ప్రయాణం మానుకుంటే టికెట్ డబ్బులు తిరిగి ఇస్తారా?",
     "ரயில் பல மணி நேரம் தாமதமாக இருந்ததால் பயணம் செய்யவில்லை. டிக்கெட் கட்டணம் திரும்பக் கிடைக்குமா?",
     "मेरी ट्रेन कई घंटे लेट है और मैं इसमें नहीं बैठूँगा। पैसे वापस चाहिए।"
@@ -20,6 +21,7 @@
    "source":"https://contents.irctc.co.in/en/RefundCancellationRules.pdf#page=4","clause":"IRCTC refund rules, clause 5(a)"},
   {"id":"R-CONNECT","mode":"rail","checkable":false,"facts":[],
    "examples":[
+    "The first train arrived late and I missed my second train. Can I claim a refund on that linked ticket?",
     "రైలు ఆలస్యంతో కనెక్షన్ రైలు మిస్ అయింది. రెండో టికెట్ డబ్బులు వస్తాయా?",
     "ரயில் தாமதத்தால் அடுத்த ரயிலை விட்டுவிட்டேன். இரண்டாவது டிக்கெட்டுக்கு பணம் கிடைக்குமா?",
     "देरी की वजह से कनेक्शन छूट गया। दूसरी ट्रेन के टिकट का रिफंड मिलेगा?"
@@ -56,7 +58,7 @@
    "title":{"en":"Refund not paid yet: time limits","hi":"रिफ़ंड नहीं मिला: समय सीमा","ta":"பணம் இன்னும் வரவில்லை: கால வரம்பு","te":"వాపసు ఇంకా రాలేదు: గడువు", "mr":"परतावा अजून मिळाला नाही: मुदत"},
    "source":"https://www.dgca.gov.in/digigov-portal/Upload?attachId=cuYJ%2FdQQ6Gx93z%2Fwchd5xw%3D%3D&flag=iframeAttachView#page=2","clause":"DGCA Section 3, Series M, Part II, 3(a) to (d)"}
  ],
- "decoys": ["A problem with my hotel room or hotel booking.","My bus was late or cancelled and I want my money back.","The taxi or auto driver overcharged me.","I have a question about passports or visas.","What will the weather be tomorrow?","How do I cook this recipe?","A question about school, college or a scholarship.","I lost my phone or keys.","How do I book a ticket or order food?","Can I bring a pet or extra luggage?"],
+ "decoys": ["Does this flight have Wi-Fi or power sockets for my phone?","विमान में इंटरनेट और मोबाइल चार्ज करने की सुविधा है?","What is the platform number for the next train?","A problem with my hotel room or hotel booking.","My bus was late or cancelled and I want my money back.","The taxi or auto driver overcharged me.","I have a question about passports or visas.","What will the weather be tomorrow?","How do I cook this recipe?","A question about school, college or a scholarship.","I lost my phone or keys.","How do I book a ticket or order food?","Can I bring a pet or extra luggage?"],
  "facts": {
   "ac_failed_on_my_trip":{"type":"bool","q":{"en":"Did the AC fail while you were travelling?","hi":"क्या आपकी यात्रा के दौरान एसी बंद था?","ta":"நீங்கள் பயணிக்கும்போது ஏசி பழுதானதா?","te":"మీరు ప్రయాణిస్తున్నప్పుడు ఏసీ పనిచేయలేదా?", "mr":"तुमच्या प्रवासात एसी बंद पडला होता का?"}},
   "still_on_train":{"type":"bool","q":{"en":"Are you still on the train?","hi":"क्या आप अभी ट्रेन में हैं?","ta":"நீங்கள் இன்னும் ரயிலில் இருக்கிறீர்களா?","te":"మీరు ఇంకా రైలులో ఉన్నారా?", "mr":"तुम्ही अजून ट्रेनमध्ये आहात का?"}},

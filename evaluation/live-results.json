@@ -1,9 +1,9 @@
 {
-  "checked_at": "2026-12-16T22:28:44+00:00",
+  "checked_at": "2026-12-17T10:29:53+00:00",
   "model": "param2-embedding",
   "backend": "api",
-  "calls_before": 13,
-  "calls_after": 22,
+  "calls_before": 14,
+  "calls_after": 23,
   "cases": [
     {
       "route": "suggest",
@@ -15,7 +15,7 @@
         "rail-no-cooling",
         "rail-too-cold"
       ],
-      "elapsed_ms": 110,
+      "elapsed_ms": 125,
       "sure": true,
       "ask_urgent": false
     },
@@ -29,7 +29,7 @@
         "rail-no-cooling",
         "rail-too-cold"
       ],
-      "elapsed_ms": 93,
+      "elapsed_ms": 110,
       "sure": true,
       "ask_urgent": false
     },
@@ -43,7 +43,7 @@
         "rail-no-cooling",
         "rail-too-cold"
       ],
-      "elapsed_ms": 94,
+      "elapsed_ms": 109,
       "sure": true,
       "ask_urgent": false
     },
@@ -57,7 +57,7 @@
         "rail-no-water",
         "rail-dirty-toilet"
       ],
-      "elapsed_ms": 188,
+      "elapsed_ms": 109,
       "sure": true,
       "ask_urgent": false
     },
@@ -71,7 +71,7 @@
         "air-bag-missing",
         "air-belt"
       ],
-      "elapsed_ms": 109,
+      "elapsed_ms": 110,
       "sure": true,
       "ask_urgent": false
     },
@@ -85,7 +85,7 @@
         "air-wheelchair",
         "air-medical"
       ],
-      "elapsed_ms": 94,
+      "elapsed_ms": 93,
       "sure": true,
       "ask_urgent": false
     },
@@ -98,7 +98,12 @@
       "returned": [
         "R-AC"
       ],
-      "elapsed_ms": 109
+      "elapsed_ms": 110,
+      "passages": [
+        "P-ACFAIL",
+        "P-LOWERCLASS"
+      ],
+      "clarification": false
     },
     {
       "route": "rules/search",
@@ -109,7 +114,11 @@
       "returned": [
         "A-NAME"
       ],
-      "elapsed_ms": 125
+      "elapsed_ms": 125,
+      "passages": [
+        "Q-NAME"
+      ],
+      "clarification": false
     },
     {
       "route": "rules/search",
@@ -118,7 +127,9 @@
       "text": "Where do I return the room key after checking out of my hotel?",
       "expected": null,
       "returned": [],
-      "elapsed_ms": 94
+      "elapsed_ms": 125,
+      "passages": [],
+      "clarification": false
     }
   ]
 }

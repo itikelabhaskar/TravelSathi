@@ -382,8 +382,8 @@ def test_api_health_distinguishes_a_warm_index_from_a_working_api(emb):
 
 
 def test_identifiers_are_cleaned_for_every_live_query_and_storage(client, emb):
-    raw = "AC B३, PNR Z7Y8X9, ID २३४५ ६७८९ १२३४, foo@example.org"
-    safe = "AC B3, PNR [PNR], ID [ID], [email]"
+    raw = "AC B३, PNR Z7Y8X9 · booking ref aBcDef · PNR abcdef, ID २३४५ ६७८९ १२३४, foo@example.org"
+    safe = "AC B3, PNR [PNR] · booking ref [PNR] · PNR [PNR], ID [ID], [email]"
     emb.log.clear()
     assert report(client, text=raw).status_code == 200
     for endpoint, fields in [
@@ -394,3 +394,14 @@ def test_identifiers_are_cleaned_for_every_live_query_and_storage(client, emb):
         assert client.post("/api/" + endpoint, json={"text": raw, **fields}).status_code == 200
     assert emb.log == [safe] * 4
     assert client.get("/api/jobs").json()["jobs"][0]["reports"][0]["text"] == safe
+
+
+def test_crew_acceptance_claims_only_an_available_job_on_the_same_trip(client):
+    job = report(client).json()["job_id"]
+    path = f"/api/jobs/{job}/status"
+    assert client.post(path, json={"status": "accepted", "staff_id": "S-CAB-1"}).status_code == 409
+    result = client.post(path, json={"status": "accepted", "staff_id": "S-ELE-1"}).json()
+    assert result["assigned_to"] == "S-ELE-1" and result["accepted_at"] == result["assigned_at"]
+    assert client.post(path, json={"status": "accepted", "staff_id": "S-TTE-1"}).status_code == 409
+    assert client.post(path, json={"status": "fixed", "staff_id": "S-TTE-1"}).status_code == 409
+    assert client.post(path, json={"status": "fixed", "staff_id": "S-ELE-1"}).json()["assigned_to"] == "S-ELE-1"

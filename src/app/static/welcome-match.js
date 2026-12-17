@@ -52,7 +52,8 @@ function issues(c, r) {
 function passage(c, r) {
   const p = c.passages.find((x) => x.id === r.passages?.[0]?.id);
   if (!p) return [h("p", { class: "verdict unsure", text: "No official rule is close enough, so the app says so." })];
-  return [h("p", { class: "extract" }, h("b", { text: p.title.en }), h("q", { text: p.text })),
+  return [h("p", { class: "extract" }, h("b", { text: p.title.en }), h("span", { text: p.text })),
+    ...(p.update_url ? [h("a", { href: p.update_url, target: "_blank", rel: "noopener", text: "Railways update · March 2026" })] : []),
     h("p", { class: "verdict" }, `${p.document}, ${p.clause}. `, h("a", { href: p.source, target: "_blank", rel: "noopener", text: `Read page ${p.page}` }))];
 }
 
@@ -61,7 +62,7 @@ async function match(example) {
   said.textContent = example.text;
   said.lang = example.lang || "";
   gloss.textContent = example.gloss || "";
-  by.textContent = example.rights ? "Param 2 compares the question with the official rule documents" : "Param 2 compares the meaning with 22 known issues";
+  by.textContent = example.rights ? "Param 2 finds a matching rule summary" : "Param 2 compares the meaning with 22 known issues";
   for (const b of box.querySelectorAll(".picks button")) b.setAttribute("aria-pressed", String(b.dataset.text === example.text));
   result.classList.add("busy");
   let found;

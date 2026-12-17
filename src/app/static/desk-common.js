@@ -4,9 +4,10 @@ import { api, h } from "./api.js";
 
 export const desk = { content: null, staff: [], officer: null, cards: new Map(), trips: new Map(), tripList: [] };
 
+const deskKey = new URLSearchParams(location.search).has("story") ? "ts-desk-story:" : "ts-desk:";
 export const store = {
-  get(k) { try { return localStorage.getItem("ts-desk:" + k); } catch { return null; } },
-  set(k, v) { try { localStorage.setItem("ts-desk:" + k, v); } catch { /* storage blocked */ } },
+  get(k) { try { return localStorage.getItem(deskKey + k); } catch { return null; } },
+  set(k, v) { try { localStorage.setItem(deskKey + k, v); } catch { /* storage blocked */ } },
 };
 
 const SVG = "http://www.w3.org/2000/svg";

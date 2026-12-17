@@ -111,7 +111,7 @@ select{padding:8px 10px;margin-left:6px;font:600 14px DM,system-ui;min-height:44
 .param progress::-webkit-progress-value{background:var(--jade)}
 .param progress::-moz-progress-bar{background:var(--jade)}
 .verdict{margin-top:12px;font-size:15px;color:var(--muted)}.verdict.unsure{color:#8a4b00}
-.extract b{display:block;margin-bottom:5px}.extract q{font-size:15px;line-height:1.5}
+.extract b{display:block;margin-bottom:5px}.extract span{font-size:15px;line-height:1.5}
 .own{margin-top:16px;padding-top:14px;border-top:1px solid var(--edge)}
 .own div{display:flex;gap:8px;margin-top:6px}
 .own input{flex:1;min-width:0;min-height:48px;padding:8px 14px;border:1px solid var(--edge);border-radius:14px;font:500 16px system-ui,sans-serif;color:var(--ink)}

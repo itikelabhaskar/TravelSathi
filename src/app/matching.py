@@ -20,7 +20,7 @@ CARD_INSTRUCTION = "Cluster identical physical maintenance, delay, or safety iss
 QUERY_INSTRUCTION = "Retrieve text based on user query."
 MAX_RULES = 3
 MAX_PASSAGES = 2
-PASSAGE_MARGIN = 0.02   # how far behind a rule a passage on an uncovered topic may be and still lead
+PASSAGE_MARGIN = 0.02  # keep both paths when the evidence is close
 TEMPERATURE = 0.03  # softmax temperature on centred cosine scores
 SURE_SHARE = 0.5  # the best card must hold at least this share (and more than the off-topic part)
 ASK_URGENT_SHARE = 0.2  # ask the urgent question when the urgent cards together hold this share
@@ -44,10 +44,28 @@ class Suggestion:
 class Rights:
     rules: list[Scored]
     passages: list[Scored]
+    clarify: bool = False
+
+    def response(self) -> dict:
+        """Keep live and saved search results identical, including close calls."""
+        items = [{"id": p.id, "score": round(p.score, 4)} for p in self.passages]
+        if self.clarify:
+            items[0]["alternative"] = True
+        return {"found": bool(self.rules or items),
+                "matches": [{"rule_id": r.id, "score": round(r.score, 4)} for r in self.rules],
+                "passages": items}
 
 
 def _best_first(scores: dict[str, float]) -> list[Scored]:
     return [Scored(k, v) for k, v in sorted(scores.items(), key=lambda kv: -kv[1])]
+
+
+def passage_texts(p: dict) -> list[str]:
+    """Use both the policy terminology and one passenger phrasing per topic."""
+    texts = [f"{p['title']['en']}. {p['text']}"]
+    if p.get("example"):
+        texts.append(p["example"])
+    return texts
 
 
 class Matcher:
@@ -73,9 +91,10 @@ class Matcher:
         self._rule_vecs = vectors[:len(self._rule_ids)]
         self._rule_decoys = vectors[len(self._rule_ids):len(docs)]
         self._variants = [(rid, vector) for (rid, _), vector in zip(variants, vectors[len(docs):])]
-        # Verbatim extracts of the official documents, for questions the interactive rules do not cover.
-        self._passages = list(content.passages.values())
-        texts = [mask(f"{p['title']['en']}. {p['text']}") for p in self._passages]
+        # Source-linked summaries of official documents, for questions the interactive rules do not cover.
+        entries = [(p["id"], mask(text)) for p in content.passages.values() for text in passage_texts(p)]
+        self._passage_ids = [pid for pid, _ in entries]
+        texts = [text for _, text in entries]
         self._passage_vecs = embedder.embed(texts, None, "rules") if texts else None
 
     def _centre(self, vectors: np.ndarray) -> np.ndarray:
@@ -114,16 +133,17 @@ class Matcher:
     def search_rights(self, text: str, mode: str) -> Rights:
         """Interactive rules and official passages for one question, from one model call.
 
-        An interactive rule leads unless the closest passage is about something no rule covers
-        (a waitlisted ticket, say) and is about as close to the question.
+        Compare the actual displayed scores. A nearby summary must never hide
+        the calculator. Keep close alternatives available for the passenger.
         """
         query = self._query(text)
         rules, passages = self._rules(query, mode), self._search_passages(query, mode)
-        if passages and not self._content.passages[passages[0].id].get("rule"):
-            closest = max((float(v @ query) for rid, v in zip(self._rule_ids, self._rule_vecs)
-                           if self._content.rules[rid]["mode"] == mode), default=-1.0)
-            if passages[0].score >= closest - PASSAGE_MARGIN:
-                rules = []
+        if rules and passages and not self._content.passages[passages[0].id].get("rule"):
+            gap = passages[0].score - rules[0].score
+            # A passenger can disambiguate two plausible events. A summary that
+            # scores higher must not erase an independently qualified rule.
+            if gap >= -PASSAGE_MARGIN:
+                return Rights(rules, passages, clarify=True)
         return Rights(rules, passages)
 
     def _query(self, text: str) -> np.ndarray:
@@ -133,7 +153,10 @@ class Matcher:
     def _search_passages(self, query: np.ndarray, mode: str) -> list[Scored]:
         if self._passage_vecs is None:
             return []
-        scores = {p["id"]: float(v @ query) for p, v in zip(self._passages, self._passage_vecs) if p["mode"] == mode}
+        scores = {}
+        for pid, score in zip(self._passage_ids, self._passage_vecs @ query):
+            if self._content.passages[pid]["mode"] == mode:
+                scores[pid] = max(scores.get(pid, -1.0), float(score))
         floor = max(self._content.passage_cutoff, float((self._rule_decoys @ query).max()))
         return [s for s in _best_first(scores)[:MAX_PASSAGES] if s.score >= floor]
 

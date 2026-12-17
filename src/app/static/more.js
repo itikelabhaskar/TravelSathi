@@ -32,7 +32,7 @@ export function rights(screen, view) {
     onclick: () => { browse.hidden = false; toggle.hidden = true; browse.scrollIntoView({ block: "start" }); } });
   browse.before(toggle);
   function syncBrowse() {
-    const matched = !!out.querySelector(".rule, .official");
+    const matched = !!out.querySelector(".rule, .official, .topics");
     examples.hidden = matched;
     browse.hidden = matched;
     toggle.hidden = !matched;
@@ -43,6 +43,40 @@ export function rights(screen, view) {
 
 function results(out, r) {
   if (!r.found) { out.append(h("p", { class: "note", text: tr(replay ? "manual_note" : "no_match") })); return; }
+  // Similar language can describe different events (e.g. cancelling versus a late train).
+  // Ask before opening a calculator. The second path only displays the cited summary.
+  const alternative = r.passages?.find(p => p.alternative);
+  if (alternative && r.matches.length) {
+    const rule = app.C.rules.find(x => x.id === r.matches[0].rule_id);
+    const note = app.C.passages.find(x => x.id === alternative.id);
+    // When the clause clearly wins, show it immediately. Keep the secondary
+    // calculator reachable without presenting it as part of the same rule.
+    if (alternative.score - r.matches[0].score > 0.02) {
+      official(out, r.passages);
+      const other = h("div", { class: "results" });
+      const details = h("details", { class: "alt-rule" }, h("summary", { text: tr("other_rules") }), other);
+      details.addEventListener("toggle", () => {
+        if (details.open && !other.childElementCount) results(other, { ...r, passages: [] });
+      });
+      out.append(details);
+      return;
+    }
+    const answer = h("div", { class: "results", "aria-live": "polite" });
+    const choices = h("div", { class: "topics" }, h("h2", { text: tr("which_event") }));
+    const candidates = alternative.score > r.matches[0].score ? [note, rule] : [rule, note];
+    for (const option of candidates) {
+      choices.append(h("button", { class: "topic", type: "button", "aria-pressed": "false",
+        text: say(option.title), onclick: e => {
+          for (const b of choices.querySelectorAll("button")) b.setAttribute("aria-pressed", String(b === e.currentTarget));
+          answer.replaceChildren();
+          if (option === rule) results(answer, { ...r, passages: [] });
+          else official(answer, r.passages);
+          answer.scrollIntoView({ block: "nearest" });
+        } }));
+    }
+    out.append(choices, answer);
+    return;
+  }
   for (const [index, m] of r.matches.entries()) {
     const rule = app.C.rules.find((x) => x.id === m.rule_id);
     if (!rule) continue;
@@ -54,15 +88,21 @@ function results(out, r) {
     }
     mountRule(host, { rule, content: app.C, lang: app.lang });
   }
-  official(out, r.passages || []);
+  if (r.matches.length && r.passages?.length) {
+    const sources = h("details", { class: "alt-rule" }, h("summary", { text: tr("official_text") }));
+    official(sources, r.passages, false);
+    out.append(sources);
+  } else official(out, r.passages || []);
 }
 
-// The closest extracts of the official documents, word for word, each with a link to its page.
+// Authored summaries with a direct link to the relevant source page.
 export function official(out, found, searched = true) {
   const passages = found.map((f) => app.C.passages.find((p) => p.id === f.id)).filter(Boolean);
   if (!passages.length) return;
-  out.append(h("section", { class: "official" }, h("h2", { text: tr("official_text") }), searched && h("p", { class: "hint", text: tr("official_note") }),
-    passages.map((p) => h("article", {}, h("h3", { text: say(p.title) }), h("blockquote", { lang: "en", text: p.text }),
+  out.append(h("section", { class: "official" }, out.tagName !== "DETAILS" && h("h2", { text: tr("official_text") }), searched && h("p", { class: "hint", text: tr("official_note") }),
+    passages.map((p, index) => h(index ? "details" : "article", {},
+      h(index ? "summary" : "h3", { text: say(p.title) }), h("p", { class: "summary-text", lang: "en", text: p.text }),
+      p.update_url && h("a", { href: p.update_url, target: "_blank", rel: "noopener", text: tr("rail_update") }),
       h("p", {}, h("cite", { lang: "en", text: `${p.document}, ${p.clause}` }), " ",
         h("a", { href: p.source, target: "_blank", rel: "noopener", text: tr("read_page", { n: p.page }) }))))));
 }

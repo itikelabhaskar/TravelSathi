@@ -15,7 +15,7 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(ROOT))
 
-from app.content import PASSAGE_KEYS, passage  # noqa: E402  (standard library only)
+from app.content import passage, public_passage  # noqa: E402  (standard library only)
 
 STATIC = ROOT / "app" / "static"
 CONTENT = ROOT / "app" / "content"
@@ -43,7 +43,7 @@ def public_content() -> dict:
         "cards": [{k: c[k] for k in ("id", "mode", "label", "urgent", "desk", "due_min") if k in c} for c in cards["cards"]],
         "desks": read("desks.json"), "facts": rules["facts"],
         "rules": [{k: r[k] for k in keys} for r in rules["rules"]],
-        "passages": [{k: passage(p, extracts["documents"])[k] for k in PASSAGE_KEYS} for p in extracts["passages"]],
+        "passages": [public_passage(passage(p, extracts["documents"])) for p in extracts["passages"]],
         "_pages": {"staff": read("staff.json"), "steps": rules["steps"], "card_rules": {c["id"]: c.get("rules", []) for c in cards["cards"]}},
     }
 

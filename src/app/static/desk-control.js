@@ -1,7 +1,7 @@
 // Control room: how many jobs need the officer, the route line with the train and its coaches, a worst-first list
 // and today's numbers.
 import { api, h } from "./api.js";
-import { active, day, desk, icon, plural, store, svg, tip, tripCode, urgentNews, worstFirst } from "./desk-common.js";
+import { active, day, desk, icon, plural, svg, tip, tripCode, urgentNews, worstFirst } from "./desk-common.js";
 import { syncList } from "./desk-row.js";
 
 export const meta = { name: "Control room", path: "" };
@@ -10,18 +10,13 @@ let el = {};
 let rows = new Map();
 let routeSig = "";
 let tripId = null;
-let linked = new URLSearchParams(location.search).get("trip");   // a link to one trip wins once, then the choice is saved
 let again = () => {};
-
-const pickTrip = (id) => (desk.trips.has(id) ? id : desk.tripList[0].id);
 
 export function mount(root, refresh) {
   again = refresh;
   rows = new Map();
   routeSig = "";
-  tripId = pickTrip(linked || store.get("trip"));
-  if (linked) store.set("trip", tripId);
-  linked = null;
+  tripId = desk.tripId;
   el = {};
   el.h1 = h("h1", { class: "big rise", tabindex: "-1" }, "Loading the control room");
   el.h1.style.setProperty("--d", "1");
@@ -58,7 +53,7 @@ export function mount(root, refresh) {
 function choose(id) {
   if (id === tripId) return;
   tripId = id;
-  store.set("trip", id);
+  desk.selectTrip(id);
   for (const b of el.trips.querySelectorAll(".trip")) b.setAttribute("aria-pressed", String(b.dataset.trip === id));
   for (const r of rows.values()) r.el.remove();
   rows = new Map();

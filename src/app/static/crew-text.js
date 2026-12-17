@@ -1,6 +1,7 @@
 // Crew phone strings in five languages. Words shared with the staff board (Accept, Fixed, Urgent, passengers) come from staff-text.js.
 // {n}, {h}, {m}, {unit} and {what} are filled in by crew.js.
 export const CREW = {
+  without_text: { en: "{n} joined without typing", hi: "{n} बिना लिखे जुड़े", ta: "{n} பேர் தட்டச்சு செய்யாமல் இணைந்தனர்", te: "{n} మంది టైప్ చేయకుండా చేరారు", mr: "{n} जण न लिहिता सामील झाले" },
   pick_title: { en: "Choose your shift", hi: "अपनी शिफ़्ट चुनें", ta: "பணி நேரத்தைத் தேர்ந்தெடுக்கவும்", te: "మీ షిఫ్ట్ ఎంచుకోండి", mr: "तुमची शिफ्ट निवडा" },
   pick_hint: { en: "Choose a journey, then your name to see passenger reports.", hi: "यात्रियों की शिकायतें देखने के लिए यात्रा और अपना नाम चुनें।", ta: "பயணிகளின் புகார்களைப் பார்க்க பயணத்தையும் உங்கள் பெயரையும் தேர்ந்தெடுக்கவும்.", te: "ప్రయాణికుల ఫిర్యాదులు చూడటానికి ప్రయాణం, మీ పేరు ఎంచుకోండి.", mr: "प्रवाशांच्या तक्रारी पाहण्यासाठी प्रवास आणि मग तुमचे नाव निवडा." },
   roster: { en: "On duty", hi: "ड्यूटी पर", ta: "பணியில்", te: "విధుల్లో ఉన్నవారు", mr: "ड्युटीवर" },

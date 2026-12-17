@@ -191,20 +191,29 @@ class Store(LoopMixin, OpsMixin):
                 raise KeyError(job_id)
             return self._job_dict(row)
 
-    def set_status(self, job_id: int, status: str) -> dict:
-        """Staff move a job: accepted only from open, fixed from open or accepted. Repeating the same status is allowed."""
+    def set_status(self, job_id: int, status: str, staff_id: str | None = None) -> dict:
+        """Record the crew member and transition together, without stealing another assignment."""
         if status not in ("accepted", "fixed"):
             raise ValueError("status must be accepted or fixed")
         with self._lock, self._db:
-            row = self._db.execute("SELECT status FROM jobs WHERE id = ?", (job_id,)).fetchone()
+            row = self._db.execute("SELECT status, trip_id, assigned_to FROM jobs WHERE id = ?", (job_id,)).fetchone()
             if row is None:
                 raise KeyError(job_id)
+            if staff_id is not None:
+                person = self._content.staff.get(staff_id)
+                if not person or person["trip_id"] != row["trip_id"]:
+                    raise ValueError("choose a crew member on this trip")
+                if row["assigned_to"] not in (None, staff_id):
+                    raise ValueError("this job is assigned to someone else")
             if row["status"] == status:
                 return self.job(job_id)
             if row["status"] not in ("open", "accepted") or (status == "accepted" and row["status"] != "open"):
                 raise ValueError("a fixed job cannot change")
+            now = iso(self._clock())
+            if staff_id and row["assigned_to"] is None:
+                self._db.execute("UPDATE jobs SET assigned_to = ?, assigned_at = ? WHERE id = ?", (staff_id, now, job_id))
             stamp = "accepted_at" if status == "accepted" else "fixed_at"
-            self._db.execute(f"UPDATE jobs SET status = ?, {stamp} = ? WHERE id = ?", (status, iso(self._clock()), job_id))
+            self._db.execute(f"UPDATE jobs SET status = ?, {stamp} = ? WHERE id = ?", (status, now, job_id))
         return self.job(job_id)
 
     def vectors(self, trip_id: str, unit: str) -> list[dict]:

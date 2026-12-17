@@ -189,5 +189,9 @@ function paint() {
       h("span", { class: "grey", text: m.score == null ? " (same words)" : ` similarity ${m.score.toFixed(2)}` }));
   }
   el.empty.hidden = shown.length > 0;
-  if (!shown.length) el.empty.textContent = found ? "No matching reports. Try different words or clear the search." : "No jobs match these filters.";
+  if (!shown.length) {
+    el.empty.textContent = found ? "No matching reports. Try different words or clear the search."
+      : count ? "No jobs match these filters."
+      : jobs.length ? "No open jobs." : "New reports will appear here.";
+  }
 }

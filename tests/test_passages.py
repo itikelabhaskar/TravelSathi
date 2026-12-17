@@ -67,3 +67,27 @@ def test_questions_find_their_passage():
     questions = json.loads((Path(__file__).parents[1] / "evaluation" / "passage-questions.json").read_text(encoding="utf-8"))
     r = evaluate(Matcher(make_embedder(load_settings()), content), content, questions)
     assert r["right_rule_or_passage_shown"] >= 35 and r["off_topic_answered_with_nothing"] == r["off_topic"]
+
+
+@pytest.mark.parametrize("gap, ask", [(-0.04, False), (-0.01, True), (0.01, True), (0.12, True)])
+def test_summary_never_erases_a_qualified_rule(monkeypatch, fake, tiny_content, gap, ask):
+    from app.matching import Scored
+
+    m = Matcher(fake, with_passages(tiny_content, {"id": "P", "doc": "d", "word": "beta"}))
+    monkeypatch.setattr(m, "_rules", lambda *_: [Scored("R-1", 0.75)])
+    monkeypatch.setattr(m, "_search_passages", lambda *_: [Scored("P", 0.75 + gap)])
+    response = m.search_rights("beta", "rail").response()
+    assert response["matches"][0]["rule_id"] == "R-1"
+    assert response["passages"][0].get("alternative", False) is ask
+
+
+def test_dated_cancellation_windows_do_not_reach_the_passenger():
+    from app.content import public_passage
+
+    content = load_content()
+    assert content.passages["P-NOSEAT"]["page"] == 5
+    for pid in ("P-CONFIRMED", "P-LATECANCEL"):
+        card = public_passage(content.passages[pid])
+        assert set(card["title"]) == LANGS
+        assert "hours" not in card["title"]["en"]
+        assert "March 2026" in card["text"] and "pib.gov.in" in card["update_url"]

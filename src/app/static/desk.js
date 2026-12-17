@@ -1,5 +1,6 @@
-// Railway desk entry: officer sign-in (a name from the roster, no password), the three screens by address
+// Operations desk entry: officer sign-in (a name from the roster, no password), the three screens by address
 // (/rail, /rail/queue, /rail/analytics, switched with pushState) and a refresh every 10 s while the tab is visible.
+import { officersFor } from "./roster.js";
 import { api, h } from "./api.js";
 import { board } from "./staff-core.js";
 import { desk, setContent, store } from "./desk-common.js";
@@ -12,10 +13,12 @@ const embedded = window.self !== window.top && new URLSearchParams(location.sear
 if (embedded) {
   document.body.classList.add("embedded-desk");
   document.querySelector(".logo").removeAttribute("href");
-  document.querySelector(".side").append(document.getElementById("live"));
+  const status = document.getElementById("live");
+  status.dataset.tip = "Updates during the guided demo.";
+  document.querySelector(".side").append(status);
 }
 
-const EVERY_MS = 10000;
+const EVERY_MS = embedded ? 2000 : 10000;
 const SCREENS = { control, queue, analytics };
 const screenEl = document.getElementById("screen");
 const crumb = document.getElementById("crumb");
@@ -83,7 +86,7 @@ for (const a of document.querySelectorAll(".nv")) {
     let next = railBase() + (SCREENS[name].meta.path || "");
     if (location.pathname.endsWith(".html")) {
       const q = new URLSearchParams(location.search);
-      for (const filter of ["train", "desk", "status", "overdue"]) q.delete(filter);
+      for (const filter of ["train", "desk", "status", "overdue", "words"]) q.delete(filter);
       if (name === "control") q.delete("screen"); else q.set("screen", name);
       next = location.pathname + (q.toString() ? "?" + q.toString() : "");
     }
@@ -112,9 +115,28 @@ function paintOfficer() {
   document.getElementById("me-div").textContent = o ? o.division : "";
 }
 
+function roster() {
+  return officersFor(desk.trips.get(desk.tripId), desk.staff);
+}
+
+function selectTrip(id) {
+  desk.tripId = id;
+  store.set("trip", id);
+  const url = new URL(location.href);
+  if (url.searchParams.has("trip")) url.searchParams.set("trip", id);
+  url.searchParams.delete("officer");
+  history.replaceState(history.state, "", url);
+  if (!roster().includes(desk.officer)) {
+    desk.officer = null;
+    paintOfficer();
+    pickOfficer();
+  }
+}
+
 function pickOfficer() {
-  const rail = desk.staff.filter((s) => s.division.startsWith("Southern Railway"));
-  const people = rail.length ? rail : desk.staff;
+  const people = roster();
+  const trip = desk.trips.get(desk.tripId);
+  whoDlg.querySelector(".sub").textContent = `${trip.name} · ${trip.date} · Simulation`;
   const list = whoDlg.querySelector(".pick");
   list.replaceChildren(...people.map((s) => {
     const b = h("button", { type: "button", class: "who-opt", "data-staff": s.id, "aria-pressed": String(desk.officer && desk.officer.id === s.id) },
@@ -122,6 +144,9 @@ function pickOfficer() {
     b.addEventListener("click", () => {
       desk.officer = s;
       store.set("officer", s.id);
+      const url = new URL(location.href);
+      url.searchParams.delete("officer");
+      history.replaceState(history.state, "", url);
       paintOfficer();
       whoDlg.close();
     });
@@ -151,8 +176,15 @@ async function start() {
       h("p", { class: "sub", text: `${e.message}. Reload the page to try again.` }));
     return;
   }
-  const wanted = new URLSearchParams(location.search).get("officer") || store.get("officer");
-  desk.officer = desk.staff.find((s) => s.id === wanted) || null;
+  const params = new URLSearchParams(location.search);
+  const wanted = params.get("officer") || store.get("officer");
+  const linked = desk.staff.find(s => s.id === params.get("officer"))?.trip_id;
+  const trip = params.get("trip") || linked || store.get("trip");
+  desk.tripId = desk.trips.has(trip) ? trip : desk.tripList[0].id;
+  desk.selectTrip = selectTrip;
+  store.set("trip", desk.tripId);
+  desk.officer = roster().find(s => s.id === wanted) || null;
+  if (desk.officer) store.set("officer", desk.officer.id);
   paintOfficer();
   show(screenFor(location.pathname), false);
   if (!desk.officer) pickOfficer();

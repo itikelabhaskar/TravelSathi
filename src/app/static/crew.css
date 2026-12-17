@@ -211,3 +211,32 @@ h1,h2,h3{font-family:DM,Anek,var(--body);line-height:1.18}
 @media(min-width:591px) and (max-width:860px){.lang{padding:0 7px}#mode{display:none}}
 @media(min-width:591px) and (max-width:660px){.mast{gap:8px}.lang{padding:0 4px}}
 .q .lang-tag{display:inline-block;margin-bottom:5px;padding:2px 8px;border-radius:7px;background:var(--mint);color:var(--jade);font-size:12.5px;font-weight:650}
+
+/* In the guided tour, keep the repair and the action in the same viewport. */
+.story{scrollbar-width:thin;scrollbar-color:#bed2c9 transparent}
+.story body{padding-bottom:14px}
+.story .queue .shift .ticket{min-height:72px;padding:10px 14px;gap:2px}
+.story .ticket .destination{font-size:21px}
+.story .ticket time{position:absolute;right:12px;bottom:11px}
+.story .who{padding:4px 0 8px}
+.story .work-head{margin:0}
+.story .seg button{min-height:38px}
+.story .work .job,.story .empty{margin-top:10px;padding:15px}
+.story .work .facts{margin:8px 0}
+.story .btns{margin-top:10px}
+.story .q .lang-tag{margin:0 6px 0 0;vertical-align:middle}
+.story .q blockquote{display:inline}
+.story .job .said{padding-top:8px}
+.story .empty{padding-block:24px}
+@media(max-height:620px){
+  .story .queue .shift .ticket{min-height:48px;padding-block:7px}
+  .story .ticket time,.story .shift .destination{display:none}
+  .story .work-head{display:none}
+  .story .app{padding-top:7px}
+  .story .seg{padding:3px}
+}
+@media(max-width:365px){.story .ticket time{display:none}}
+
+.joined-note{font-size:14px;color:var(--sub)}
+.story:lang(en) .said .gist:not(:only-child){display:none}
+.story .mast,.story .queue,.story .shift .ticket,.story .job{animation:none}

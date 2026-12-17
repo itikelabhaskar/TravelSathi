@@ -1,0 +1,217 @@
+{
+  "checked_at": "2026-12-17T10:29:52+00:00",
+  "model": "param2-embedding",
+  "backend": "api",
+  "calls_before": 1,
+  "calls_after": 14,
+  "cases": [
+    {
+      "route": "rules/search",
+      "language": "te",
+      "mode": "rail",
+      "text": "నా రైలు 4 గంటలు ఆలస్యమైంది, నేను ప్రయాణం చేయకపోతే టికెట్ డబ్బులు వెనక్కి వస్తాయా?",
+      "expected": "R-LATE",
+      "returned": [
+        "R-LATE",
+        "R-CONNECT",
+        "R-CANCEL"
+      ],
+      "elapsed_ms": 219,
+      "passages": [
+        "P-LATECANCEL",
+        "P-WAITLIST"
+      ],
+      "clarification": false
+    },
+    {
+      "route": "rules/search",
+      "language": "ta",
+      "mode": "rail",
+      "text": "ரயில் நான்கு மணி நேரம் தாமதமாக வருகிறது. நான் போகவில்லை. பணத்தைத் திரும்பப் பெற முடியுமா?",
+      "expected": "R-LATE",
+      "returned": [
+        "R-LATE",
+        "R-CONNECT",
+        "R-CANCEL"
+      ],
+      "elapsed_ms": 141,
+      "passages": [
+        "P-LATECANCEL",
+        "P-TRAINCANCEL"
+      ],
+      "clarification": false
+    },
+    {
+      "route": "rules/search",
+      "language": "hi",
+      "mode": "rail",
+      "text": "ट्रेन साढ़े तीन घंटे देर से आएगी। अगर मैं न जाऊँ तो पूरा किराया मिलेगा?",
+      "expected": "R-LATE",
+      "returned": [
+        "R-LATE",
+        "R-CONNECT",
+        "R-CANCEL"
+      ],
+      "elapsed_ms": 125,
+      "passages": [
+        "P-TRAINLATE",
+        "P-NOSEAT"
+      ],
+      "clarification": false
+    },
+    {
+      "route": "rules/search",
+      "language": "en",
+      "mode": "rail",
+      "text": "Our departure is four hours late and we have decided to skip the trip. Can we get a refund?",
+      "expected": "R-LATE",
+      "returned": [
+        "R-LATE",
+        "R-CONNECT",
+        "R-AC"
+      ],
+      "elapsed_ms": 109,
+      "passages": [
+        "P-LATECANCEL",
+        "P-NOSEAT"
+      ],
+      "clarification": true
+    },
+    {
+      "route": "rules/search",
+      "language": "te",
+      "mode": "rail",
+      "text": "మొదటి రైలు ఆలస్యంగా రావడంతో తర్వాత ఎక్కాల్సిన రైలు వెళ్లిపోయింది. దాని డబ్బులు తిరిగి వస్తాయా?",
+      "expected": "R-CONNECT",
+      "returned": [
+        "R-CONNECT",
+        "R-LATE",
+        "R-CANCEL"
+      ],
+      "elapsed_ms": 156,
+      "passages": [
+        "P-TRAINCANCEL",
+        "P-MIDWAY"
+      ],
+      "clarification": false
+    },
+    {
+      "route": "rules/search",
+      "language": "ta",
+      "mode": "rail",
+      "text": "முதல் ரயில் தாமதமானதால் இணைப்பு ரயிலைத் தவறவிட்டேன். என்ன செய்யலாம்?",
+      "expected": "R-CONNECT",
+      "returned": [
+        "R-CONNECT",
+        "R-LATE"
+      ],
+      "elapsed_ms": 172,
+      "passages": [
+        "P-CONNECT",
+        "P-TRAINLATE"
+      ],
+      "clarification": false
+    },
+    {
+      "route": "rules/search",
+      "language": "hi",
+      "mode": "rail",
+      "text": "पहली ट्रेन देर से पहुंची और मेरी अगली गाड़ी छूट गई। उसका पैसा कैसे मिलेगा?",
+      "expected": "R-CONNECT",
+      "returned": [
+        "R-CONNECT",
+        "R-LATE",
+        "R-CANCEL"
+      ],
+      "elapsed_ms": 172,
+      "passages": [
+        "P-MIDWAY",
+        "P-TRAINLATE"
+      ],
+      "clarification": false
+    },
+    {
+      "route": "rules/search",
+      "language": "en",
+      "mode": "rail",
+      "text": "My incoming train ran late and the connecting service left without me. What can I claim?",
+      "expected": "R-CONNECT",
+      "returned": [
+        "R-CONNECT",
+        "R-LATE",
+        "R-CANCEL"
+      ],
+      "elapsed_ms": 125,
+      "passages": [
+        "P-TRAINLATE",
+        "P-CONNECT"
+      ],
+      "clarification": false
+    },
+    {
+      "route": "rules/search",
+      "language": "te",
+      "mode": "rail",
+      "text": "రైల్వే వాళ్లు రైలును రద్దు చేశారు. నా సొమ్ము వెనక్కి రావాలంటే ఏం చెయ్యాలి?",
+      "expected": "R-CANCEL",
+      "returned": [
+        "R-CANCEL"
+      ],
+      "elapsed_ms": 109,
+      "passages": [
+        "P-TRAINCANCEL",
+        "P-TRAINLATE"
+      ],
+      "clarification": false
+    },
+    {
+      "route": "rules/search",
+      "language": "te",
+      "mode": "rail",
+      "text": "మేము ప్రయాణిస్తున్న బోగీలో ఏసీ ఆగిపోయింది. టికెట్ ధరలో తేడా తిరిగి ఇస్తారా?",
+      "expected": "R-AC",
+      "returned": [
+        "R-AC"
+      ],
+      "elapsed_ms": 438,
+      "passages": [
+        "P-ACFAIL",
+        "P-LOWERCLASS"
+      ],
+      "clarification": false
+    },
+    {
+      "route": "rules/search",
+      "language": "en",
+      "mode": "rail",
+      "text": "Which team won the cricket tournament this season?",
+      "expected": null,
+      "returned": [],
+      "elapsed_ms": 125,
+      "passages": [],
+      "clarification": false
+    },
+    {
+      "route": "rules/search",
+      "language": "te",
+      "mode": "rail",
+      "text": "ఈ రోజు ఐపీఎల్ క్రికెట్ మ్యాచ్ ఎక్కడ జరుగుతుంది మరియు స్కోరు ఎంత?",
+      "expected": null,
+      "returned": [],
+      "elapsed_ms": 109,
+      "passages": [],
+      "clarification": false
+    },
+    {
+      "route": "rules/search",
+      "language": "hi",
+      "mode": "rail",
+      "text": "होटल के कमरे की चाबी खो गई, अब क्या करूँ?",
+      "expected": null,
+      "returned": [],
+      "elapsed_ms": 125,
+      "passages": [],
+      "clarification": false
+    }
+  ]
+}

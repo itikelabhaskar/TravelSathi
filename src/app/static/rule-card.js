@@ -30,6 +30,8 @@ export function mountRule(host, { rule, content, lang, prefill = {} }) {
     try {
       draw(await api("/api/rules/check", { rule_id: rule.id, facts }));
     } catch {
+      placeholder.remove();
+      host.removeAttribute("aria-busy");
       running = false;
       if (busyBtn) { busyBtn.removeAttribute("aria-busy"); busyBtn.disabled = false; }
       host.querySelectorAll(".err,.retry-rule").forEach(el => el.remove());
@@ -123,6 +125,7 @@ export function mountRule(host, { rule, content, lang, prefill = {} }) {
           facts = { ...prefill }; answered = []; run(); } }));
       }
     }
+    host.removeAttribute("aria-busy");
     host.replaceChildren(...kids.filter((k) => k != null));   // a null child would print the word "null"
     if (focus && host.dataset.started) {
       focus.focus({ preventScroll: true });
@@ -133,6 +136,9 @@ export function mountRule(host, { rule, content, lang, prefill = {} }) {
   }
 
   host.classList.add("rule");
-  host.replaceChildren(h("h2", { text: text(rule.title, lang) }), h("p", { class: "soft", text: "…" }));
+  // Keep the record below the first question while the rules endpoint responds.
+  const placeholder = h("div", { class: "question-loading", "aria-hidden": "true" });
+  host.replaceChildren(h("h2", { text: text(rule.title, lang) }), placeholder);
+  host.setAttribute("aria-busy", "true");
   run();
 }
