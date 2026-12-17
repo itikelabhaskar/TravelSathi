@@ -25,6 +25,7 @@ CONTENT = ROOT / "app" / "content"
 HERE = Path(__file__).parent
 PAGES = {
     "welcome.html": "index.html",
+    "about.html": "about.html",
     "index.html": "passenger.html",
     "desk.html": "desk.html",
     "crew.html": "crew.html",
@@ -68,6 +69,7 @@ def fix_url(value: str) -> str | None:
         ("/rail/crew", "crew.html", ""),
         ("/rail", "desk.html", ""),
         ("/welcome", "index.html", ""),
+        ("/about", "about.html", ""),
         ("/staff", "desk.html", "screen=queue"),
         ("/demo", "demo.html", ""),
         ("/manifest.webmanifest", "manifest.webmanifest", ""),
@@ -110,7 +112,7 @@ def leftovers(out: Path) -> list[str]:
             text = path.read_text(encoding="utf-8")
             if path.suffix == ".js":
                 text = re.sub(r"//.*", "", text)
-            for m in re.finditer(r"""(?:["'(=])/(?:static|staff|demo|rail|welcome)\b[^"')\s]*""", text):
+            for m in re.finditer(r"""(?:["'(=])/(?:static|staff|demo|rail|welcome|about)\b[^"')\s]*""", text):
                 bad.append(f"{path.relative_to(out)}: {m[0]}")
     return bad
 

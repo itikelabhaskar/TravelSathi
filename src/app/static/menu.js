@@ -7,8 +7,9 @@ import { showModelStatus } from "./model-status.js";
 const TEXT = {
   menu: ["Menu", "मेन्यू", "மெனு", "మెనూ", "मेनू"],
   close: ["Close", "बंद करें", "மூடு", "మూసివేయి", "बंद करा"],
-  go: ["Go to", "यहाँ जाएँ", "செல்ல", "వెళ్ళండి", "इथे जा"],
+  go: ["Go to", "यहाँ जाएँ", "எங்கே போக வேண்டும்?", "వెళ్ళండి", "इथे जा"],
   home: ["Home", "होम", "முகப்பு", "హోమ్", "मुख्यपान"],
+  about: ["What is this?", "यह क्या है?", "இது என்ன?", "ఇది ఏమిటి?", "हे काय आहे?"],
   passenger: ["Passenger app", "यात्री ऐप", "பயணி ஆப்", "ప్రయాణికుల యాప్", "प्रवासी ॲप"],
   passenger_sub: ["Report a problem, check refunds", "समस्या बताएँ, रिफ़ंड देखें", "பிரச்சினையைச் சொல்லுங்கள், ரீஃபண்ட் பாருங்கள்", "సమస్య చెప్పండి, రీఫండ్ చూడండి", "समस्या कळवा, परतावा पाहा"],
   crew: ["Crew phone", "कर्मचारी फ़ोन", "ஸ்டாஃப் போன்", "సిబ్బంది ఫోన్", "कर्मचारी फोन"],
@@ -26,12 +27,12 @@ const TEXT = {
   ask: ["Choose on that screen", "उसी स्क्रीन पर चुनें", "அந்தப் பக்கத்தில் தேர்வு செய்யுங்கள்", "ఆ స్క్రీన్‌లో ఎంచుకోండి", "त्या स्क्रीनवर निवडा"],
   save: ["Save settings", "सेटिंग सहेजें", "செட்டிங்ஸ் சேமி", "సెట్టింగ్‌లు సేవ్ చేయండి", "सेटिंग्ज जतन करा"],
   matching: ["Matching", "मैचिंग", "மேட்சிங்", "మ్యాచింగ్", "जुळणी"],
-  explain: ["Where we use Param 2", "Param 2 कहाँ इस्तेमाल होता है", "Param 2 எங்கே பயன்படுகிறது", "Param 2 ఎక్కడ వాడుతున్నాం", "Param 2 कुठे वापरतो"],
+  explain: ["Where we use Param 2", "Param 2 कहाँ इस्तेमाल होता है", "Param 2-ஐ எங்கே பயன்படுத்துகிறோம்", "Param 2 ఎక్కడ వాడుతున్నాం", "Param 2 कुठे वापरतो"],
 };
 const LANGS = ["en", "hi", "ta", "te", "mr"];
 const replay = document.documentElement.hasAttribute("data-replay");
 const to = (path, file) => (replay ? file : "/" + path);
-const VIEWS = [["home", to("welcome", "index.html")], ["passenger", to("", "passenger.html")], ["crew", to("rail/crew", "crew.html")],
+const VIEWS = [["home", to("welcome", "index.html")], ["about", to("about", "about.html")], ["passenger", to("", "passenger.html")], ["crew", to("rail/crew", "crew.html")],
   ["desk", to("rail", "desk.html")], ["demo", to("demo", "demo.html")]];
 
 const read = (k) => { try { return localStorage.getItem(k); } catch { return null; } };
@@ -105,7 +106,7 @@ function show() {
     h("nav", { "aria-label": t("go") }, h("h2", { text: t("go") }), VIEWS.map(([key, href]) =>
       h("a", { href, "aria-current": key === here ? "page" : null }, h("b", { text: t(key) }), TEXT[key + "_sub"] ? h("small", { text: t(key + "_sub") }) : null))),
     host,
-    h("section", {}, h("h2", { text: t("matching") }), status, h("a", { class: "ts-more", href: VIEWS[0][1] + "#param", text: t("explain"), onclick: () => panel.close() })));
+    h("section", {}, h("h2", { text: t("matching") }), status, h("a", { class: "ts-more", href: VIEWS[1][1] + "#param", text: t("explain"), onclick: () => panel.close() })));
   panel.addEventListener("click", (e) => { if (e.target === panel) panel.close(); });   // a click on the backdrop
   panel.addEventListener("close", () => open.setAttribute("aria-expanded", "false"));
   document.body.append(panel);

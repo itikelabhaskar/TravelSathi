@@ -151,10 +151,17 @@ def test_pages_load_without_errors_and_officer_is_chosen(browser, base):
     welcome = page.context.new_page()
     welcome.watch = Watch(welcome, base)
     welcome.goto(base + "/welcome")
-    assert " ".join(welcome.locator("h1").inner_text().split()) == "Travel help in your language."
-    welcome.wait_for_function("document.querySelector('.byline').textContent.includes('Local Param 2 model')")
-    assert welcome.locator("main a[href^='/?trip=']").count() == 2 and welcome.locator("main a[href^='/rail?trip=']").count() == 2
-    assert welcome.locator("a[href='/demo']").count() == 1 and welcome.locator("a[href^='/rail/crew?trip=']").count() == 2
+    assert " ".join(welcome.locator("h1").inner_text().split()) == "Travel help in your language"
+    hrefs = "els => els.map(e => e.getAttribute('href').split('&')[0])"
+    for mode, trip in (("Flight", "DA214-2026-12-17"), ("Train", "12622-2026-12-17")):
+        welcome.get_by_role("button", name=mode).click()
+        assert welcome.locator(".role").evaluate_all(hrefs) == [f"{p}?trip={trip}" for p in ("/", "/rail/crew", "/rail")]
+    assert welcome.locator("a[href='/demo']").count() == 1 and welcome.locator("a[href='/about']").count() == 1
+    welcome.goto(base + "/about")
+    welcome.goto(base + "/welcome#param")          # links shared before the details moved
+    welcome.wait_for_url("**/about#param")
+    welcome.wait_for_function("() => document.querySelector('.byline').textContent.match(/Local Param 2 model|Live Param 2 API/)")
+    welcome.wait_for_selector(".row-score")
     for p in (page, welcome):
         assert p.watch.errors == [] and p.watch.foreign == []
 
@@ -163,12 +170,12 @@ def test_menu_reaches_every_view_and_saves_settings(browser, base):
     ctx = browser.new_context(viewport={"width": 390, "height": 844}, service_workers="block")
     page = ctx.new_page()
     page.watch = Watch(page, base)
-    for path in ("/welcome", "/?lang=ta&trip=12622-2026-12-17&unit=B3", "/rail/crew", "/rail?officer=S-TTE-1", "/demo"):
+    for path in ("/welcome", "/about", "/?lang=ta&trip=12622-2026-12-17&unit=B3", "/rail/crew", "/rail?officer=S-TTE-1", "/demo"):
         page.goto(base + path)
         page.click("[data-menu]")
         page.wait_for_selector(".ts-panel form")
         links = page.locator(".ts-panel nav a").evaluate_all("els => els.map(e => e.getAttribute('href'))")
-        assert links == ["/welcome", "/", "/rail/crew", "/rail", "/demo"]
+        assert links == ["/welcome", "/about", "/", "/rail/crew", "/rail", "/demo"]
         assert page.locator(".ts-panel nav a[aria-current=page]").count() == 1
         page.keyboard.press("Escape")
         assert page.locator(".ts-panel[open]").count() == 0

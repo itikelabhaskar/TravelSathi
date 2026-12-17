@@ -240,3 +240,4 @@ h1,h2,h3{font-family:DM,Anek,var(--body);line-height:1.18}
 .joined-note{font-size:14px;color:var(--sub)}
 .story:lang(en) .said .gist:not(:only-child){display:none}
 .story .mast,.story .queue,.story .shift .ticket,.story .job{animation:none}
+:lang(ta):is(h1,h2,h3){line-height:1.45;letter-spacing:0}

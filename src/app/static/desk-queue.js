@@ -177,7 +177,7 @@ function paint() {
     : f.status === "live" ? plural(open, "open job") : plural(shown.length, "job");
   if (el.h1.textContent !== text) el.h1.textContent = text;
   const late = shown.filter((j) => j.overdue).length;
-  el.sub.textContent = replay && !window.TSPages?.live?.active ? "Replay uses saved queries or exact words."
+  el.sub.textContent = replay && !window.TSPages?.live?.active ? "Searches use saved Param 2 results or exact words."
     : found ? "" : `${late} overdue${waiting ? ` · ${waiting} waiting for passengers` : ""} · Highest priority first`;
   if (found) {
     const excluded = found.order.length - shown.length;

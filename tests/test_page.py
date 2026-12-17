@@ -290,7 +290,7 @@ def test_sizes_and_speed(browser, base, content):
     for f in [f for f in shell if f.endswith(".js")]:
         used |= set(re.findall(r'from "\./([^"]+)"', (STATIC / f).read_text()))
     assert used <= set(files), used - set(files)                          # nothing the page needs is missing offline
-    assert len([f for f in files if f.startswith("fonts/")]) == 4
+    assert len([f for f in files if f.startswith("fonts/")]) == 3
     total = sum(len(gzip.compress((STATIC / name).read_bytes())) for name in shell)
     assert total <= 60 * 1024, total
     staff = [f.name for f in STATIC.glob("staff*")] + ["train.js", "search.js"]
@@ -439,7 +439,7 @@ def test_writing_in_another_language_offers_that_language(browser, base, content
     p.fill("textarea", content["strings"]["sample_rail-no-cooling"]["ta"])
     p.click("#actions .btn")
     p.wait_for_selector(".switch")
-    assert p.locator(".switch .btn").all_inner_texts() == ["தமிழில் காட்டு"]
+    assert p.locator(".switch .btn").all_inner_texts() == ["தமிழில் பார்க்க"]
     p.click(".switch .btn")
     p.get_by_text(content["strings"]["report_review"]["ta"]).wait_for()
     assert p.evaluate("document.documentElement.lang") == "ta"

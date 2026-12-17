@@ -1,7 +1,6 @@
 /* Tokens, text, buttons and fields. Shared by the passenger page, the staff board and the demo page. */
 @font-face{font-family:DM;src:url(/static/fonts/dm-sans.woff2) format("woff2");font-weight:100 1000;font-display:swap}
 @font-face{font-family:Anek;src:url(/static/fonts/anek-deva.woff2) format("woff2");font-weight:700;font-display:swap;unicode-range:U+900-97F}
-@font-face{font-family:Anek;src:url(/static/fonts/anek-taml.woff2) format("woff2");font-weight:700;font-display:swap;unicode-range:U+B80-BFF}
 @font-face{font-family:Anek;src:url(/static/fonts/anek-telu.woff2) format("woff2");font-weight:700;font-display:swap;unicode-range:U+C00-C7F}
 :root{
   --board:#ffc61a; --ink:#15171a; --coach:#123c7c; --coach-dark:#0c2b5b; --platform:#edf0f3; --white:#fff;

@@ -1,7 +1,6 @@
 /* Shared type and colors for the service team. */
 @font-face{font-family:DM;src:url(/static/fonts/dm-sans.woff2) format("woff2");font-weight:100 1000;font-display:swap}
 @font-face{font-family:Anek;src:url(/static/fonts/anek-deva.woff2) format("woff2");font-weight:700;font-display:swap;unicode-range:U+900-97F}
-@font-face{font-family:Anek;src:url(/static/fonts/anek-taml.woff2) format("woff2");font-weight:700;font-display:swap;unicode-range:U+B80-BFF}
 @font-face{font-family:Anek;src:url(/static/fonts/anek-telu.woff2) format("woff2");font-weight:700;font-display:swap;unicode-range:U+C00-C7F}
 :root{
   --ink:#123932; --grey:#526961; --line:#dbe5df; --wash:#f0f5f2; --acc:#007563; --acc-ink:#006355; --red:#bd343e; --red-ink:#c8303a;

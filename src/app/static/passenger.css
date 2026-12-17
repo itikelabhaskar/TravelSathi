@@ -267,7 +267,7 @@ h2{font-size:21px}
 .where{margin-top:4px;color:var(--grey);font-size:16px}
 .where b{color:var(--ink)}
 .progress{display:flex;flex-direction:column;gap:18px;padding:20px 16px;border:1px solid var(--line);border-radius:26px}
-.progress .now{display:flex;flex-wrap:wrap;align-items:baseline;justify-content:space-between;gap:4px 14px;padding:0 4px}
+.progress .now:not(.step){display:flex;flex-wrap:wrap;align-items:baseline;justify-content:space-between;gap:4px 14px;padding:0 4px}
 .jobview .state-words{font:700 22px/1.25 var(--sign)}
 .jobview .state-words[data-s=reopened]{color:var(--red-ink)}
 .jobview .count{display:inline-flex;align-items:center;gap:6px;font:700 18px/1.3 var(--sign);color:var(--grey)}
@@ -521,3 +521,10 @@ details[open]>summary::after{content:"−"}
 .record .history[open]{flex-basis:100%}
 .record .history summary{justify-content:flex-start;gap:8px}
 .record .copied{flex-basis:100%}
+/* Tamil letters are tall and wide: system font, more line height, a little smaller */
+:lang(ta):is(h1,h2,h3),:lang(ta) .issue,:lang(ta) .state-words,:lang(ta) .state,:lang(ta) .q{line-height:1.45!important;letter-spacing:0}
+:lang(ta) .jobview .state-words,:lang(ta) .q{font-size:20px}
+:lang(ta) .issue{font-size:19px;line-height:1.3!important}
+:lang(ta) .btn.pick{font-size:20px;line-height:1.45}
+:lang(ta) .step{font-weight:600;line-height:1.4}
+:lang(ta) .danger-btn{font-size:12px;letter-spacing:-.01em}:lang(ta) .danger-btn .big{white-space:nowrap}
