@@ -20,7 +20,7 @@
     <nav aria-label="Primary">
       <a href="#how">How it works</a>
       <a href="#param">What Param 2 does</a>
-      <a href="#staff">For staff</a>
+      <a href="#who">Try a role</a>
       <a class="open" href="/">Open app <span aria-hidden="true">↗</span></a>
     </nav>
     <button class="ts-menu" data-menu="home" type="button" aria-haspopup="dialog" aria-expanded="false" hidden></button>
@@ -33,15 +33,38 @@
         <h1 id="headline">Travel help in<br><em>your language.</em></h1>
         <p>Report a problem, follow the crew’s response and check your passenger rights before you arrive.</p>
         <div class="actions">
-          <a class="primary" href="/">Try a journey <span aria-hidden="true">→</span></a>
           <a href="/demo" class="play"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 4v16l13-8z"/></svg>Watch the demo</a>
         </div>
       </div>
       <div class="byline">Simulated journeys · Powered by BharatGen Param 2</div>
     </section>
+    <section id="who" class="who" aria-labelledby="who-h">
+      <h2 id="who-h">Who are you today?</h2>
+      <div class="roles">
+        <a class="role" href="/">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="7.5" r="3.6"/><path d="M4.8 20.5c.5-4 3.3-6.3 7.2-6.3s6.7 2.3 7.2 6.3"/></svg>
+          <strong>Passenger</strong>
+          <span>Report a problem in your language, see what the crew does and check your refund.</span>
+          <b>Open the passenger app</b>
+        </a>
+        <a class="role" href="/rail/crew">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14.8 6.200a4.3 4.3 0 0 0-5.7 5.300L3.6 17a2.1 2.1 0 0 0 3 3l5.5-5.500a4.3 4.3 0 0 0 5.3-5.700l-2.7 2.7-2.5-.6-.6-2.500z"/></svg>
+          <strong>On-board crew</strong>
+          <span>Get one job for many reports of the same problem. Accept it, fix it, mark it done.</span>
+          <b>Open the crew phone</b>
+        </a>
+        <a class="role" href="/rail">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="4.5" width="18" height="12" rx="2"/><path d="M8.5 20.500h7M12 16.500v4M7 12.500l3-3 2.5 2 4-4"/></svg>
+          <strong>Operations desk</strong>
+          <span>See every coach on the route, assign staff and spot problems that keep coming back.</span>
+          <b>Open the control room</b>
+        </a>
+      </div>
+      <p class="linked">The three are connected. Send a report as a passenger, then switch with the Menu button to see it on the crew phone and the desk.</p>
+    </section>
     <section class="journeys" aria-labelledby="select">
       <div class="row">
-        <h2 id="select">Choose a journey</h2>
+        <h2 id="select">Start on a train or a flight</h2>
         <label>Passenger language
           <select id="language" aria-label="Passenger app language">
             <option value="en">English</option><option value="hi">हिन्दी</option><option value="ta">தமிழ்</option><option value="te">తెలుగు</option>
@@ -95,10 +118,6 @@
         <div class="ours"><span>Param 2</span><progress max="252" value="230" aria-label="Param 2"></progress><b>230</b></div>
         <p>The messages are synthetic and were kept sealed until the matcher was final.</p>
       </figure>
-    </section>
-    <section class="staff" id="staff">
-      <div><small>Staff simulation</small><h2>See the other side</h2></div>
-      <a href="/rail/crew">Crew phone <span>↗</span></a><a href="/rail">Operations desk <span>↗</span></a>
     </section>
   </main>
 </body>

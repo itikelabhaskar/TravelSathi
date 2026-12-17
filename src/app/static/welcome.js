@@ -3,7 +3,7 @@ import { showModelStatus } from "./model-status.js";
 showModelStatus(document.querySelector(".byline"), "Simulated journeys");
 
 const language = document.getElementById("language");
-const journeys = document.querySelectorAll(".primary, .open, .trip");
+const journeys = document.querySelectorAll(".open, .trip, .role[href='" + (document.documentElement.hasAttribute("data-replay") ? "passenger.html" : "/") + "']");
 
 function selectLanguage() {
   for (const link of journeys) {
