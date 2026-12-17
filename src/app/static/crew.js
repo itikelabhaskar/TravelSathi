@@ -368,7 +368,8 @@ async function start() {
   [S.content, { staff: S.staff }] = await Promise.all([api("/api/content"), api("/api/staff")]);
   const known = LANGS.map((l) => l[0]);
   const device = (navigator.languages || [navigator.language]).map((l) => (l || "").slice(0, 2));
-  const asked = new URLSearchParams(location.search).get("lang");   // a link's language wins, as on the passenger page
+  const params = new URLSearchParams(location.search);
+  const asked = params.get("lang");   // a link's language wins, as on the passenger page
   S.lang = [asked, ...(story ? [] : [store.get("lang"), ...device]), "en"].find((l) => known.includes(l));
   if (asked && !story && S.lang === asked) store.set("lang", asked);
   S.allDesks = !story && store.get("desks") === "all";

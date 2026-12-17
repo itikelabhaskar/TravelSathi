@@ -9,7 +9,7 @@
   <a href="https://itikelabhaskar.github.io/TravelSathi/demo.html">Guided demo</a> ·
   <a href="https://huggingface.co/spaces/itikelabhaskar/TravelSathi">Try your own words (ZeroGPU)</a> ·
   <a href="https://itikelabhaskar.github.io/TravelSathi/benchmarks.html">Benchmarks</a> ·
-  <a href="extra/travelsathi-demo.mp4">Video (MP4, 105 s)</a>
+  <a href="extra/travelsathi-demo.mp4">Video (MP4, 104 s)</a>
 </p>
 
 [![Demo: a Tamil, a Telugu and a Hindi passenger report one AC fault; the crew phone and the desk see one job](extra/travelsathi-demo.gif)](extra/travelsathi-demo.mp4)
@@ -88,7 +88,7 @@ How we kept the numbers honest:
 - **Unrelated input.** All 28 unrelated challenge examples were flagged as uncertain.
 - **Latency.** Median API round trip 734 ms, 95th percentile 1,672 ms, over 182 requests.
 - **A person confirms.** The urgent question appeared on 27/28 urgent reports. In [case C060](evaluation/challenge.csv#L61) a Telugu report of a fight ranked a seat dispute first. A browser test checks that the passenger can pick security and see the helpline.
-- **Tests.** 509 unit, API and Playwright browser tests, 115 of them with the model. [CI](.github/workflows/pages.yml) runs the data audit, score checks and tests before each deploy.
+- **Tests.** 515 unit, API and Playwright browser tests, 115 of them with the model. [CI](.github/workflows/pages.yml) runs the data audit, score checks and tests before each deploy.
 
 Check the saved results yourself, with no key and no download:
 
