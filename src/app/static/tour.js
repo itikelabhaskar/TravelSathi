@@ -1,15 +1,16 @@
-// A short first-visit tour: a few tip bubbles with Next and Skip. Shown once per page (ts:tips:<page>).
+// A short first-visit tour: a few tip bubbles with Next and Skip. Shown once per page (ts:tips:<page>); Skip turns off every tour (ts:tips:off).
 // Never in the demo's frames, with ?demo, or under automation (navigator.webdriver).
 const LANGS = ["en", "hi", "ta", "te", "mr"];
 const WORDS = { next: ["Next", "आगे", "அடுத்து", "తదుపరి", "पुढे"], done: ["Got it", "समझ गया", "சரி", "అర్థమైంది", "समजले"],
   skip: ["Skip", "छोड़ें", "தவிர்க்கவும்", "వదిలేయండి", "वगळा"] };
 const key = (page) => "ts:tips:" + page;
+const OFF = "ts:tips:off";   // Skip on any page turns every tour off
 
 export function startTour(page, steps, lang) {
   const i = Math.max(0, LANGS.indexOf(lang));
   const q = new URLSearchParams(location.search);
   try {
-    if (window.self !== window.top || q.has("demo") || navigator.webdriver || localStorage.getItem(key(page))) return;
+    if (window.self !== window.top || q.has("demo") || navigator.webdriver || localStorage.getItem(key(page)) || localStorage.getItem(OFF)) return;
   } catch { return; }
   const still = steps.filter((s) => document.querySelector(s.sel));
   if (!still.length) return;
@@ -32,8 +33,8 @@ export function startTour(page, steps, lang) {
   row.append(skip, next);
   box.append(text, row);
   let n = 0, target = null;
-  const close = () => {
-    try { localStorage.setItem(key(page), "1"); } catch { /* storage blocked */ }
+  const close = (all) => {
+    try { localStorage.setItem(all === true ? OFF : key(page), "1"); } catch { /* storage blocked */ }
     removeEventListener("keydown", onKey, true);
     removeEventListener("resize", place);
     target?.classList.remove("ts-tour-on");
@@ -79,7 +80,7 @@ export function startTour(page, steps, lang) {
   }
   const onKey = (e) => { if (e.key === "Escape") { e.stopPropagation(); close(); } };
   next.addEventListener("click", () => { if (++n >= still.length) close(); else show(); });
-  skip.addEventListener("click", close);
+  skip.addEventListener("click", () => close(true));
   addEventListener("keydown", onKey, true);
   addEventListener("resize", place);
   addEventListener("scroll", () => { if (!box.classList.contains("docked")) place(); }, { passive: true });
