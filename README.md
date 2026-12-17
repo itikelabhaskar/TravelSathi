@@ -40,7 +40,7 @@
 ## Try it in two minutes
 
 1. **Watch.** Open the [guided demo](https://itikelabhaskar.github.io/TravelSathi/demo.html) and press **Play the story**. A Tamil passenger reports a hot coach, a Telugu passenger taps **Me too**, a Hindi passenger confirms a similar report. One job reaches the crew. A passenger reopens it, and two confirm the second repair.
-2. **Type your own words.** In the [passenger app](https://itikelabhaskar.github.io/TravelSathi/passenger.html?connect=1) choose ZeroGPU or your own BharatGen key, then try "ऊपर से हवा आ रही है लेकिन पूरा डिब्बा गर्म है".
+2. **Type your own words.** The guided demo uses saved Param 2 results and needs no key. For live matching, open the [passenger app](https://itikelabhaskar.github.io/TravelSathi/passenger.html?connect=1) and choose ZeroGPU or your own BharatGen key, then try "ऊपर से हवा आ रही है लेकिन पूरा डिब्बा गर्म है".
 3. **Be the crew.** Open the [crew phone](https://itikelabhaskar.github.io/TravelSathi/crew.html?staff=S-ELE-1) as Suresh Babu and accept the AC job. Watch it on the [operations desk](https://itikelabhaskar.github.io/TravelSathi/desk.html?screen=queue&officer=S-TTE-1).
 4. **Check a right.** Open **My rights** and ask in your language, for example about a train four hours late.
 
@@ -72,9 +72,9 @@ Code map: [docs/structure.md](docs/structure.md) · Full write-up: [docs/details
 | Test | Param 2 | Baseline |
 | --- | --- | --- |
 | [Sealed blind set](evaluation/README.md): right issue first, 252 synthetic messages, 12 language labels | **230/252** | Character TF-IDF 158, shared words 132 |
-| [Public challenge](evaluation/challenge.md): right issue first, 154 in-scope reports | **140/154** | Character TF-IDF 100 |
+| [Public challenge](evaluation/challenge.md): right issue first, 154 in-scope reports | **140/154** | Character TF-IDF 100/154, shared words 74/154 |
 | Same challenge: same-issue agreement across languages (F1) | **0.819** | 0.457 |
-| Same challenge: different issues grouped together, out of 3,024 pairs | **65** | 217 |
+| Same challenge: different issues given the same first suggestion, out of 3,024 pairs | **65** | 217 |
 | [Public Indian Railways posts](evaluation/rail-posts.md): right desk first, 1,414 posts | **1,149 (81.3%)** | Character TF-IDF 845 (59.8%) |
 | Across scripts: Latin-only examples, 88 messages in Indian scripts | **78/88** first, 85/88 in top two | |
 | Rights questions, development set: expected option shown | **41/41**, 9/9 unrelated questions quiet | Shared words first on 10/41 |
@@ -84,7 +84,7 @@ How we kept the numbers honest:
 - **Sealed before scoring.** We fingerprinted the 252 blind messages ([blind.sha256](evaluation/blind.sha256)) before tuning and scored them once. The file stays withheld.
 - **Frozen public set.** The 182 challenge prompts, the issue file and the vector index are hashed, so any change fails the check. We include the query vectors and outputs, so anyone can recompute the scores without a key or weights.
 - **External data.** 1,414 posts from a [public railway dataset](https://huggingface.co/datasets/faizmubeen/indian_railways_complaint_tweets), labelled by its publisher and run offline. The weakest desk was security, 74/124.
-- **API equals local weights.** Top two in the same order on 182/182 prompts.
+- **API and local predictions.** Both returned the same top two suggestions in the same order on all 182 prompts. The uncertainty flag differed only on C123.
 - **Unrelated input.** All 28 unrelated challenge examples were flagged as uncertain.
 - **Latency.** Median API round trip 734 ms, 95th percentile 1,672 ms, over 182 requests.
 - **A person confirms.** The urgent question appeared on 27/28 urgent reports. In [case C060](evaluation/challenge.csv#L61) a Telugu report of a fight ranked a seat dispute first. A browser test checks that the passenger can pick security and see the helpline.
@@ -105,7 +105,7 @@ Limits: test messages are synthetic or public posts, not field data. Romanized T
 
 ## Every model call
 
-All calls go through [one adapter](src/app/embedder.py) to BharatGen's `/v1/embeddings` (model `param2-embedding`), the [ZeroGPU Space](src/space/app.py) or the local checkpoint.
+The [server adapter](src/app/embedder.py) uses the local checkpoint or BharatGen's `/v1/embeddings` API (model `param2-embedding`). The [browser client](src/tools/pages/live.js) calls that API directly with your key or sends text to the [ZeroGPU Space](src/space/app.py), which can also run Param 2 on CPU.
 
 | Trigger | Text sent |
 | --- | --- |
