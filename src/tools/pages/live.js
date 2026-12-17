@@ -12,6 +12,7 @@
   const desk = location.pathname.endsWith("desk.html");
   const enabled = (passenger || desk) && !story;
   let provider = "replay", secret = "", indexPromise, previous, epoch = 0;
+  let cpuOnly = false;
   const marker = "travelsathi:space";
   try {
     if (enabled && space && sessionStorage.getItem(marker) === "on") provider = "space";
@@ -43,17 +44,36 @@
       return result.data[0].embedding;
     }
     if (source !== "space" || !space) throw Error("Space unavailable.");
-    const call = space + "/gradio_api/call/embed";
     options.body = JSON.stringify({ data: [text, task] });
+    if (!cpuOnly) {
+      try {
+        return await callSpace("embed", options);
+      } catch (err) {
+        // A rejected queue request gets one CPU attempt on the same host. No GPU retry.
+        if (!err.queueRejected || signal?.aborted) throw err;
+        cpuOnly = true;
+        labels.space = "Live · HF CPU";
+        refresh();
+      }
+    }
+    return callSpace("embed_cpu", options);
+  }
+
+  async function callSpace(method, options) {
+    const call = space + "/gradio_api/call/" + method;
+    const { signal } = options;
     const { event_id: id } = await (await data(call, options)).json();
-    if (!/^[\w-]+$/.test(id)) throw Error("Invalid response from Space.");
+    if (typeof id !== "string" || !/^[\w-]+$/.test(id)) throw Error("Invalid response from Space.");
     const stream = await (await data(call + "/" + id, { ...common, signal })).text();
     for (const part of stream.replaceAll("\r", "").split("\n\n")) {
-      if (!part.includes("event: complete")) continue;
+      if (part.startsWith("event: error")) {
+        throw Object.assign(Error("The inference queue rejected this request."), { queueRejected: true });
+      }
+      if (!part.startsWith("event: complete")) continue;
       const result = JSON.parse(part.split("\n").find(l => l.startsWith("data:")).slice(5));
       return result[0];
     }
-    throw Error("The GPU queue or quota is unavailable.");
+    throw Error("Missing result from the Space.");
   }
 
   function select(mode, key = "") {
@@ -142,6 +162,13 @@
     const cancel = new AbortController();
     let field;
     async function connect(source) {
+      if (source === "space") {
+        select("space");
+        box.close();
+        // The first real search uses the quota. A connection probe would waste a run.
+        index().catch(() => T.live.fail());
+        return;
+      }
       const key = source === "api" ? field.value.trim() : "";
       if (source === "api" && (!key || /\s/.test(key) || /^(hf_|gh[pousr]_)/.test(key))) {
         state.textContent = "Enter only your own BharatGen embedding API key.";
@@ -169,7 +196,7 @@
     }
     if (space) {
       controls.append(button("Try Hugging Face ZeroGPU", "ts-save", () => connect("space")),
-        node("p", "ts-help", "Shared GPU. Queues and daily limits apply. No key needed."));
+        node("p", "ts-help", "No key needed. If the GPU queue rejects a request, the same Space can run Param 2 on CPU."));
     }
     if (window.self === window.top && window.isSecureContext) {
       const label = node("label", "ts-field", "Your BharatGen API key");
@@ -208,6 +235,7 @@
     if (passenger && host) host.append(control);
     else if (host) host.after(control);
     refresh();
+    if (provider === "space") index().catch(() => T.live.fail());
     if (params.has("live")) {
       const url = new URL(location.href);
       url.searchParams.delete("live");

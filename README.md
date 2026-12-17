@@ -22,7 +22,7 @@ All journeys, staff and reports are simulated. Nothing goes to a transport opera
 | Mode | What works | Where the data goes |
 | --- | --- | --- |
 | [Saved replay](https://itikelabhaskar.github.io/TravelSathi/) | No login. Saved examples, manual reporting, crew handoff, rule checks and guided demo. Unseen wording needs live matching or manual selection. | Browser storage in this profile |
-| [ZeroGPU](https://itikelabhaskar.github.io/TravelSathi/passenger.html?live=space) | New text through BharatGen's released checkpoint. Queue times and daily quotas apply. Use **Change** to return to replay. | Masked text goes to the [Space](https://huggingface.co/spaces/itikelabhaskar/TravelSathi). Ranking and the queue stay in the browser. |
+| [ZeroGPU](https://itikelabhaskar.github.io/TravelSathi/passenger.html?live=space) | New text through BharatGen's released checkpoint. If ZeroGPU rejects a queued request, the Space tries CPU once and labels the switch. Queue times and daily quotas apply. Use **Change** to return to replay. | Masked text goes to the [Space](https://huggingface.co/spaces/itikelabhaskar/TravelSathi). Ranking and the queue stay in the browser. |
 | [Your API key](https://itikelabhaskar.github.io/TravelSathi/passenger.html?connect=1) | Live matching on the current passenger or desk page while your key works. The guided story always uses saved results on Pages. | This page sends the key and masked input directly to BharatGen. Reload, leave or disconnect to clear the key. |
 | Self-hosted FastAPI | Shared state across devices, full-vector staff search and the offline outbox. Run one process on a trusted network. | Local SQLite. Choose local inference or your own authorized API access. |
 
@@ -51,7 +51,7 @@ The sealed set used 21 issues. We later added a dirty-cabin issue for flights. F
 
 ![Correct first choices by language and script, compared with a lexical baseline](extra/chart-languages.png)
 
-Issue evaluation covered English, Hindi, Marathi, Bengali, Gujarati, Kannada, Malayalam, Punjabi, Tamil and Telugu, plus Hindi and Tamil in Latin script. Romanized Tamil was weakest at 15/21. A Hindi home power-cut question can resemble a train fault. User confirmation is essential. Rights questions were used for tuning and measure availability of a relevant option, not successful refunds.
+Issue evaluation covered English, Hindi, Marathi, Bengali, Gujarati, Kannada, Malayalam, Punjabi, Tamil and Telugu, plus Hindi and Tamil in Latin script. Romanized Tamil was weakest at 15/21. A Kannada home power-cut question can resemble a train fault. User confirmation is essential. Rights questions were used for tuning and measure availability of a relevant option, not successful refunds.
 
 See [the evaluation protocol](evaluation/README.md), [API examples](evaluation/live-results.json), [rail regressions](evaluation/live-rail-rights.json), [coverage](evaluation/live-coverage.json), [local policy results](evaluation/passage-results-local.json) and [API policy results](evaluation/passage-results-api.json).
 
@@ -97,7 +97,7 @@ The server uses [one adapter](src/app/embedder.py). The hosted app uses [browser
 | Server initialization and [browser index export](src/tools/pages/export_index.py) | 447 issue inputs with the report instruction, 32 rule and 62 clause inputs without an instruction. The API caches these reference vectors locally. |
 | Suggest an issue, submit a typed non-urgent report, or search the staff queue | One masked text per request with `Cluster identical physical maintenance, delay, or safety issues in transit`. Browser confirmation can reuse the preceding suggestion. |
 | Search rights | One masked question with `Retrieve text based on user query.` for both rules and summaries. |
-| Connect a provider through the browser chooser | One synthetic report to verify the response. Direct links that open the Space use the first search instead. |
+| Connect a provider through the browser chooser | One synthetic report verifies a personal API key. ZeroGPU starts with the first real search. A rejected GPU job can send that same masked query to the same Space CPU once. |
 | Welcome examples and guided story | Pages uses saved outputs. The full server uses the same suggestion, submission and rights routes, including the first welcome sample. |
 | [Replay generation](src/tools/pages/precompute.py), tests and evaluation | The same model encodes the 541 references and 348 report and 69 question samples for a full replay build. Evaluation scripts call the same matcher or the running server for each case. |
 

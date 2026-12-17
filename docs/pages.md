@@ -7,7 +7,7 @@ The [published app](https://itikelabhaskar.github.io/TravelSathi/) runs the jour
 | Mode | Check | Expected result |
 | --- | --- | --- |
 | Saved | Open the guided demo in a private window. Play it to the end. | Three passengers, one job, one reopening, then two confirmations. No external inference requests. |
-| ZeroGPU | Choose **Try live matching** and select Hugging Face. Type a new report in Tamil. | A suggestion appears. Network shows a Gradio call followed by its result stream. A cold start or exhausted quota can delay or reject the request. |
+| ZeroGPU | Choose **Try live matching** and select Hugging Face. Type a new report in Tamil. | A suggestion appears. Network shows a Gradio call followed by its result stream. A GPU queue rejection triggers one CPU attempt on the same Space. The provider label changes to **Live · HF CPU**. A cold start may take longer. |
 | Your key | In a full tab, choose **Try live matching** and enter your own authorized BharatGen key. | One synthetic validation request goes directly to the official endpoint. Submit a new query, then disconnect. Reloading also clears the key. |
 | Server | Run the server from the [README](../README.md). Try a new report while watching the call counter on `/api/health`. | The server returns the backend and increments its counter. A second browser connected to this same server can work the job. |
 
@@ -29,7 +29,7 @@ The browser stores simulated jobs and the first 256 normalized vector components
 
 ## Reproduce the Space
 
-Create a Gradio Space with ZeroGPU eligibility. Upload only the three files in [src/space](../src/space). Supply a read-only token with approved model access as the Space secret `HF_TOKEN`. Update the fixed Space origin in [live.js](../src/tools/pages/live.js) and the Pages URL in [app.py](../src/space/app.py) if you fork the deployment. Model code is pinned to a revision and loaded at startup. One GPU function handles report and rights embeddings. No passenger database lives on the Space.
+Create a Gradio Space with ZeroGPU eligibility. Upload only the three files in [src/space](../src/space). Supply a read-only token with approved model access as the Space secret `HF_TOKEN`. Update the fixed Space origin in [live.js](../src/tools/pages/live.js) and the Pages URL in [app.py](../src/space/app.py) if you fork the deployment. Model code is pinned to a revision and loaded at startup. The GPU function and its CPU fallback use identical instructions and the same pinned weights. No passenger database lives on the Space.
 
 ## Trusted multi-device demo
 
