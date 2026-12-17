@@ -794,3 +794,42 @@ def test_benchmarks_compare_on_a_fixed_scale_and_show_counts(ctx, width, site):
     page.wait_for_selector("#languages:visible")
     assert "17/22" in page.inner_text("#languages")
     assert not page.watch.errors and not page.watch.bad
+
+
+@pytest.mark.parametrize("lang", ["en", "hi", "ta", "te", "mr"])
+def test_helplines_and_crew_choices_fit_on_small_phones(ctx, lang):
+    p = ctx.open(f"passenger.html?lang={lang}")
+    p.wait_for_selector("#text")
+    p.click("#urgent")
+    p.wait_for_selector("[data-danger=other]")
+    p.evaluate("document.fonts.ready")
+    assert p.locator(".ts-source").is_hidden()
+    assert p.locator(".helplines a").evaluate_all("links => links.map(a => a.getAttribute('href'))") == [
+        "tel:139", "tel:112"]
+    assert p.locator("[data-danger]").count() == 3
+    for width, height in [(320, 568), (320, 640), (320, 667), (375, 667), (390, 844)]:
+        p.set_viewport_size({"width": width, "height": height})
+        assert p.evaluate("document.documentElement.scrollWidth <= innerWidth")
+        assert p.locator(".helplines .number").evaluate_all("""els => els.every(e => {
+            const range = document.createRange();
+            range.selectNodeContents(e.lastChild);
+            return range.getClientRects().length === 1 && e.scrollWidth <= e.clientWidth + 1;
+        })""")
+        last = p.locator("[data-danger=other]").bounding_box()
+        assert last["y"] + last["height"] <= p.locator("#tabs").bounding_box()["y"], (lang, width, height)
+    assert not call(p, "/api/jobs")["body"]["jobs"]
+    p = ctx.open(f"passenger.html?trip=DA214-2026-12-17&lang={lang}")
+    p.wait_for_selector("#text")
+    p.click("#urgent")
+    p.wait_for_selector("[data-danger=air-medical]")
+    assert p.locator(".helplines a").count() == 1
+    assert p.locator(".call").get_attribute("href") == "tel:112"
+    assert not p.watch.errors
+
+
+def test_crew_language_link_and_manual_change_survive_reload(ctx):
+    crew = ctx.open("crew.html?staff=S-ELE-1&lang=ta")
+    crew.wait_for_selector("html[lang=ta] .lang[lang=ta][aria-pressed=true]")
+    crew.click(".lang[lang=te]")
+    crew.reload()
+    crew.wait_for_selector("html[lang=te] .lang[lang=te][aria-pressed=true]")

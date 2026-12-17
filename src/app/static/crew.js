@@ -70,6 +70,11 @@ function setLang(code) {
   if (S.lang === code) return;
   S.lang = code;
   store.set("lang", code);
+  const url = new URL(location.href);
+  if (url.searchParams.has("lang")) {
+    url.searchParams.set("lang", code);
+    history.replaceState(history.state, "", url);
+  }
   document.documentElement.lang = code;
   render();
 }
@@ -363,10 +368,11 @@ async function start() {
   [S.content, { staff: S.staff }] = await Promise.all([api("/api/content"), api("/api/staff")]);
   const known = LANGS.map((l) => l[0]);
   const device = (navigator.languages || [navigator.language]).map((l) => (l || "").slice(0, 2));
-  S.lang = story ? "en" : [store.get("lang"), ...device, "en"].find((l) => known.includes(l));
+  const params = new URLSearchParams(location.search);
+  S.lang = story ? "en" : [params.get("lang"), store.get("lang"), ...device, "en"].find((l) => known.includes(l));
   S.allDesks = !story && store.get("desks") === "all";
-  const wanted = new URLSearchParams(location.search).get("staff") || store.get("staff");
-  const linked = new URLSearchParams(location.search).get("trip");   // from the landing page: this trip's crew, not the last one used
+  const wanted = params.get("staff") || store.get("staff");
+  const linked = params.get("trip");   // from the landing page: this trip's crew, not the last one used
   S.me = S.staff.find((p) => p.id === wanted && p.trip_id && (!S.content.trips[linked] || p.trip_id === linked)) || null;
   S.tripId = S.me?.trip_id || linked || store.get("trip");
   render();

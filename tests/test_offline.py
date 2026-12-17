@@ -147,7 +147,7 @@ def test_urgent_offline_shows_numbers_and_queues(browser, base, content):
     p.click("#urgent")
     p.click("[data-danger=other]")
     p.wait_for_selector(".urgent-block")
-    assert p.locator(".urgent-block").inner_text() == s(content, "urgent_rail")
+    assert p.locator(".urgent-guidance").inner_text() == s(content, "urgent_rail")
     p.get_by_text(s(content, "unsent")).wait_for()
     assert queued(p)[0]["urgent"] is True and not stored_reports(base)
     go_online(p)

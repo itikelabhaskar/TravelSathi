@@ -415,7 +415,7 @@ def test_urgent_helpline_shows_before_the_reply(browser, base, content):
     p.click("[data-danger=other]")
     p.wait_for_selector(".urgent-block")
     assert not p.evaluate("window.__late['api/reports']")
-    assert p.locator(".urgent-block").inner_text() == content["strings"]["urgent_rail"]["en"]
+    assert p.locator(".urgent-guidance").inner_text() == content["strings"]["urgent_rail"]["en"]
     assert content["strings"]["sent_first"]["en"] not in p.locator("#screen").inner_text()
     late(p, "api/reports")
     p.get_by_text(content["strings"]["sent_first"]["en"]).wait_for()

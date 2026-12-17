@@ -95,10 +95,22 @@
     try { sessionStorage.setItem(marker, "on"); } catch { /* page only */ }
   }
   const labels = { replay: "Saved matches", space: "Live · ZeroGPU", api: "Live · Your key" };
+  const sourceText = {
+    en: ["Saved matches", "Live", "Your key", "Change", "Live matching failed · Choose another mode"],
+    hi: ["सेव किए गए उदाहरण", "लाइव", "आपकी कुंजी", "बदलें", "लाइव मिलान नहीं हुआ · दूसरा तरीका चुनें"],
+    ta: ["சேமித்த உதாரணங்கள்", "லைவ்", "உங்கள் API சாவி", "மாற்று", "லைவ் சேவை கிடைக்கவில்லை · வேறு முறையைத் தேர்வு செய்யுங்கள்"],
+    te: ["సేవ్ చేసిన ఉదాహరణలు", "లైవ్", "మీ API కీ", "మార్చండి", "లైవ్ సేవ అందుబాటులో లేదు · మరో పద్ధతి ఎంచుకోండి"],
+    mr: ["जतन केलेली उदाहरणे", "लाइव्ह", "तुमची API की", "बदला", "लाइव्ह सेवा उपलब्ध नाही · दुसरा पर्याय निवडा"],
+  };
+  function showSource(node) {
+    const [saved, live, key, change, failed] = sourceText[document.documentElement.lang] || sourceText.en;
+    const label = provider === "replay" ? saved : live + " · " + (provider === "api" ? key : cpuOnly ? "HF CPU" : "ZeroGPU");
+    node.textContent = node.dataset.failed ? failed : label + " · " + change;
+  }
   function refresh() {
     for (const node of document.querySelectorAll(".ts-source")) {
       delete node.dataset.failed;
-      node.textContent = labels[provider] + " · Change";
+      showSource(node);
     }
     for (const hint of document.querySelectorAll("[data-source-hint]")) {
       hint.textContent = provider === "replay" ? hint.dataset.replay : hint.dataset.live;
@@ -117,8 +129,8 @@
       if (!this.active) return;
       const control = document.querySelector(".ts-source");
       if (control) {
-        control.textContent = "Live matching failed · Choose another mode";
         control.dataset.failed = "true";
+        showSource(control);
       }
     },
     async match(text, task, mode, content, signal) {
@@ -234,7 +246,12 @@
     const host = document.querySelector(".ticket, .dtop");
     const control = button("", "ts-source", choose);
     control.setAttribute("aria-haspopup", "dialog");
-    if (passenger && host) host.append(control);
+    if (passenger && host) {
+      host.append(control);
+      new MutationObserver(() => showSource(control)).observe(document.documentElement, {
+        attributes: true, attributeFilter: ["lang"],
+      });
+    }
     else if (host) host.after(control);
     refresh();
     if (provider === "space") index().catch(() => T.live.fail());

@@ -208,13 +208,53 @@ h2{font-size:21px}
 .more .btn.ghost .warn{margin-left:auto;color:var(--red-ink);font-size:22px}
 .more .btn.ghost:active .disc,.more .btn.ghost[aria-pressed=true] .disc{background:transparent;border-color:rgba(255,255,255,.5);color:#fff}
 .more>.btn:last-child:not(.ghost){margin-top:10px}
-.urgent-head{display:flex;align-items:center;gap:12px;color:var(--red-ink)}
-.urgent-head .ic{font-size:34px;stroke-width:2}
-.btn.call{min-height:76px;background:var(--red);border-color:var(--red);color:#fff;font-size:28px;text-decoration:none;box-shadow:0 8px 22px rgba(229,72,77,.3)}
-.btn.call:hover{background:var(--red-ink);border-color:var(--red-ink)}
-.btn.call .ic{font-size:30px}
-.urgent-block{padding:18px 20px;border-radius:22px;background:#fdeeee;color:var(--red-ink);font:700 22px/1.4 var(--sign)}
-.urgent-block a{color:inherit;font-size:1.25em;line-height:1.1;padding:6px 2px;text-decoration-thickness:3px}
+/* Real phone links stay distinct from the simulated crew queue. */
+#app[data-screen=urgent] :is(.danger-btn,.ts-source){display:none}
+#app[data-screen=urgent] main{gap:14px;padding-bottom:20px}
+#app[data-screen=urgent] main>:not(.status){animation:none}
+.urgent-head{font-size:clamp(23px,5vw,28px);color:var(--ink)}
+.helplines{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.helplines .btn{flex-direction:column;gap:3px;min-height:90px;padding:11px 6px;text-decoration:none;border-radius:18px}
+.helplines .btn:only-child{grid-column:1/-1;flex-direction:row;gap:14px;min-height:72px}
+.helplines .call{background:var(--red);border-color:var(--red);color:#fff}
+.helplines .call:hover{background:var(--red-ink);border-color:var(--red-ink)}
+.helplines .other-call{background:#fff5f4;color:var(--red-ink);border-color:#f1cbcd}
+.helplines .other-call:hover{background:#fce6e6}
+.helplines .number{display:flex;gap:8px;align-items:center;white-space:nowrap;font:750 28px/1.15 DM,system-ui,sans-serif;letter-spacing:-.6px}
+.helplines .number .ic{font-size:21px;stroke-width:2}
+.helplines .service{font:600 15px/1.35 var(--ui)}
+.urgent-guidance,.urgent-notice{color:var(--grey);font:450 15px/1.45 var(--ui)}
+.urgent-guidance{margin-top:10px}
+#app[data-screen=urgent] .status>h2{margin:4px 0;border-top:1px solid var(--line);padding-top:20px;font-size:20px}
+.urgent-notice{margin-bottom:14px}
+.status .more .btn.ghost.urgent{font:600 16px/1.4 var(--ui);padding:9px 14px 9px 10px;gap:12px;min-height:62px;outline-offset:1px;border-color:var(--line);border-radius:16px}
+.status .urgent .disc{border:0;color:var(--coach);background:#e8f5ef;width:38px;height:38px;font-size:20px}
+.status .urgent .next-icon{margin-left:auto;color:var(--grey);font-size:16px}
+.status .urgent:hover{border-color:var(--edge)}
+@media(max-height:740px) and (max-width:899px){
+  #app[data-screen=urgent] main{gap:10px;padding-block:12px}
+  .helplines{gap:9px}
+  .helplines .btn{min-height:74px;padding:7px 4px;border-radius:15px}
+  .helplines .service{font-size:14px}
+  .urgent-guidance,.urgent-notice{font-size:14px;line-height:1.4}
+  .urgent-guidance{margin-top:7px}
+  #app[data-screen=urgent] .status>h2{padding-top:12px;margin:0 0 3px;font-size:18px}
+  .urgent-notice{margin-bottom:9px}
+  .status .more .btn.ghost.urgent{min-height:52px;font-size:15px;padding:7px 10px;gap:9px;border-radius:13px}
+  .status .urgent .disc{width:32px;height:32px;font-size:18px}
+}
+@media(max-height:665px) and (max-width:899px){
+  #app[data-screen=urgent] .tripbar{min-height:42px;padding-block:4px}
+  #app[data-screen=urgent] main{gap:8px;padding-block:8px}
+  #app[data-screen=urgent] .status>h2{padding-top:8px}
+  .urgent-guidance{margin-top:5px}
+  .urgent-notice{margin-bottom:7px}
+  .status .more .btn.ghost.urgent{min-height:48px;padding-block:5px}
+}
+@media(max-height:625px) and (max-width:899px){
+  #app[data-screen=urgent] .ticket{display:none}
+}
+
 
 /* job */
 .jobview{display:flex;flex-direction:column;gap:26px}
@@ -333,6 +373,11 @@ details[open]>summary::after{content:"−"}
   #app:not([data-screen=home]) .tripbar::before,#app:not([data-screen=home]) .tripbar::after,#app:not([data-screen=home]) .route,#app:not([data-screen=home]) .change-trip{display:none}
   #app:not([data-screen=home]) .name{padding:0 10px 0 0}
   #app:not([data-screen=home]) .ticket-info{text-align:right;font-weight:650;color:var(--coach)}
+  #app[data-screen=urgent] .ticket-info{flex:none;white-space:nowrap}
+  #app[data-screen=urgent] .tripbar{column-gap:6px}
+  #app[data-screen=urgent] .name{min-width:0;padding:0;text-wrap:balance}
+  #app[data-screen=urgent] .ts-menu{min-height:44px}
+  #app[data-screen=urgent] .bar{padding-bottom:4px}
 }
 @media(min-width:900px){
   #app{--gut:clamp(25px,3.3vw,49px);grid-template-areas:"header header" "ticket screen" "ticket toast" "ticket tabs";grid-template-columns:minmax(355px, .92fr) minmax(480px, 1.18fr);grid-template-rows:auto minmax(0,1fr) auto auto;max-width:1130px;width:96%;margin:0 auto;background:none;padding-bottom:24px}
@@ -390,7 +435,7 @@ details[open]>summary::after{content:"−"}
 }
 @media(max-width:345px){
   .brand{font-size:18px;gap:5px}.brand img{width:25px;height:25px}
-  .danger-btn{font-size:12px}.danger-btn .ic{display:none}
+  .danger-btn{font-size:13px}
   .btn.me-too .ic{display:none}.tab{font-size:13px}.lg{font-size:12px}
   .name{font-size:11px}.step{font-size:11px}.steps .sd{width:34px;height:34px;font-size:17px}
   .steps .step+.step::before{top:16px;right:calc(50% + 17px);width:calc(100% - 34px)}
@@ -438,6 +483,15 @@ details[open]>summary::after{content:"−"}
 .official cite{font-style:normal}
 .official a{display:inline-flex;align-items:center;min-height:44px;padding:6px 0;font-weight:650;color:var(--coach)}
 .danger-btn{margin-left:auto}
+@media(max-width:420px){
+  .danger-btn{gap:5px;padding:0 10px;position:relative;isolation:isolate;font-weight:740;font-size:15px}
+  .danger-btn::before{content:"";position:absolute;inset:5px 0;border-radius:999px;background:#fff1ef;z-index:-1}
+  .danger-btn .big{position:absolute;clip-path:inset(50%);overflow:hidden;width:1px;height:1px;white-space:nowrap}
+  .danger-btn .ic{font-size:17px}
+}
+@media(max-width:370px){
+  .tab{gap:5px;padding-inline:3px}.tab .ic{font-size:18px}
+}
 @media(min-width:900px){.bar{grid-template-columns:minmax(170px,1fr) minmax(330px,420px) auto auto;grid-template-areas:"brand languages urgent menu"}.bar .ts-menu{grid-area:menu;margin-left:12px}}
 .evidence{flex-wrap:wrap}.evidence>span{flex:1;min-width:0}.evidence .tte{flex-basis:100%;background:#fff;border-color:#e2c48c;color:#644218}
 .next .tte{margin-top:14px;background:#fff}
