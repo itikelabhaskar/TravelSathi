@@ -8,6 +8,8 @@ import { home, keepPlace, nav } from "./nav.js";
 import { rulesOf, saved } from "./sending.js";
 import { mountRule } from "./rule-card.js";
 import { shareRecord } from "./share.js";
+import { tteButton } from "./tte.js";
+import { official } from "./more.js";
 import * as updates from "./updates.js";
 
 export const job = (screen, view) => {
@@ -50,14 +52,16 @@ export function jobPanel(host, view) {
   const refunds = h("div", { class: "refunds" });
   host.className = "jobview";
   const history = h("details", { class: "history" }, h("summary", { text: tr("history") }), when);
-  host.replaceChildren(...[note, head(about, note ? "h2" : "h1"),
+  const own = !about.card_id && !about.urgent && view.item?.text;   // sent without an issue: show what was written
+  host.replaceChildren(...[note, head(about, note ? "h2" : "h1"), own && h("blockquote", { class: "quote", text: own }),
     h("section", { class: "progress" }, strip.el, h("div", { class: "now" }, words, count)), ask,
-    about.card_id === "rail-no-cooling" && h("aside", { class: "evidence" }, icon("doc"), h("span", { text: tr("now_evidence") })),
+    about.card_id === "rail-no-cooling" && h("aside", { class: "evidence" }, icon("doc"), h("span", { text: tr("now_evidence") }),
+      tteButton({ tripId: about.trip_id, unit: about.unit, firstAt: () => updates.get(view.id)?.first_at })),
     refunds,
     h("section", { class: "record" }, history, share, done, h("p", { class: "soft", text: recordNote(about) })),
     h("button", { class: "btn quiet", type: "button", text: tr("back"), onclick: home })].filter(Boolean));
   if (note) setText(noteText, saved(view.people));
-  mountRefunds(refunds, view.id, about.urgent);
+  mountRefunds(refunds, view.id, about.urgent, about.card_id);
 
   const paint = () => {
     const j = updates.get(view.id);
@@ -92,13 +96,18 @@ function paintAsk(box, j, words) {
   box.classList.toggle("settled", !fixedNow);
   box.replaceChildren(...(fixedNow ? [h("h2", { text: tr("is_it_fixed") }),
     h("div", { class: "two thumbs" }, choice("yes_fixed", true, "thumb yes"), choice("still_broken", false, "thumb no")),
-    mine != null && h("p", { class: "soft", role: "status", text: tr("thanks_answer") })] : [choice("still_broken", false, "quiet")]).filter(Boolean));
+    mine != null && h("p", { class: "soft", role: "status", text: tr(mine ? "answer_wait" : "thanks_answer") })] : [choice("still_broken", false, "quiet")]).filter(Boolean));
   if (had) (box.querySelector(`[data-fixed="${had}"]`) || words).focus({ preventScroll: true });
 }
 
+// Issues with no interactive rule but with an official text about what the passenger is owed.
+const OFFICIAL = { "air-belt": "Q-BAG", "air-bag-missing": "Q-BAG" };
+
 // Refund help: each linked rule asks its missing facts, then shows the next step and the form to use.
-function mountRefunds(box, id, urgent) {
+function mountRefunds(box, id, urgent, card) {
   const ids = rulesOf(id);
+  const text = OFFICIAL[card];
+  if (!ids.length && text) { official(box, [{ id: text }], false); return; }
   if (!ids.length && !urgent) { box.append(h("p", { class: "soft", text: tr("no_rule") })); return; }
   const rules = ids.map((ruleId) => app.C.rules.find((r) => r.id === ruleId)).filter(Boolean);
   if (rules.length > 1) box.append(h("h2", { class: "refund-head" }, icon("rupee"), h("span", { text: tr("refund_help") })));

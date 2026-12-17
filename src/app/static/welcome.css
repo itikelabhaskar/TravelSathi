@@ -159,3 +159,4 @@ select{padding:8px 10px;margin-left:6px;font:600 14px DM,system-ui;min-height:44
 .hero .hero-photo{width:100%;object-position:74% 54%}.hero-air{inset:0 0 auto auto;width:46%;height:47%;clip-path:polygon(30% 0,100% 0,100% 100%)}}
 /* Short hero on desktop, so all three roles and their buttons fit on the first screen */
 @media(min-width:1001px){.hero{min-height:340px}.copy{padding:26px 6% 44px}.copy h1{margin:12px 0;font-size:clamp(50px,4.2vw,62px)}.copy p{max-width:540px;font-size:18px}.actions{margin-top:16px}.actions a{min-height:50px}.byline{bottom:15px}.who{margin-top:28px}.who h2{font-size:clamp(40px,3.9vw,58px)}.lead{margin-top:6px}.roles{margin-top:20px}.role{min-height:296px;padding:22px 26px 24px}.role>svg{width:48px;height:48px}.role h3{margin-top:10px}.role p{margin:8px 0 18px}}
+@media(max-width:400px){.header .open{display:none}}

@@ -1,9 +1,9 @@
 // Explain the grouping decision separately from Param 2's category scores.
 import { h } from "./api.js";
-import { T, cardLabel, langName } from "./staff-core.js";
+import { T, cardLabel, writtenIn } from "./staff-core.js";
 
 const said = rep => h("blockquote", { text: rep.text, lang: rep.lang });
-const tag = lang => h("span", { class: "lang-tag", lang, text: langName(lang) });
+const tag = rep => h("span", { class: "lang-tag", text: writtenIn(rep) });
 
 function scoreRow(score) {
   const value = Math.max(0, Math.min(1, score.score));
@@ -16,10 +16,10 @@ function scoreRow(score) {
 
 function report(rep) {
   if (!rep.text) {
-    return h("div", { class: "rep tapped" }, tag(rep.lang), h("span", { text: T("me_too") }));
+    return h("div", { class: "rep tapped" }, tag(rep), h("span", { text: T("me_too") }));
   }
   return h("div", { class: "rep" },
-    h("div", { class: "message" }, tag(rep.lang), said(rep)),
+    h("div", { class: "message" }, tag(rep), said(rep)),
     rep.scores.length ? scoreRow(rep.scores[0]) : h("span", { class: "by", text: T("no_scores") }));
 }
 
@@ -30,7 +30,7 @@ function comparison(reports) {
     h("summary", { text: "Compare all matches" }),
     h("p", { class: "by", text: "Param 2 ranks issue labels for each message. Percentages show relative scores. Passengers choose the issue." }),
     scored.map(rep => h("div", { class: "comparison-row" },
-      h("div", { class: "message" }, tag(rep.lang), said(rep)), rep.scores.map(scoreRow))));
+      h("div", { class: "message" }, tag(rep), said(rep)), rep.scores.map(scoreRow))));
 }
 
 export function paintWhy(r) {

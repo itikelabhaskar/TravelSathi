@@ -112,7 +112,7 @@ class OpsMixin:
         accepted_at / fixed_at over jobs that have the stamp now (a reopened job loses its stamps), one decimal, null when
         none. top_cards: up to 5 cards by report count, `share` = card reports / reports that carry a card (0..1, 3 decimals).
         by_trip / by_unit: jobs and reports per trip and per trip unit. repeat_problems: jobs flagged repeat (the same
-        card came back in the same unit). confirmation: passenger answers after Fixed; `rate` = answers that say fixed /
+        card came back in the same unit). reopened: times passengers said a fix did not hold and the job reopened. confirmation: passenger answers after Fixed; `rate` = answers that say fixed /
         all answers, null when nobody answered.
         """
         with self._lock:
@@ -127,6 +127,7 @@ class OpsMixin:
                         " GROUP BY j.trip_id ORDER BY j.trip_id")
             by_unit = q("SELECT j.trip_id, j.unit, COUNT(DISTINCT j.id) AS jobs, COUNT(r.id) AS reports FROM jobs j LEFT JOIN reports r ON r.job_id=j.id"
                         " GROUP BY j.trip_id, j.unit ORDER BY j.trip_id, j.unit")
+            reopened = q("SELECT COALESCE(SUM(reopened), 0) FROM jobs")[0][0]
             repeat = q("SELECT COUNT(*) FROM jobs WHERE repeat = 1")[0][0]
             yes, answers = q("SELECT COALESCE(SUM(fixed), 0), COUNT(*) FROM answers")[0]
         return {
@@ -135,7 +136,7 @@ class OpsMixin:
             "median_fix_min": round(median(fix), 1) if fix else None,
             "top_cards": [{"card_id": r["card_id"], "reports": r["n"], "share": round(r["n"] / total_carded, 3)} for r in carded],
             "by_trip": [dict(r) for r in by_trip], "by_unit": [dict(r) for r in by_unit],
-            "repeat_problems": repeat,
+            "repeat_problems": repeat, "reopened": int(reopened),
             "confirmation": {"answers": answers, "fixed": int(yes), "rate": round(yes / answers, 3) if answers else None},
         }
 

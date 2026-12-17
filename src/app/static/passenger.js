@@ -60,7 +60,7 @@ async function start() {
     if (l && l !== app.lang) { setLang(l); nav.render(); line(); }
   });
   startTips();
-  $("urgent").addEventListener("click", () => goUrgent(intent(app.draft.text.trim() || tr("urgent_button"), null, true)));
+  $("urgent").addEventListener("click", () => goUrgent(null));
   $("tripbar").addEventListener("click", () => nav.current()?.name === "trip" || nav.show({ name: "trip" }));
   updates.start();
   nav.start();

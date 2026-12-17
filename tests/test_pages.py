@@ -442,7 +442,7 @@ def test_crew_shifts_keep_the_right_journey_and_language(ctx):
     p.locator(".journeys button").last.click()
     p.locator("[data-staff='S-CAB-1']").click()
     url = p.locator("#empty .passenger").get_attribute("href")
-    assert "passenger.html?trip=DA214-2026-12-17&lang=te" in url
+    assert "passenger.html?trip=DA214-2026-12-17&lang=mr" in url
     assert not p.locator("#alerts").count()
     p.locator('.lang[lang="en"]').click()
     call(p, "/api/reports", {"trip_id": "DA214-2026-12-17", "unit": "On board", "lang": "en",

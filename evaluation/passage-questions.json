@@ -44,5 +44,9 @@
  {"mode":"air","lang":"en","text":"How heavy can my cabin bag be?","expected":[]},
  {"mode":"air","lang":"hi","text":"विमान में वाई-फाई मिलता है क्या?","expected":[]},
  {"mode":"air","lang":"en","text":"Where is the prayer room in the airport?","expected":[]},
- {"mode":"air","lang":"bn","text":"আমার ফোন চার্জ হচ্ছে না","expected":[]}
+ {"mode":"air","lang":"bn","text":"আমার ফোন চার্জ হচ্ছে না","expected":[]},
+ {"mode":"air","lang":"en","text":"My suitcase came two days late, what will the airline pay me?","expected":["Q-BAG"]},
+ {"mode":"air","lang":"te","text":"నా బ్యాగ్ ఇంకా రాలేదు, ఎంత పరిహారం ఇస్తారు?","expected":["Q-BAG"]},
+ {"mode":"air","lang":"hi","text":"एयरलाइन ने मेरा सूटकेस तोड़ दिया, कितना मुआवज़ा मिलेगा?","expected":["Q-BAG"]},
+ {"mode":"air","lang":"mr","text":"विमानात माझे सामान हरवले, भरपाई किती मिळते?","expected":["Q-BAG"]}
 ]

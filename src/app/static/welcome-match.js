@@ -61,7 +61,7 @@ async function match(example) {
   said.textContent = example.text;
   said.lang = example.lang || "";
   gloss.textContent = example.gloss || "";
-  by.textContent = example.rights ? "Param 2 compares the question with the official rule documents" : "Param 2 compares the meaning with 21 known issues";
+  by.textContent = example.rights ? "Param 2 compares the question with the official rule documents" : "Param 2 compares the meaning with 22 known issues";
   for (const b of box.querySelectorAll(".picks button")) b.setAttribute("aria-pressed", String(b.dataset.text === example.text));
   result.classList.add("busy");
   let found;

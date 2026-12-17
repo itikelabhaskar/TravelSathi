@@ -208,7 +208,7 @@
       by_trip: group((j) => j.trip_id, (j) => ({ trip_id: j.trip_id })).sort((a, b) => cmp(a.trip_id, b.trip_id)),
       by_unit: group((j) => j.trip_id + "\u0000" + j.unit, (j) => ({ trip_id: j.trip_id, unit: j.unit }))
         .sort((a, b) => cmp(a.trip_id, b.trip_id) || cmp(a.unit, b.unit)),
-      repeat_problems: s.jobs.filter((j) => j.repeat).length,
+      repeat_problems: s.jobs.filter((j) => j.repeat).length, reopened: s.jobs.reduce((t, j) => t + (j.reopened || 0), 0),
       confirmation: { answers: s.answers.length, fixed: yes, rate: s.answers.length ? round(yes / s.answers.length, 3) : null },
     };
   };

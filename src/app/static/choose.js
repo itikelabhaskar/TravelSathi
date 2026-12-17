@@ -24,8 +24,9 @@ export function choose(screen, view) {
     if (card?.urgent) return goUrgent(intent(s.text || say(card.label), id, true));
     send(intent(s.text || "", id, false), e.currentTarget);
   };
-  const row = (id, kind) => h("button", { class: `btn ghost left ${kind}`, type: "button", onclick: pick(id) },
-    disc(cardIcon(id), kind ? "disc" : "disc sm"), h("span", { text: say(cardOf(id).label) }));
+  const row = (id, kind, share) => h("button", { class: `btn ghost left ${kind}`, type: "button", onclick: pick(id) },
+    disc(cardIcon(id), kind ? "disc" : "disc sm"), h("span", { text: say(cardOf(id).label) }),
+    share >= 0.01 && h("small", { class: "share", text: `${Math.round(share * 100)}%` }));
   screen.append(h("h1", { text: tr(view.shortcut ? "confirm_issue" : "report_review") }));
   if (s.text) screen.append(quote(s.text));
   const edit = () => h("button", { class: "btn quiet edit", type: "button", text: tr("back_review"), onclick: () => history.back() });
@@ -42,7 +43,7 @@ export function choose(screen, view) {
   if (!view.all && !s.sure) screen.append(h("p", { class: "note", text: tr("not_sure") }));
   if (!view.all) {
     if (s.text && !view.shortcut && !view.manual) screen.append(h("p", { class: "label by-param", text: tr("matched_by") }));
-    screen.append(h("div", { id: "actions" }, s.suggestions.map((x) => row(x.card_id, "pick")),
+    screen.append(h("div", { id: "actions" }, s.suggestions.map((x) => row(x.card_id, "pick", s.text && !view.shortcut && !view.manual ? x.score : null)),
       h("button", { class: "btn quiet", type: "button", onclick: () => show({ ...view, all: true }, true) },
         h("span", { text: tr("something_else") }), icon("chev"))));
     screen.append(edit());

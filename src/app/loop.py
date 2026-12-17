@@ -140,9 +140,9 @@ class LoopMixin:
         cutoff = iso(self._clock() - timedelta(hours=RECENT_HOURS))
         with self._lock:
             rows = self._db.execute(
-                "SELECT r.id, r.job_id, r.text, r.lang, r.vector FROM reports r JOIN jobs j ON j.id = r.job_id"
+                "SELECT r.id, r.job_id, r.text, r.lang, r.vector, j.card_id FROM reports r JOIN jobs j ON j.id = r.job_id"
                 f" WHERE MAX(j.last_at, COALESCE(j.accepted_at, ''), COALESCE(j.fixed_at, ''), COALESCE(j.closed_at, '')) >= ? AND (r.vector IS NOT NULL OR r.text != '') ORDER BY r.id",
                 (cutoff,),
             ).fetchall()
         return [{"report_id": r["id"], "job_id": r["job_id"], "text": r["text"], "lang": r["lang"],
-                 "vector": r["vector"]} for r in rows]
+                 "vector": r["vector"], "card_id": r["card_id"]} for r in rows]

@@ -1,4 +1,5 @@
 // One refund rule: asks the missing facts one at a time, then shows the next step.
+import { tteButton } from "./tte.js";
 import { api, h } from "./api.js";
 
 export function mountRule(host, { rule, content, lang, prefill = {} }) {
@@ -105,6 +106,7 @@ export function mountRule(host, { rule, content, lang, prefill = {} }) {
           h("h3", { text: tr("your_next_step") }),
           h("ul", {}, res.steps.map((s) => h("li", { text: text(res.steps_text[s], lang) }))));
         kids.push(next);
+        if (res.steps.includes("get_certificate") && !host.closest(".jobview")) next.append(tteButton());
       }
       if (res.amount != null) kids.push(h("p", { class: "amount", text: `${tr("possible_amount")}: ₹${res.amount}` }));
       if (res.limit != null) kids.push(h("p", { class: "amount", text: `${tr("limit")}: ${res.limit}` }));

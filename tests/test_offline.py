@@ -145,6 +145,7 @@ def test_urgent_offline_shows_numbers_and_queues(browser, base, content):
     ready(p)
     p.context.set_offline(True)
     p.click("#urgent")
+    p.click("[data-danger=other]")
     p.wait_for_selector(".urgent-block")
     assert p.locator(".urgent-block").inner_text() == s(content, "urgent_rail")
     p.get_by_text(s(content, "unsent")).wait_for()
@@ -160,6 +161,7 @@ def test_urgent_success_mounts_the_rule_cards(browser, base, content):
     body = {"report_id": 1, "job_id": 1, "people": 1, "repeat": False, "rule_ids": ["R-AC"]}
     p.route("**/api/reports", lambda r: r.fulfill(status=200, content_type="application/json", body=json.dumps(body)))
     p.click("#urgent")
+    p.click("[data-danger=other]")
     p.wait_for_selector(".urgent-block")
     p.wait_for_selector(".rule .opts")
     assert p.locator(".urgent-block").count() == 1
@@ -203,6 +205,7 @@ def test_urgent_again_while_queued_gives_one_report(browser, base, content):
     p.context.set_offline(True)
     for _ in range(2):
         p.click("#urgent")
+        p.click("[data-danger=other]")
         p.wait_for_selector(".urgent-block")
         p.get_by_text(s(content, "unsent")).wait_for()
         p.go_back()
@@ -333,6 +336,7 @@ def test_outbox_works_without_a_service_worker(browser, base, content):
     assert p.evaluate("navigator.serviceWorker === undefined")
     p.context.set_offline(True)
     p.click("#urgent")
+    p.click("[data-danger=other]")
     p.get_by_text(s(content, "unsent")).wait_for()
     go_online(p)
     wait_empty(p)
@@ -401,6 +405,7 @@ def test_an_urgent_500_does_not_block_a_normal_item(browser, base, content):
     p.context.set_offline(True)
     queue_offline(p, content, "rail-no-cooling")
     p.click("#urgent")
+    p.click("[data-danger=other]")
     p.get_by_text(s(content, "unsent")).wait_for()
     assert len(queued(p)) == 2
 
@@ -439,6 +444,7 @@ def test_reset_on_demo_clears_queued_reports_in_the_phones(browser, base, conten
     page.goto(base + "/demo")
     frame = page.frame_locator("iframe").nth(0)
     frame.locator("#urgent").click()
+    frame.locator("[data-danger=other]").click()
     frame.get_by_text(s(content, "unsent", "ta")).wait_for()
     assert page.evaluate("JSON.parse(localStorage.getItem('ts:demo-ta:outbox')).length") == 1
     ctx.unroute("**/api/reports")

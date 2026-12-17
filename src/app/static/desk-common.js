@@ -87,7 +87,7 @@ export function timing(job, now = Date.now()) {
   const limit = `Service limit for "${label(job)}" is ${dueMin(job)} minutes from the first report at ${hhmm(job.first_at)}.`;
   if (job.status === "fixed") {
     const asked = job.yes + job.no;
-    return { big: "Fixed", unit: "", cls: "mid", icon: "clock", word: "Waiting for passengers",
+    return { big: "Fixed", unit: "", cls: "mid", icon: job.no ? "warn" : "clock", word: job.no ? `${job.no} say${job.no === 1 ? "s" : ""} still broken` : "Waiting for passengers",
       tip: `Staff marked it fixed${job.fixed_at ? " at " + hhmm(job.fixed_at) : ""}. Passengers are asked to confirm: ${job.yes} yes, ${job.no} no${asked ? "" : " so far"}.` };
   }
   if (job.status === "closed") {
@@ -150,7 +150,7 @@ async function busy(btn, fn) {
 }
 
 export async function escalate(job, btn, after) {
-  try { await busy(btn, () => api(`/api/jobs/${job.id}/escalate`, {})); } catch (e) { say(`Could not escalate: ${e.message}`); }
+  try { await busy(btn, () => api(`/api/jobs/${job.id}/escalate`, {})); say(`${title(job)} escalated to the divisional duty officer.`); } catch (e) { say(`Could not escalate: ${e.message}`); }
   after();
 }
 
@@ -159,12 +159,14 @@ export async function setStatus(job, status, btn, after) {
   after();
 }
 
-// One live region for action results, read out by screen readers.
+// One short message for action results, also read out by screen readers.
 export function say(text) {
   const el = document.getElementById("say");
   if (!el) return;
   el.textContent = "";
+  clearTimeout(say.timer);
   requestAnimationFrame(() => { el.textContent = text; });
+  say.timer = setTimeout(() => { el.textContent = ""; }, 5000);
 }
 
 // Who can take a job: people on this train (same desk first), then the station teams on its route.

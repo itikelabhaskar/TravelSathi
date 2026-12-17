@@ -107,12 +107,16 @@ function problem(job) {
   const el = h("article", { class: "problem" }, disc(cardIcon(job.card_id)), info, btn);
   const waiting = outbox.items().find((x) => x.text === "" && x.card_id === job.card_id && x.unit === app.unit && x.trip_id === app.tripId);
   if (waiting) offerRetry(btn, (b) => send(waiting, b));
+  const saved = h("p", { class: "soft answered", role: "status", hidden: true, text: tr("answer_wait") });
   let strip = null;                                            // this phone's own report also shows its four steps
   return { el, paint(now) {
     const mine = updates.get(now.job_id);
     const j = mine || now;
     stat.set(j);
-    if (mine && !strip) { strip = steps(true); el.append(strip.el); }
+    if (mine && !strip) { strip = steps(true); el.append(strip.el, saved); }
+    const answer = mine && mine.status === "fixed" ? updates.myAnswer(mine) : null;
+    saved.hidden = answer == null;
+    if (answer != null) saved.textContent = tr(answer ? "answer_wait" : "thanks_answer");
     if (strip) { strip.set(j); strip.el.hidden = updates.needsAnswer(j); }   // the question above already shows it
     const n = people(j.people);
     if (count.textContent !== n) count.replaceChildren(icon("people"), n);
@@ -141,6 +145,7 @@ function list(box, jobs, asking) {
         h("span", { class: "txt" }, h("b", { text: asking ? tr("is_it_fixed") : stateWords(j) }), h("span", { class: "sub", text: where })),
         icon("chev", "ic chev")),
       strip.el,
+      j.status === "fixed" && updates.myAnswer(j) != null && h("p", { class: "soft answered", role: "status", text: tr(updates.myAnswer(j) ? "answer_wait" : "thanks_answer") }),
       asking && h("div", { class: "two thumbs" },
         h("button", { class: "btn thumb yes", type: "button", "data-fixed": "true", onclick: () => updates.answer(j.job_id, true) },
           icon("up"), h("span", { text: tr("yes_fixed") })),

@@ -141,12 +141,13 @@ function paint() {
   el.toggle.lastChild.textContent = count ? `Filters (${count})` : "Search & filter";
   el.toggle.classList.toggle("filtered", count > 0);
   const open = shown.filter(active).length;
+  const waiting = shown.filter((j) => j.status === "fixed").length;
   const text = found ? plural(shown.length, "matching job")
     : f.status === "live" ? plural(open, "open job") : plural(shown.length, "job");
   if (el.h1.textContent !== text) el.h1.textContent = text;
   const late = shown.filter((j) => j.overdue).length;
   el.sub.textContent = replay ? "Replay uses saved queries or exact words."
-    : found ? "" : `${late} overdue · Highest priority first`;
+    : found ? "" : `${late} overdue${waiting ? ` · ${waiting} waiting for passengers` : ""} · Highest priority first`;
   if (found) {
     const excluded = found.order.length - shown.length;
     el.note.textContent = `${plural(found.order.length, "job")} found for "${found.q}"` +
@@ -159,7 +160,9 @@ function paint() {
     const m = found && found.hit.get(id);
     if (!m) { if (r.extra) { r.extra.remove(); r.extra = null; } continue; }
     if (!r.extra) { r.extra = h("p", { class: "hit" }); r.el.querySelector(".main").append(r.extra); }
-    r.extra.replaceChildren(icon("search"), "Matched ", h("q", { lang: m.lang, text: m.text }),
+    r.extra.replaceChildren(icon("search"),
+      ...(m.same_issue == null ? [] : [h("span", { class: m.same_issue ? "same" : "grey", text: m.same_issue ? "Same issue" : "Different issue" })]),
+      h("span", { text: "Matched" }), h("q", { lang: m.lang, text: m.text }),
       h("span", { class: "grey", text: m.score == null ? " (same words)" : ` similarity ${m.score.toFixed(2)}` }));
   }
   el.empty.hidden = shown.length > 0;

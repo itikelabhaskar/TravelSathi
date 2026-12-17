@@ -60,6 +60,8 @@ export async function refresh() {
   el.more.replaceChildren(
     h("p", {}, h("b", { class: "num", "data-stat": "repeat", text: String(an.repeat_problems) }), ` ${an.repeat_problems === 1 ? "repeat problem" : "repeat problems"}`,
       tip("Jobs where the same problem came back in the same coach after an earlier job on that trip.", "left")),
+    h("p", {}, h("b", { class: "num", "data-stat": "reopened", text: String(an.reopened) }), ` ${an.reopened === 1 ? "repair" : "repairs"} reopened by passengers`,
+      tip("Staff marked the job fixed, passengers said it was still broken, and the job went back to the crew.", "left")),
     h("p", {}, h("b", { class: "num", "data-stat": "answers", text: String(an.confirmation.answers) }),
       ` current ${an.confirmation.answers === 1 ? "answer" : "answers"}, ${an.confirmation.fixed} said fixed`,
       tip("Only the latest repair attempt counts. Reopening clears the previous answers.", "left")));

@@ -522,6 +522,40 @@
       }
     },
     {
+      "id": "air-dirty-cabin",
+      "mode": "air",
+      "desk": "air-cabin",
+      "urgent": false,
+      "due_min": 30,
+      "rules": [],
+      "examples": [
+        "The aircraft toilet or cabin is dirty and needs cleaning.",
+        "The lavatory on the plane smells bad and nobody has cleaned it.",
+        "My seat and tray table are dirty and there is rubbish from the last flight.",
+        "The airport washroom near the gate is filthy.",
+        "The cabin floor is sticky and the seat pocket is full of garbage.",
+        "Plane ke washroom mein gandagi hai, safai karne wala koi nahi.",
+        "Seat par kachra pada hai, cabin saaf nahi hai.",
+        "Flight toilet romba azhukka irukku, naathama adikkudhu.",
+        "विमान का शौचालय बहुत गंदा है, बदबू आ रही है, साफ़ करवाइए।",
+        "விமானக் கழிப்பறை மிகவும் அசுத்தமாக உள்ளது, துர்நாற்றம் வீசுகிறது.",
+        "విమానం లోపల బాత్రూమ్ శుభ్రంగా లేదు, కంపు కొడుతోంది.",
+        "ವಿಮಾನದ ಶೌಚಾಲಯ ತುಂಬಾ ಗಲೀಜಾಗಿದೆ, ಕೆಟ್ಟ ವಾಸನೆ ಬರುತ್ತಿದೆ.",
+        "വിമാനത്തിലെ ശുചിമുറി വൃത്തിയില്ല, ദുർഗന്ധം വരുന്നു.",
+        "বিমানের শৌচালয় খুব নোংরা, দুর্গন্ধ আসছে।",
+        "વિમાનનું શૌચાલય ખૂબ ગંદુ છે, દુર્ગંધ આવે છે.",
+        "ਜਹਾਜ਼ ਦਾ ਪਖਾਨਾ ਬਹੁਤ ਗੰਦਾ ਹੈ, ਬਦਬੂ ਆ ਰਹੀ ਹੈ।",
+        "विमानातील शौचालय खूप घाण आहे, दुर्गंधी येत आहे."
+      ],
+      "label": {
+        "en": "Toilet or cabin is dirty",
+        "hi": "शौचालय या केबिन गंदा है",
+        "ta": "கழிப்பறை அல்லது கேபின் அசுத்தமாக உள்ளது",
+        "te": "టాయిలెట్ లేదా క్యాబిన్ మురికిగా ఉంది",
+        "mr": "शौचालय किंवा केबिन घाण आहे"
+      }
+    },
+    {
       "id": "air-belt",
       "mode": "air",
       "desk": "air-baggage",

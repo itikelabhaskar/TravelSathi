@@ -29,6 +29,7 @@ export function startTips() {
   }, true);
   const stop = () => clearTimeout(timer);
   for (const type of ["pointerup", "pointercancel", "scroll"]) addEventListener(type, stop, true);
+  addEventListener("scroll", () => closeAll(null), { capture: true, passive: true });
   addEventListener("click", (e) => {
     if (held && held.contains(e.target)) { e.preventDefault(); e.stopPropagation(); }
     held = null;

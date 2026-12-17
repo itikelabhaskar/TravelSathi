@@ -26,7 +26,7 @@ from app.privacy import mask
 from app.loop import NotReporter, WrongState
 from app.ops import JobClosed, UnknownStaff
 from app.rules import check
-from app.search import rank
+from app.search import LIKELY_SHARE, rank
 from app.store import Store
 
 log = logging.getLogger("travelsathi")
@@ -241,7 +241,9 @@ class Service:
             query = self.embedder.embed([text], CARD_INSTRUCTION, "staff search")[0]
         except EmbedderError:
             raise _fail(503, MODEL_DOWN)
-        return {"matches": rank(query, text, self.store.recent_reports())}
+        matcher = self._matcher   # labels only: a search must not start a model build
+        likely = {s.id for mode in ("rail", "air") for s in matcher.score_cards(query, mode) if s.score >= LIKELY_SHARE} if matcher else set()
+        return {"matches": rank(query, text, self.store.recent_reports(), likely)}
 
     def why(self, job_id: int) -> dict:
         try:

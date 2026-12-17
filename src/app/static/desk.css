@@ -88,14 +88,14 @@ h1.big .tip .ic{font-size:22px}
 .said .orig{font-size:17px;font-weight:600;line-height:1.35}
 .said .gist{color:var(--grey);font-size:13px}
 .more{font-size:13px}
-.hit{display:flex;align-items:center;gap:6px;margin-top:10px;font-size:14px}
+.hit{display:flex;flex-wrap:wrap;align-items:center;gap:6px 8px;margin-top:10px;font-size:14px}
 .hit .ic{font-size:16px;color:var(--acc-ink)}
 .time .t{font-size:30px;line-height:1;white-space:nowrap}
 .time .t small{font:400 14px var(--body);color:var(--grey)}
 .time .t.bad{color:var(--red-ink)}
 .time .t.mid{color:var(--grey)}
 .time .t.ok{color:var(--ink)}
-.time .st{margin-top:6px}
+.time .st{margin-top:6px;max-width:150px}
 .compact .time{text-align:right}
 .compact .time .t{font-size:24px}
 .compact .time .st{justify-content:flex-end}
@@ -381,3 +381,7 @@ h1{letter-spacing:-.045em;line-height:1.14}
   .why .scores{grid-template-columns:minmax(0,1fr) minmax(42px,22%) 38px}
   .evidence-list,.comparison,.why .other,.why-summary{padding-inline:10px}
 }
+.toast{position:fixed;left:50%;bottom:26px;z-index:60;transform:translateX(-50%);max-width:min(560px,calc(100vw - 32px));margin:0;padding:14px 22px;border-radius:99px;background:#132d2b;color:#fff;font-weight:600;pointer-events:none}
+.toast:empty{padding:0}
+.hit .same{padding:3px 10px;border-radius:99px;background:#dff3eb;color:var(--acc-ink);font-weight:650}
+.hit span{white-space:nowrap}

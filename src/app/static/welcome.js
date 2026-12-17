@@ -5,7 +5,25 @@ showModelStatus(document.querySelector(".byline"), "Simulated journeys");
 const language = document.getElementById("language");
 const journeys = document.querySelectorAll(".open, [data-passenger]");
 
+// The passenger card follows the chosen language. The rest of this page is for judges and stays in English.
+const CARD = {
+  en: ["Passenger", "Report a problem in your language, see what the crew does and check your refund.", "Train", "Flight"],
+  hi: ["यात्री", "अपनी भाषा में समस्या बताएँ, स्टाफ़ क्या कर रहा है देखें और अपना रिफ़ंड जाँचें।", "ट्रेन", "फ़्लाइट"],
+  ta: ["பயணி", "உங்கள் மொழியில் பிரச்சினையைச் சொல்லுங்கள், பணியாளர் என்ன செய்கிறார் என்று பாருங்கள், பணம் திரும்பக் கிடைக்குமா என்று அறியுங்கள்.", "ரயில்", "விமானம்"],
+  te: ["ప్రయాణికుడు", "మీ భాషలో సమస్య చెప్పండి, సిబ్బంది ఏం చేస్తున్నారో చూడండి, మీ వాపసు తెలుసుకోండి.", "రైలు", "విమానం"],
+  mr: ["प्रवासी", "तुमच्या भाषेत समस्या सांगा, कर्मचारी काय करत आहेत ते पाहा आणि तुमचा परतावा तपासा.", "ट्रेन", "विमान"],
+};
+const card = document.querySelector(".role.passenger");
+
 function selectLanguage() {
+  const [name, text, train, flight] = CARD[language.value];
+  card.lang = language.value;
+  card.querySelector("h3").textContent = name;
+  card.querySelector("p").textContent = text;
+  card.querySelectorAll(".go a").forEach((a, i) => {
+    a.lastChild.textContent = [train, flight][i];
+    a.setAttribute("aria-label", `${name}, ${[train, flight][i]}`);
+  });
   for (const link of journeys) {
     const url = new URL(link.href);
     url.searchParams.set("lang", language.value);

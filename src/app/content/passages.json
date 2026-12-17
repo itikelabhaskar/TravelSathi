@@ -15,6 +15,11 @@
    "mode": "air",
    "name": "DGCA rules on airline ticket refunds",
    "url": "https://www.dgca.gov.in/digigov-portal/Upload?attachId=cuYJ%2FdQQ6Gx93z%2Fwchd5xw%3D%3D&flag=iframeAttachView"
+  },
+  "moca-charter": {
+   "mode": "air",
+   "name": "Ministry of Civil Aviation passenger charter",
+   "url": "https://www.civilaviation.gov.in/sites/default/files/2023-01/Passenger%20Charter%20MoCA%20India%20Feb%202019%20%281%29.pdf"
   }
  },
  "passages": [
@@ -47,6 +52,7 @@
   {"id": "Q-CREDIT", "doc": "dgca-refund", "page": 2, "clause": "Para 3(f)", "title": {"en": "Airline offers credit instead of money", "hi": "पैसे की जगह क्रेडिट", "ta": "பணத்திற்குப் பதில் கிரெடிட்", "te": "డబ్బుకు బదులు క్రెడిట్", "mr": "एअरलाइन पैशांऐवजी क्रेडिट देते"}, "text": "The option of holding the refund amount in credit shell by the airlines shall be the prerogative of the passenger and not a default practice of the airline."},
   {"id": "Q-MAXCHARGE", "doc": "dgca-refund", "page": 2, "clause": "Para 3(i)", "title": {"en": "Highest cancellation charge allowed", "hi": "ज़्यादा से ज़्यादा रद्द शुल्क", "ta": "அதிகபட்ச ரத்துக் கட்டணம்", "te": "గరిష్ఠ రద్దు ఛార్జీ", "mr": "रद्द करण्याचे कमाल शुल्क"}, "text": "Under no circumstances, the airline or its agent shall levy cancellation charge more than the basic fare plus fuel surcharge."},
   {"id": "Q-NAME", "doc": "dgca-refund", "page": 3, "clause": "Para 3(l)", "rule": "A-NAME", "title": {"en": "Fixing a name on the ticket", "hi": "टिकट पर नाम ठीक करना", "ta": "டிக்கெட்டில் பெயரைத் திருத்துதல்", "te": "టికెట్‌పై పేరు సవరణ", "mr": "तिकिटावरील नाव दुरुस्त करणे"}, "text": "Airline shall not levy any additional charge for correction in name of the same person when the error is pointed out by the passenger within 24 hours of making the booking, when ticket is booked directly through airline website."},
-  {"id": "Q-MEDICAL", "doc": "dgca-refund", "page": 3, "clause": "Para 3(m)", "title": {"en": "Cancelled for a medical emergency", "hi": "बीमारी के कारण टिकट रद्द", "ta": "மருத்துவ அவசரத்தால் ரத்து", "te": "వైద్య అత్యవసరం వల్ల రద్దు", "mr": "वैद्यकीय आणीबाणीमुळे तिकीट रद्द"}, "text": "In the event of ticket cancellations due to a medical emergency, where the passenger or a family member listed on the same PNR gets admitted/hospitalized during the travel period, airlines may provide either a refund or a credit shell."}
+  {"id": "Q-MEDICAL", "doc": "dgca-refund", "page": 3, "clause": "Para 3(m)", "title": {"en": "Cancelled for a medical emergency", "hi": "बीमारी के कारण टिकट रद्द", "ta": "மருத்துவ அவசரத்தால் ரத்து", "te": "వైద్య అత్యవసరం వల్ల రద్దు", "mr": "वैद्यकीय आणीबाणीमुळे तिकीट रद्द"}, "text": "In the event of ticket cancellations due to a medical emergency, where the passenger or a family member listed on the same PNR gets admitted/hospitalized during the travel period, airlines may provide either a refund or a credit shell."},
+  {"id": "Q-BAG", "doc": "moca-charter", "page": 10, "clause": "Page 8, Domestic Carriage A", "title": {"en": "Bag lost, delayed or damaged", "hi": "सामान खोया, देर से आया या टूटा", "ta": "பை தொலைந்தது, தாமதமானது அல்லது சேதமானது", "te": "సామాను పోయింది, ఆలస్యమైంది లేదా పాడైంది", "mr": "सामान हरवले, उशिरा आले किंवा खराब झाले"}, "text": "In case of loss, delay or damage to baggage, the carrier liability is limited to ₹ 20,000 per passenger"}
  ]
 }

@@ -59,20 +59,22 @@
       if (!query.get("reporter_id")) throw new T.HttpError(422, "invalid request: reporter_id");
       return { jobs: T.updates(query.get("reporter_id")) };
     },
-    "POST /api/jobs/search": ({ data, body }) => {
+    "POST /api/jobs/search": ({ content, data, body }) => {
       need(body, "text");
       const text = T.clean(body.text);
       const hit = known(data, text);
       const q = hit && decode(hit.vec), needle = text.toLowerCase();
+      const likely = new Set(hit ? hit.scores.filter((s) => s.score >= 0.1).map((s) => s.card_id) : []);   // LIKELY_SHARE in app/search.py
+      const cards = new Map(T.jobs(content).map((j) => [j.id, j.card_id]));
       const best = new Map(), plain = new Map();
       for (const r of T.recentReports()) {
-        const m = { job_id: r.job_id, report_id: r.id, text: r.text, lang: r.lang };
+        const m = { job_id: r.job_id, report_id: r.id, text: r.text, lang: r.lang, same_issue: likely.size ? likely.has(cards.get(r.job_id)) : null };
         if (q && r.vec) {
           const score = round4(dot(q, decode(r.vec)));
           if (!best.has(r.job_id) || score > best.get(r.job_id).score) best.set(r.job_id, { ...m, score });
         } else if (r.text.toLowerCase().includes(needle) && !plain.has(r.job_id)) plain.set(r.job_id, { ...m, score: null });
       }
-      const scored = [...best.values()].sort((a, b) => b.score - a.score || a.report_id - b.report_id);
+      const scored = [...best.values()].sort((a, b) => b.same_issue - a.same_issue || b.score - a.score || a.report_id - b.report_id);
       return { matches: [...scored, ...[...plain].filter(([j]) => !best.has(j)).map(([, m]) => m)].slice(0, 8) };
     },
     "GET /api/jobs": ({ content }) => ({ jobs: T.jobs(content) }),

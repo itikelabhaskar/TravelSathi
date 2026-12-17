@@ -20,6 +20,15 @@ export const cardOf = (id) => id && board.content.cards.find((c) => c.id === id)
 export const cardLabel = (id) => (cardOf(id) ? say(cardOf(id).label) : T("no_card"));
 export const deskName = (id) => (DESKS[id] && DESKS[id][board.lang]) || board.content.desks[id] || id;
 export const langName = (l) => board.content.languages[l] || l;
+// A passenger can write in a language the app is not set to, so the message's script decides. Scripts shared by
+// several languages keep the app language when it uses that script, else the script's own name.
+const SCRIPTS = [["Devanagari", ["hi", "mr"], "Hindi/Marathi"], ["Tamil", ["ta"]], ["Telugu", ["te"]], ["Kannada", []], ["Malayalam", []],
+  ["Bengali", []], ["Gujarati", []], ["Gurmukhi", [], "Punjabi"], ["Oriya", [], "Odia"], ["Arabic", [], "Urdu"]].map(([name, langs, shown]) => ({ re: new RegExp(`\\p{Script=${name}}`, "u"), langs, shown: shown || name }));
+export function writtenIn({ text, lang }) {
+  const s = SCRIPTS.find((x) => x.re.test(text || ""));
+  if (!s) return /[a-z]/i.test(text || "") && lang !== "en" ? "Latin script" : langName(lang);
+  return s.langs.includes(lang) ? langName(lang) : s.langs.length === 1 ? langName(s.langs[0]) : s.shown;
+}
 export const day = (date) => new Date(`${date}T12:00`).toLocaleDateString(`${board.lang}-IN-u-nu-latn`, { day: "numeric", month: "short" });
 export const setText = (el, s) => { if (el.textContent !== s) el.textContent = s; };
 

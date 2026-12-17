@@ -187,6 +187,7 @@ def test_urgent_job_on_top(browser, base, content):
     choose(p, content, "rail-dirty-toilet", "en")
     p.wait_for_selector(".jobview")
     p.click("#urgent")
+    p.click("[data-danger=other]")
     p.wait_for_selector(".urgent-block")
     staff = browser.new_context(viewport={"width": 390, "height": 844}).new_page()
     staff.set_default_timeout(90000)
@@ -409,6 +410,7 @@ def test_late_report_reply_after_tab_switch_keeps_screen_but_stores_report(brows
 def test_urgent_helpline_shows_before_the_reply(browser, base, content):
     p = phone(browser, base, "en", init=INIT + LATE % "api/reports")
     p.click("#urgent")
+    p.click("[data-danger=other]")
     p.wait_for_selector(".urgent-block")
     assert not p.evaluate("window.__late['api/reports']")
     assert p.locator(".urgent-block").inner_text() == content["strings"]["urgent_rail"]["en"]
@@ -416,6 +418,33 @@ def test_urgent_helpline_shows_before_the_reply(browser, base, content):
     late(p, "api/reports")
     p.get_by_text(content["strings"]["sent_first"]["en"]).wait_for()
     assert p.locator(".urgent-block").count() == 1
+
+
+def test_urgent_button_alone_files_nothing_and_a_tile_picks_the_desk(browser, base, content):
+    p = phone(browser, base, "mr")
+    p.click("#urgent")
+    p.get_by_text(content["strings"]["urgent_tell"]["mr"]).wait_for()
+    assert p.locator(".btn.call[href='tel:139']").is_visible()
+    assert not stored_reports(base)
+    p.click("[data-danger=rail-medical]")
+    p.get_by_text(content["strings"]["sent_first"]["mr"]).wait_for()
+    job = call(base, "/api/jobs")["jobs"][0]
+    assert job["card_id"] == "rail-medical" and job["urgent"]
+
+
+def test_certificate_card_for_the_ticket_examiner(browser, base, content):
+    p = phone(browser, base, "mr")
+    p.click(".pic[data-card=rail-no-cooling]") if p.locator(".pic[data-card=rail-no-cooling]").count() else p.locator(".pic").first.click()
+    p.click("#actions .btn")
+    p.wait_for_selector(".jobview .tte")
+    p.click(".jobview .tte")
+    card = p.locator("dialog.tte-card[open]")
+    card.wait_for()
+    assert [x.get_attribute("lang") for x in card.locator("p[lang]").all()] == ["en", "hi", "mr"]
+    assert "B3" in card.inner_text() and "{" not in card.inner_text()
+    assert card.evaluate("el => el.scrollWidth <= el.clientWidth")
+    card.get_by_role("button").click()
+    assert p.locator("dialog.tte-card").count() == 0
 
 
 def test_urgent_failure_keeps_helpline_one_retry_then_one_report(browser, base, content):
@@ -433,6 +462,7 @@ def test_urgent_failure_keeps_helpline_one_retry_then_one_report(browser, base, 
     p.route("**/api/reports", handler)
     retry = p.get_by_role("button", name=content["strings"]["retry"]["en"])
     p.click("#urgent")
+    p.click("[data-danger=other]")
     retry.wait_for()
     assert p.locator(".urgent-block").is_visible() and retry.count() == 1
     retry.click()
@@ -714,6 +744,7 @@ def test_share_copies_when_the_phone_cannot_share(browser, base, content):
 def test_an_urgent_job_follows_the_same_states(browser, base, content):
     p = phone(browser, base, "en", query=at_b3("p1"))
     p.click("#urgent")
+    p.click("[data-danger=other]")
     p.wait_for_selector(".jobview .signal[data-lit=red]")
     job = call(base, "/api/jobs")["jobs"][0]
     assert job["urgent"]
@@ -873,7 +904,7 @@ def test_the_safety_picture_takes_the_urgent_path(browser, base, content):
 def test_a_flight_shows_only_pictures_it_has_cards_for(browser, base, content):
     p = phone(browser, base, "en", query="&trip=DA214-2026-12-17&unit=On%20board")
     cards = [e.get_attribute("data-card") for e in p.locator(".pic").all()]
-    assert cards == ["air-cabin-hot", "air-security", "air-delay"]
+    assert cards == ["air-cabin-hot", "air-dirty-cabin", "air-security", "air-delay", "air-belt", "air-wheelchair"]
     assert "112" in p.locator("#urgent").inner_text()
 
 

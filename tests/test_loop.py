@@ -532,7 +532,7 @@ def test_search_finds_tamil_from_english_and_urgent_by_text(client, emb):
     got = client.post("/api/jobs/search", json={"text": "fainted"}).json()["matches"]
     assert got[-1]["job_id"] == urgent and got[-1]["score"] is None
     assert [m["score"] is None for m in got] == sorted(m["score"] is None for m in got)
-    assert set(got[0]) == {"job_id", "report_id", "text", "lang", "score"}
+    assert set(got[0]) == {"job_id", "report_id", "text", "lang", "score", "same_issue"}
 
 
 def test_search_best_report_per_job_blank_limit_and_age(client, emb, clock):
@@ -572,3 +572,15 @@ def test_real_model_search_finds_tamil_from_english(content):
         post(c, "p2", card_id="rail-no-water", text="water tap is dry")
         got = c.post("/api/jobs/search", json={"text": "air conditioning is not cooling"}).json()["matches"]
         assert got[0]["job_id"] == ta
+
+
+def test_search_puts_jobs_about_the_same_issue_first():
+    import numpy as np
+    from app.search import rank
+    vec = lambda *v: np.array(v, dtype=np.float32).tobytes()   # noqa: E731
+    row = lambda i, card, v: {"report_id": i, "job_id": i, "text": f"t{i}", "lang": "en", "vector": v, "card_id": card}   # noqa: E731
+    rows = [row(1, "rail-crowding", vec(0.9, 0)), row(2, "rail-no-cooling", vec(0.8, 0))]
+    query = np.array([1, 0], dtype=np.float32)
+    got = rank(query, "ac", rows, {"rail-no-cooling"})
+    assert [(m["job_id"], m["same_issue"]) for m in got] == [(2, True), (1, False)]
+    assert [(m["job_id"], m["same_issue"]) for m in rank(query, "ac", rows)] == [(1, None), (2, None)]

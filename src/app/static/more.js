@@ -20,7 +20,7 @@ export function rights(screen, view) {
   const go = h("button", { class: "btn", type: "button", text: tr("rights_search"), onclick: (e) => search(e.currentTarget, box, out, view) });
   const mode = isRail() ? "rail" : "air";
   const examples = h("div", { class: "asks" }, h("p", { class: "label", text: tr("ask_examples") }),
-    [1, 2, 3].map((n) => h("button", { class: "ask", type: "button", text: tr(`ask_${mode}_${n}`), onclick: (e) => {
+    [1, 2, 3, 4].filter((n) => app.C.strings[`ask_${mode}_${n}`]).map((n) => h("button", { class: "ask", type: "button", text: tr(`ask_${mode}_${n}`), onclick: (e) => {
       app.draft.rights = box.value = e.currentTarget.textContent;
       search(go, box, out, view);
     } })));
@@ -58,10 +58,10 @@ function results(out, r) {
 }
 
 // The closest extracts of the official documents, word for word, each with a link to its page.
-function official(out, found) {
+export function official(out, found, searched = true) {
   const passages = found.map((f) => app.C.passages.find((p) => p.id === f.id)).filter(Boolean);
   if (!passages.length) return;
-  out.append(h("section", { class: "official" }, h("h2", { text: tr("official_text") }), h("p", { class: "hint", text: tr("official_note") }),
+  out.append(h("section", { class: "official" }, h("h2", { text: tr("official_text") }), searched && h("p", { class: "hint", text: tr("official_note") }),
     passages.map((p) => h("article", {}, h("h3", { text: say(p.title) }), h("blockquote", { lang: "en", text: p.text }),
       h("p", {}, h("cite", { lang: "en", text: `${p.document}, ${p.clause}` }), " ",
         h("a", { href: p.source, target: "_blank", rel: "noopener", text: tr("read_page", { n: p.page }) }))))));

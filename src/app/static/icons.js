@@ -51,20 +51,21 @@ export function icon(name, cls = "ic") {
 const CARD = {
   "rail-no-cooling": "ac", "rail-too-cold": "thermo", "rail-no-water": "water", "rail-dirty-toilet": "toilet", "rail-power": "bolt",
   "rail-bedroll": "bed", "rail-food": "food", "rail-seat": "seat", "rail-security": "shield", "rail-medical": "medical", "rail-late": "clock",
-  "air-delay": "clock", "air-cancel": "ban", "air-gate": "gate", "air-cabin-hot": "thermo", "air-belt": "bag", "air-bag-missing": "bag",
+  "air-delay": "clock", "air-cancel": "ban", "air-gate": "gate", "air-cabin-hot": "thermo", "air-dirty-cabin": "toilet", "air-belt": "bag", "air-bag-missing": "bag",
   "air-wheelchair": "wheel", "air-denied": "ban", "air-medical": "medical", "air-security": "shield",
 };
 // A job's picture: its card's, or the danger sign for an urgent report without a card.
 export const cardIcon = (id, urgent = false) => CARD[id] || (urgent ? "danger" : "more");
 
-// The six picture buttons. Each previews its card for the trip's mode; a picture with no card for that mode is not shown.
+// The picture buttons, six for each mode. Each previews its card for the trip's mode; a picture with no card for that mode is not shown.
 export const PICTURES = [
   { key: "ac", icon: "ac", rail: "rail-no-cooling", air: "air-cabin-hot" },
   { key: "water", icon: "water", rail: "rail-no-water" },
-  { key: "toilet", icon: "toilet", rail: "rail-dirty-toilet" },
+  { key: "toilet", icon: "toilet", rail: "rail-dirty-toilet", air: "air-dirty-cabin" },
   { key: "safety", icon: "shield", rail: "rail-security", air: "air-security" },
   { key: "food", icon: "food", rail: "rail-food" },
   { key: "delay", icon: "clock", rail: "rail-late", air: "air-delay" },
+  { key: "bag", icon: "bag", air: "air-belt" }, { key: "wheelchair", icon: "wheel", air: "air-wheelchair" },
 ];
 
 // A round picture: the disc the passenger site uses for every problem.
